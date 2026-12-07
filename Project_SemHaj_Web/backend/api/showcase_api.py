@@ -1,6 +1,6 @@
 """Главная страница с картой и раздел «Подбор города»."""
 from typing import Any
-from flask import Blueprint, render_template, request, jsonify, abort
+from flask import Blueprint, render_template, request, jsonify, abort, redirect, url_for
 from .auth_api import browsing_allowed
 from .pages_api import selection, map_points
 from ..services import references

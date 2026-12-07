@@ -4,8 +4,7 @@
 <h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
 <div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
 <button type="button" data-mode="seeker">Для соискателя<small>Где искать работу</small></button>
-<button type="button" data-mode="business">Для бизнеса<small>Где открыть дело и нанимать</small></button>
-<button type="button" data-mode="overview">Анализ рынка труда<small>По городу и профессии</small></button>
+<button type="button" data-mode="business">Для бизнеса<small>Где открыть дело и нанимать</small></button>
 </div>
 
 <div {% if not analysis %}hidden{% endif %}><div class="nv-views" id="views"><button type="button" data-view="city">По городу</button><button type="button" data-view="profession">По профессии</button></div></div>

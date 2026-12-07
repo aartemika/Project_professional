@@ -280,8 +280,8 @@
 .city-analysis-page .nv-panel > p { font-size: .86rem; }
 .city-analysis-page .nv-field label { font-size: .8rem; }
 .city-analysis-page .nv-field select { font-size: .92rem; font-weight: 500; background: #fff; }
-.city-analysis-page .nv-views { margin-top: 6px; background: #d7e5e6; }
-.city-analysis-page .nv-views button { font-size: .88rem; padding: 8px 20px; }
+
+
 #overview-cards:has(> .city-report:only-child) { grid-template-columns: minmax(0, 1fr); }
 .city-report {
     min-width: 0; padding: clamp(22px, 3.5vw, 36px);
@@ -361,7 +361,7 @@
 /* Самостоятельный раздел рынка труда: общая типографика и анализ сферы */
 .market-analysis-page { --analysis-heading: var(--display); }
 .market-analysis-page .sc-display-lg { font-family: var(--analysis-heading); font-size: clamp(2rem, 3.8vw, 2.8rem); font-weight: 600; line-height: 1.2; color: #173d48; background: none; letter-spacing: -.025em; margin: 14px 0 24px; }
-.market-analysis-page .nv-views { margin-bottom: 22px; }
+
 .market-analysis-page .city-report header h3,
 .profession-heading h2 { font-family: var(--analysis-heading); font-size: clamp(2.2rem, 4vw, 2.8rem); font-weight: 600; color: #173d48; letter-spacing: -.02em; line-height: 1.25; }
 .profession-analysis-page .nv-panel { background: #f8fbfb; border: 1px solid #d6e2e4; border-radius: 14px; padding: 20px 24px; box-shadow: none; }
@@ -439,21 +439,8 @@
 @media (max-width: 800px) { .market-analysis-page .sc-display-lg { font-size: 2.2rem; } }
 
 /* Одинаковый масштаб обоих режимов анализа рынка */
-.market-analysis-page .nv-views {
-    display: inline-grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    margin-top: 6px;
-    margin-bottom: 22px;
-    background: #d7e5e6;
-}
-.market-analysis-page .nv-views button {
-    min-width: 130px;
-    font-size: .88rem;
-    line-height: 1.5;
-    padding: 8px 20px;
-    white-space: nowrap;
-}
+
+
 .market-analysis-page .nv-panel {
     padding: 20px 24px;
     background: #f8fbfb;
@@ -465,7 +452,3 @@
 .market-analysis-page .nv-field label { font-size: .8rem; }
 .market-analysis-page .nv-field select { font-size: .92rem; font-weight: 500; background: #fff; }
 @media (max-width: 600px) { .market-analysis-page .nv-panel { padding: 18px; } }
-
-/* Три режима подбора, как в сохранённой версии */
-.city-selection-page .nv-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 800px) { .city-selection-page .nv-modes { grid-template-columns: 1fr; } }
