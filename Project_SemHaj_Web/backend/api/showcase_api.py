@@ -1,6 +1,6 @@
 """Главная страница с картой и раздел «Подбор города»."""
 from typing import Any
-from flask import Blueprint, render_template, request, jsonify, abort
+from flask import Blueprint, render_template, request, jsonify, abort, redirect, url_for
 from .auth_api import browsing_allowed
 from .pages_api import selection, map_points
 from ..services import references
@@ -37,10 +37,12 @@ def panorama() -> str:
 @browsing_allowed
 def navigator_page() -> str:
     """Показать подбор города: режимы соискателя и бизнеса, анализ рынка и сравнение."""
+    if request.args.get("mode") == "overview":
+        return redirect(url_for("showcase.analysis_page", **request.args.to_dict()))
     category, _ = selection()
     experience = chosen_experience()
     return render_template("navigator.html", data=rating_data(category, experience), profiles=city_profiles(),
-        category=category, experience=experience, experience_options=EXPERIENCE, refs=references())
+        category=category, experience=experience, experience_options=EXPERIENCE, refs=references(), analysis=False)
 
 @bp.get("/navigator/data")
 @browsing_allowed
@@ -48,3 +50,13 @@ def navigator_data() -> Any:
     """Вернуть показатели городов при смене профессии или опыта."""
     category, _ = selection()
     return jsonify(rating_data(category, chosen_experience()))
+
+@bp.get("/analysis")
+@browsing_allowed
+def analysis_page() -> str:
+    """Самостоятельный раздел анализа рынка по городу или сфере."""
+    category, _ = selection()
+    if request.args.get("view") != "profession":
+        category = ""
+    return render_template("navigator.html", data=rating_data(category), profiles=city_profiles(),
+        category=category, experience="", experience_options=EXPERIENCE, refs=references(), analysis=True)

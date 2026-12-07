@@ -1,0 +1,5 @@
+Russian Cities Spatial Dataset — Martin Hulényi and coauthors. CC BY 4.0.
+https://github.com/martinhulenyi/russian_cities
+Underlying city boundaries: OpenStreetMap contributors (ODbL), collected approximately Q3–Q4 2023.
+1082 city geometries. Simplified to 0.001 degrees, rounded to 5 decimals; nine project city names translated to Russian; negative longitudes shifted by 360 degrees for the existing map projection.
+Country outline remains the existing project asset.

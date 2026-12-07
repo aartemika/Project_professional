@@ -66,7 +66,23 @@ def rating_data(category: str = "", experience: str = "") -> list[dict]:
     for city, group in data.groupby("city", sort=True):
         salary = group.salary.dropna()
         comp = competition.get(city)
+        city_population = population[population.city == city]
+        category_counts = city_population.category.value_counts()
+        largest_count = int(category_counts.max())
+        largest_categories = sorted(category_counts[category_counts == largest_count].index.tolist())
+        example_counts = city_population[city_population.category.isin(largest_categories)].name.value_counts()
+        examples = sorted(example_counts.items(), key=lambda item: (-item[1], item[0]))[:3]
+        snapshot_dates = pd.to_datetime(group.snapshot_date, errors="coerce").dropna()
         row = {"city": city, "count": len(group), "remote": round(float(group.remote.mean()) * 100, 1),
+            "no_experience_count": int(group.experience.eq("Без опыта").sum()),
+            "no_experience_share": round(100 * float(group.experience.eq("Без опыта").mean()), 1),
+            "overview": city_overview().get(city, {}),
+            "largest_categories": largest_categories,
+            "leading_examples": [str(name) for name, _ in examples],
+            "largest_category_count": largest_count,
+            "largest_category_share": round(100 * largest_count / len(city_population), 1),
+            "snapshot_start": snapshot_dates.min().strftime("%d.%m.%Y") if len(snapshot_dates) else None,
+            "snapshot_end": snapshot_dates.max().strftime("%d.%m.%Y") if len(snapshot_dates) else None,
             "salary": round(float(salary.median())) if len(salary) else None, "salary_count": len(salary),
             "distribution": [round(float(v)) for v in np.percentile(salary, range(101))] if len(salary) else [],
             "competition": comp["index"] if comp else None, "week": round(comp["rate"] * 7) if comp else None,
@@ -74,6 +90,37 @@ def rating_data(category: str = "", experience: str = "") -> list[dict]:
             "coefficient": round(len(group) / int(totals[city]) / (len(data) / total), 2) if category else None}
         rows.append(row)
     return rows
+
+@cached
+def city_overview() -> dict[str, dict]:
+    """Сводка спроса, опыта и форматов по всем вакансиям каждого города."""
+    result = {}
+    for city, group in base_frame().groupby("city", sort=True):
+        total = len(group)
+        demand = []
+        counts = group.category.value_counts()
+        for category, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:5]:
+            names = group[group.category == category].name.value_counts()
+            examples = sorted(names.items(), key=lambda item: (-item[1], item[0]))[:3]
+            demand.append({"category": str(category), "count": int(count),
+                "share": round(100 * count / total, 1),
+                "examples": [str(name) for name, _ in examples]})
+        experience = group.experience.fillna("").where(group.experience.isin(EXPERIENCE), "Не указан")
+        experience_counts = experience.value_counts()
+        experience_rows = [{"label": label, "count": int(experience_counts.get(label, 0)),
+            "share": round(100 * int(experience_counts.get(label, 0)) / total, 1)}
+            for label in [*EXPERIENCE, "Не указан"]]
+        flags = group[["on_site", "hybrid", "remote"]].fillna(False).astype(bool)
+        formats = [{"label": label, "count": int(flags[key].sum()),
+            "share": round(100 * int(flags[key].sum()) / total, 1)}
+            for key, label in [("on_site", "Офис / на месте"), ("hybrid", "Гибрид"), ("remote", "Удалённо")]]
+        unknown = int((~flags.any(axis=1)).sum())
+        if unknown:
+            formats.append({"label": "Не указан", "count": unknown, "share": round(100 * unknown / total, 1)})
+        result[city] = {"demand": demand, "experience": experience_rows,
+            "formats": formats, "formats_overlap": bool(flags.sum(axis=1).gt(1).any())}
+    return result
+
 
 def leaders(rows: list[dict]) -> list[dict]:
     """Выбрать три города с самыми заметными показателями."""
@@ -113,9 +160,11 @@ def city_profiles(min_count: int = 150, top: int = 3) -> dict[str, dict]:
         for category, part in group.groupby("category"):
             salary = part.salary.dropna()
             if len(salary) >= 100:
-                paid.append({"category": category, "salary": round(float(salary.median()), -3), "top": round(float(salary.quantile(.9)), -3)})
+                paid.append({"category": category, "salary": round(float(salary.median()), -3), "top": round(float(salary.quantile(.9)), -3),
+                    "mean_salary": round(float(salary.mean())), "salary_count": len(salary)})
         paid.sort(key=lambda i: i["salary"], reverse=True)
-        profiles[city] = {"famous": famous[:top], "paid": paid[:top]}
+        highest_paid = sorted(paid, key=lambda item: (-item["mean_salary"], item["category"]))[:top]
+        profiles[city] = {"famous": famous[:top], "paid": paid[:top], "highest_paid": highest_paid}
     return profiles
 
 @cached
