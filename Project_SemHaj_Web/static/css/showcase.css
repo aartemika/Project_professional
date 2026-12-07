@@ -466,9 +466,6 @@
 .market-analysis-page .nv-field select { font-size: .92rem; font-weight: 500; background: #fff; }
 @media (max-width: 600px) { .market-analysis-page .nv-panel { padding: 18px; } }
 
-/* Границы городов на карте */
-.map-city-name span { position: absolute; transform: translate(-50%, -50%); color: #173d48; font: 650 12px/1.3 "Segoe UI", Arial, sans-serif; white-space: nowrap; text-shadow: 0 1px 3px #fff, 0 -1px 3px #fff, 1px 0 3px #fff, -1px 0 3px #fff; pointer-events: none; }
-.map-city-focus { border: 1px solid #c8dce0; cursor: pointer; font-family: inherit; }
-.map-city-key { display: block; margin-top: 8px; color: #526b76; font-size: .72rem; line-height: 1.4; }
-#city-map .leaflet-control-attribution { max-width: 90%; font-size: 9px; background: #ffffffd9; color: #536a74; }
-.map-city-load-note { color: #5d7180; }
+/* Три режима подбора, как в сохранённой версии */
+.city-selection-page .nv-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 800px) { .city-selection-page .nv-modes { grid-template-columns: 1fr; } }

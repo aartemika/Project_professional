@@ -40,7 +40,7 @@
     };
 
     const state = {
-        mode: $("rating-data").dataset.section === "analysis" ? "overview" : params.get("mode") === "business" ? "business" : "seeker",
+        mode: $("rating-data").dataset.section === "analysis" ? "overview" : ["seeker", "business", "overview"].includes(params.get("mode")) ? params.get("mode") : "seeker",
         view: params.get("view") === "profession" ? "profession" : "city",
         experience: $("experience").value,
         salary: { seeker: null, business: null },
@@ -453,6 +453,10 @@
     }
 
     function render() {
+        const main = $("overview-box").closest("main");
+        $("views").parentElement.hidden = isRanking();
+        main.querySelector("h1").textContent = isRanking() ? "Какой город подходит именно вам?" : "Анализ рынка труда";
+        if (isRanking()) main.classList.remove("market-analysis-page", "profession-analysis-page");
         $("overview-box").closest("main").classList.toggle("city-selection-page", isRanking());
         $("category").closest("section").hidden = state.mode === "overview" && state.view === "city";
         if (state.mode !== "overview") $("overview-box").closest("main").classList.remove("city-analysis-page");

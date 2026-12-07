@@ -4,9 +4,6 @@
     if (!container) return;
     const points = JSON.parse(document.getElementById("map-data").textContent);
     const panel = document.getElementById("city-panel");
-    const cityAreas = new Map();
-    const cityNames = new Map();
-    const pointsByCity = new Map(points.map((point) => [point.city, point]));
     const specialization = container.dataset.mode === "specialization";
     const SCALE = 1000;
     const SHARE_COLORS = ["#cfe8f3", "#8cc5dc", "#4a9fc4", "#2a78ab", "#1c5489", "#142f66"];
@@ -66,23 +63,12 @@
         pick.href = "/navigator";
         const compare = el("a", "Сравнить с другим городом", "sc-btn-small sc-btn-small-ghost");
         compare.href = "/navigator?mode=overview&a=" + encodeURIComponent(point.city);
-        const focus = el("button", "Показать границы города", "sc-btn-small sc-btn-small-ghost map-city-focus");
-        focus.type = "button";
-        focus.addEventListener("click", () => {
-            const area = cityAreas.get(point.city);
-            if (area) map.fitBounds(area.getBounds(), { padding: [45, 45], maxZoom: 8 });
-            else map.setView(project(point.lon, point.lat), 5);
-        });
-        actions.append(pick, compare, focus);
+        actions.append(pick, compare);
         panel.append(actions);
     }
 
-    const map = L.map(container, { crs: L.CRS.Simple, minZoom: -4, maxZoom: 9, zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: false });
-    map.createPane("cityAreas").style.zIndex = 410;
-    map.createPane("cityPoints").style.zIndex = 450;
-    map.createPane("cityNames").style.zIndex = 460;
-    map.getPane("cityNames").style.pointerEvents = "none";
-    if (points.length) map.fitBounds(L.latLngBounds(points.map((p) => project(p.lon, p.lat))).pad(0.4));
+    const map = L.map(container, { crs: L.CRS.Simple, minZoom: -4, maxZoom: 3, zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: false });
+    map.fitBounds(L.latLngBounds(points.map((p) => project(p.lon, p.lat))).pad(0.4));
     let selected = null;
     const select = (marker, point) => {
         if (selected) selected.setStyle({ weight: 2, color: "#ffffff" });
@@ -92,7 +78,7 @@
     };
     const markers = [...points].sort((a, b) => b.count - a.count).map((point) => {
         const color = point.count ? colorFor(position(point)) : "#c5ccd3";
-        const marker = L.circleMarker(project(point.lon, point.lat), { pane: "cityPoints", radius: radius(point.count), weight: 2, color: "#ffffff", fillColor: color, fillOpacity: 0.92 })
+        const marker = L.circleMarker(project(point.lon, point.lat), { radius: radius(point.count), weight: 2, color: "#ffffff", fillColor: color, fillOpacity: 0.92 })
             .bindTooltip(point.city, { direction: "top", offset: [0, -4], className: "map-tooltip", opacity: 1 }).addTo(map);
         marker.on("click", () => select(marker, point));
         return [marker, point];
@@ -107,70 +93,13 @@
         const scale = el("div", undefined, "map-legend-scale");
         (specialization ? ["реже", "как везде", "чаще"] : ["меньше", "", "больше"]).forEach((t) => scale.append(el("span", t)));
         box.append(scale, el("b", "Размер круга — число вакансий", "map-legend-title"));
-        box.append(el("small", "Заливка — города с данными. Контуры видны при приближении.", "map-city-key"));
         return box;
     };
     legend.addTo(map);
     fetch(container.dataset.outline).then((r) => r.json()).then((outline) => {
         const shape = L.geoJSON(outline, { interactive: false, coordsToLatLng: (co) => project(co[0], co[1]),
-            style: { className: "country", color: "#8fa5b1", weight: 1.3, fillColor: "#dde6ee", fillOpacity: 1 } }).addTo(map).bringToBack();
+            style: { className: "country", color: "#ffffff", weight: 1.5, fillColor: "#dde6ee", fillOpacity: 1 } }).addTo(map).bringToBack();
         map.fitBounds(shape.getBounds(), { padding: [12, 12], animate: false });
-    });
-    function updateCityDetails() {
-        markers.forEach(([marker, point]) => {
-            const area = cityAreas.get(point.city);
-            const label = cityNames.get(point.city);
-            if (!area || !label) return;
-            const bounds = area.getBounds();
-            const a = map.latLngToContainerPoint(bounds.getNorthWest());
-            const b = map.latLngToContainerPoint(bounds.getSouthEast());
-            const detailed = map.getZoom() >= 3 && Math.abs(b.x - a.x) >= 70 && Math.abs(b.y - a.y) >= 35;
-            marker.setRadius(detailed ? 0 : radius(point.count));
-            if (detailed && !map.hasLayer(label)) label.addTo(map);
-            if (!detailed && map.hasLayer(label)) map.removeLayer(label);
-        });
-    }
-    map.on("zoomend", updateCityDetails);
-    const cityGeometryUrl = new URL("russia-cities.geojson", new URL(container.dataset.outline, location.href));
-    fetch(cityGeometryUrl).then((response) => {
-        if (!response.ok) throw new Error("Границы городов недоступны");
-        return response.json();
-    }).then((cities) => {
-        L.geoJSON(cities, {
-            pane: "cityAreas",
-            coordsToLatLng: (co) => project(co[0], co[1]),
-            style: (feature) => {
-                const point = pointsByCity.get(feature.properties.city);
-                const hasData = point && point.count > 0;
-                const color = hasData ? colorFor(position(point)) : "#8fa3ad";
-                return { className: hasData ? "map-city-area map-city-with-data" : "map-city-area",
-                    color, weight: hasData ? 1.7 : .65, opacity: hasData ? .95 : .55,
-                    fillColor: hasData ? color : "#dde6ee", fillOpacity: hasData ? .58 : 0,
-                    interactive: Boolean(hasData) };
-            },
-            onEachFeature: (feature, layer) => {
-                const point = pointsByCity.get(feature.properties.city);
-                if (!point || !point.count) return;
-                cityAreas.set(point.city, layer);
-                layer.bindTooltip(point.city, { className: "map-tooltip", sticky: true });
-                const labelText = el("span", point.city);
-                const label = L.marker(project(point.lon, point.lat), {
-                    pane: "cityNames", interactive: false, keyboard: false,
-                    icon: L.divIcon({ className: "map-city-name", html: labelText.outerHTML, iconSize: [0, 0] })
-                });
-                cityNames.set(point.city, label);
-                layer.on("click", () => {
-                    const entry = markers.find(([, p]) => p.city === point.city);
-                    if (entry) select(entry[0], point);
-                });
-            }
-        }).addTo(map);
-        updateCityDetails();
-        const source = L.control.attribution({ position: "bottomright", prefix: false }).addTo(map);
-        source.addAttribution('Города: <a href="https://github.com/martinhulenyi/russian_cities" target="_blank" rel="noopener noreferrer">Hulényi et al., CC BY 4.0</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>');
-    }).catch(() => {
-        const note = el("small", "Контуры городов не загрузились. Точки с данными доступны.", "map-city-load-note");
-        container.insertAdjacentElement("afterend", note);
     });
     if (markers.length) showCity(markers[0][1]);
 })();
