@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · Экономико-кадровый индикатор{% endblock %}
+{% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
 <h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>

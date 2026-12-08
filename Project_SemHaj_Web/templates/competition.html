@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% block title %}Индекс конкуренции · Экономико-кадровый индикатор{% endblock %}{% block content %}
+{% extends 'base.html' %}{% block title %}Индекс конкуренции · WorkMetr{% endblock %}{% block content %}
 <p class="eyebrow">КОНКУРЕНЦИЯ СОИСКАТЕЛЕЙ</p><h1>Индекс конкуренции по городам</h1>
 <p class="lead">Сколько людей откликается на одну вакансию. 100 — средний уровень по всем городам, выше — конкуренция сильнее.</p>
 <form class="filter-panel" method="get"><div><label for="category">Профессиональная область</label><select id="category" class="form-control" name="category"><option value="">Все области</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>

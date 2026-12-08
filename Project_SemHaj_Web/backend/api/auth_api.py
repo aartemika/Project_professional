@@ -1,5 +1,6 @@
 """Браузерная авторизация и проверка прав доступа."""
 from functools import wraps
+from urllib.parse import urlsplit, unquote
 from typing import Callable, Any
 from flask import Blueprint, request, session, render_template, redirect, url_for, abort, current_app
 from werkzeug.security import check_password_hash
@@ -25,6 +26,18 @@ def local_browsing_allowed() -> bool:
     """Открыть обычные страницы без входа при просмотре с этого компьютера."""
     return request.remote_addr in {"127.0.0.1", "::1"}
 
+
+def login_destination() -> str:
+    """Вернуть исходную страницу, разрешая только внутренние адреса."""
+    target = request.values.get("next", "")
+    decoded = unquote(target)
+    if (not target.startswith("/") or decoded.startswith("//")
+            or chr(92) in decoded or any(ord(char) < 32 or ord(char) == 127 for char in decoded)):
+        return url_for("showcase.panorama")
+    parsed = urlsplit(target)
+    if parsed.scheme or parsed.netloc or unquote(parsed.path).rstrip("/") in {"/login", "/enter", "/logout"}:
+        return url_for("showcase.panorama")
+    return target
 
 def login_required(view: Callable) -> Callable:
     """Ограничить маршрут авторизованными пользователями."""
@@ -64,9 +77,12 @@ def admin_required(view: Callable) -> Callable:
 @bp.route("/login", methods=["GET", "POST"])
 def login() -> Any:
     """Показать приветствие или форму входа и открыть браузерную сессию."""
-    current_user()
+    destination = login_destination()
+    user = current_user()
+    if request.method == "GET" and user:
+        return redirect(destination)
     if request.method == "GET" and auto_login_user() and not session.get("manual_login"):
-        return redirect(url_for("showcase.panorama")) if current_user() else render_template("welcome.html")
+        return render_template("welcome.html", login_next=destination)
     error = ""
     if request.method == "POST":
         user = db.session.scalar(db.select(User).where(User.username == request.form.get("username", "")))
@@ -74,18 +90,19 @@ def login() -> Any:
             session.clear()
             session["boot"] = current_app.config["BOOT_ID"]
             session["user_id"] = user.id
-            return redirect(url_for("showcase.panorama"))
+            return redirect(destination)
         error = "Неверный логин или пароль"
-    return render_template("login.html", error=error)
+    return render_template("login.html", error=error, login_next=destination)
 
 @bp.post("/enter")
 def enter() -> Any:
     """Открыть сессию по кнопке приветствия, если автовход разрешён."""
+    destination = login_destination()
     user = auto_login_user()
     if not user or session.get("manual_login"):
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("auth.login", next=destination))
     session["user_id"] = user.id
-    return redirect(url_for("showcase.panorama"))
+    return redirect(destination)
 
 @bp.post("/logout")
 def logout() -> Any:

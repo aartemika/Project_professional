@@ -1,8 +1,9 @@
-{% extends 'base.html' %}{% block title %}Экономико-кадровый индикатор{% endblock %}
+{% extends 'base.html' %}{% block title %}WorkMetr{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='vendor/leaflet/leaflet.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
 <section class="sc-hero">
-<h1>Экономико-кадровый индикатор</h1>
+<h1>Выберите город для работы<br class="workmetr-hero-break"> на ваших условиях</h1>
+<p class="workmetr-hero-description">Сравните зарплаты, спрос на вашу профессию и конкуренцию в городах России.</p>
 <div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}">Подобрать город</a><a class="sc-btn sc-btn-ghost" href="#map">Смотреть карту</a></div>
 </section>
 
