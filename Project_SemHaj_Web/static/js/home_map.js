@@ -6,8 +6,8 @@
     const panel = document.getElementById("city-panel");
     const specialization = container.dataset.mode === "specialization";
     const SCALE = 1000;
-    const SHARE_COLORS = ["#cfe8f3", "#8cc5dc", "#4a9fc4", "#2a78ab", "#1c5489", "#142f66"];
-    const COEFFICIENT_COLORS = ["#8c510a", "#d8b365", "#f6e8c3", "#f5f5f5", "#c7eae5", "#5ab4ac", "#01665e"];
+    const SHARE_COLORS = ["#9dbbb5", "#7ca49e", "#548b88", "#286B73", "#205960", "#194a50"];
+    const COEFFICIENT_COLORS = ["#a8663d", "#cfaa86", "#e9d9c4", "#f4f1e8", "#bed8cb", "#65a99c", "#126d68"];
     const COLORS = specialization ? COEFFICIENT_COLORS : SHARE_COLORS;
     const maxShare = Math.max(...points.map((p) => p.share), 1);
     const maxCount = Math.max(...points.map((p) => p.count), 1);
@@ -71,15 +71,18 @@
     map.fitBounds(L.latLngBounds(points.map((p) => project(p.lon, p.lat))).pad(0.4));
     let selected = null;
     const select = (marker, point) => {
-        if (selected) selected.setStyle({ weight: 2, color: "#ffffff" });
+        if (selected) selected.setStyle({ weight: 2, color: "#f8f6ef" });
         selected = marker;
-        marker.setStyle({ weight: 4, color: "#203344" });
+        marker.setStyle({ weight: 4, color: "#B8734F" });
+        marker.bringToFront();
         showCity(point);
     };
     const markers = [...points].sort((a, b) => b.count - a.count).map((point) => {
-        const color = point.count ? colorFor(position(point)) : "#c5ccd3";
-        const marker = L.circleMarker(project(point.lon, point.lat), { radius: radius(point.count), weight: 2, color: "#ffffff", fillColor: color, fillOpacity: 0.92 })
-            .bindTooltip(point.city, { direction: "top", offset: [0, -4], className: "map-tooltip", opacity: 1 }).addTo(map);
+        const color = point.count ? colorFor(position(point)) : "#abb8ae";
+        const tooltip = el("div", undefined, "sc-map-tooltip-content");
+        tooltip.append(el("b", point.city), el("span", point.vacancies));
+        const marker = L.circleMarker(project(point.lon, point.lat), { radius: radius(point.count), weight: 2, color: "#f8f6ef", fillColor: color, fillOpacity: 1 })
+            .bindTooltip(tooltip, { direction: "top", offset: [0, -12], className: "map-tooltip sc-map-tooltip", opacity: 1 }).addTo(map);
         marker.on("click", () => select(marker, point));
         return [marker, point];
     });
@@ -93,13 +96,14 @@
         const scale = el("div", undefined, "map-legend-scale");
         (specialization ? ["реже", "как везде", "чаще"] : ["меньше", "", "больше"]).forEach((t) => scale.append(el("span", t)));
         box.append(scale, el("b", "Размер круга — число вакансий", "map-legend-title"));
+        box.append(el("span", "Оранжевая обводка — выбранный город", "sc-map-selection-key"));
         return box;
     };
     legend.addTo(map);
     fetch(container.dataset.outline).then((r) => r.json()).then((outline) => {
         const shape = L.geoJSON(outline, { interactive: false, coordsToLatLng: (co) => project(co[0], co[1]),
-            style: { className: "country", color: "#ffffff", weight: 1.5, fillColor: "#dde6ee", fillOpacity: 1 } }).addTo(map).bringToBack();
+            style: { className: "country", color: "#9ead9f", weight: 1, fillColor: "#d7ded6", fillOpacity: 1 } }).addTo(map).bringToBack();
         map.fitBounds(shape.getBounds(), { padding: [12, 12], animate: false });
     });
-    if (markers.length) showCity(markers[0][1]);
+    if (markers.length) select(...markers[0]);
 })();

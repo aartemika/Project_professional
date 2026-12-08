@@ -32,7 +32,7 @@
 .sc-mapwrap{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:stretch}
 .sc-mapwrap #city-map{height:650px}
 .sc-mapwrap #city-map path:focus{outline:none}
-.sc-panel{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:22px;box-shadow:0 6px 18px rgba(32,51,68,.07);overflow:auto;max-height:650px}
+.sc-panel{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:22px;box-shadow:0 6px 18px rgba(32,51,68,.07);overflow:visible;max-height:none}
 .sc-panel h3{font-family:var(--display);font-size:1.75rem;font-weight:700;margin:0;color:var(--ink)}
 .sc-badge{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:999px;background:#e3f4f1;color:#14665c;font-size:.8rem;font-weight:700}
 .sc-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
@@ -473,8 +473,21 @@
 .sc-select label { font-size: .9rem; font-weight: 550; color: #263c3a; margin-bottom: 7px; }
 .sc-select select { font-size: 1rem; font-weight: 400; min-width: 290px; border-radius: 9px; }
 .sc-mapwrap { grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; }
-.sc-mapwrap #city-map { height: 650px; }
-.sc-panel { padding: 24px; max-height: 650px; }
+.sc-mapwrap #city-map { height: 650px; background: #edece5; border: 1px solid #ddd9ce; border-radius: 16px; box-shadow: none; }
+.sc-mapwrap #city-map path.country { filter: none; }
+.sc-mapwrap .map-legend { width: 235px; padding: 12px 14px; background: #fcfaf5; color: #53635c; border-color: #ddd9ce; border-radius: 10px; box-shadow: none; font-size: .76rem; }
+.sc-mapwrap .map-legend-scale { color: #53635c; }
+.sc-mapwrap .map-legend-bar { height: 6px; margin-top: 8px; }
+.sc-map-selection-key { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e4e3d9; }
+.sc-map-selection-key::before { content: ''; display: inline-block; width: 10px; height: 10px; border: 2px solid #bd612f; border-radius: 50%; margin-right: 6px; }
+.sc-mapwrap .sc-map-tooltip { padding: 9px 13px; background: #fcfaf5; color: #253c38; border: 1px solid #ddd9ce; border-radius: 9px; box-shadow: 0 3px 12px #253c3814; }
+.sc-map-tooltip-content { display: flex; flex-direction: column; gap: 2px; }
+.sc-map-tooltip-content b { font-weight: 600; }
+.sc-map-tooltip-content span { color: #53635c; font-size: .8rem; }
+.sc-mapwrap .leaflet-bar { border: 1px solid #d5d8cd; box-shadow: none; }
+.sc-mapwrap .leaflet-bar a { background: #fcfaf5; color: #365b51; }
+.sc-mapwrap .leaflet-bar a:hover { background: #e4ebe1; }
+.sc-panel { padding: 24px; max-height: none; }
 .sc-panel h3 { font-size: 1.7rem; }
 .sc-panel-stats { gap: 16px; margin: 20px 0; }
 .sc-panel-stats div { background: none; border-radius: 0; padding: 0; }
@@ -490,3 +503,22 @@
 .sc-city h3 { font-size: 1.3rem; }
 @media (max-width: 1050px) { .sc-mapwrap { grid-template-columns: minmax(0, 1fr); } .sc-panel { max-height: none; } }
 @media (max-width: 600px) { .sc-hero { padding: 30px 24px; border-radius: 15px; } .sc-hero .workmetr-hero-description { font-size: .95rem; } .sc-hero::after { width: 55%; opacity: .15; } .sc-select { width: 100%; } .sc-select select { width: 100%; min-width: 0; } .sc-mapwrap #city-map { height: 430px; } }
+
+/* Палитра 2: прямые стили главной, без зависимости от нового шаблона. */
+.sc-hero.sc-hero { background: #286B73; color: #fff; }
+.sc-hero.sc-hero h1 { color: #fff; }
+.sc-hero.sc-hero .workmetr-hero-description { color: #edf4f2; }
+.sc-hero.sc-hero::after { opacity: .18; filter: grayscale(1); }
+.sc-hero.sc-hero .sc-hero-actions .sc-btn:not(.sc-btn-ghost) { background: #B8734F; border-color: #B8734F; color: #fff; }
+.sc-hero.sc-hero .sc-hero-actions .sc-btn:not(.sc-btn-ghost):hover { background: #9c5e3e; border-color: #9c5e3e; }
+.sc-hero.sc-hero .sc-hero-actions .sc-btn-ghost { background: transparent; color: #fff; border-color: #d3e2dd; }
+.sc-hero.sc-hero .sc-hero-actions .sc-btn-ghost:hover { background: #ffffff14; }
+.sc-section .sc-display { color: #283B3B; background: none; -webkit-text-fill-color: currentColor; }
+.sc-section .sc-panel, .sc-section .sc-city { background: #FBFAF6; }
+.sc-section .sc-panel h3, .sc-section .sc-panel h4, .sc-section .sc-city h3, .sc-section .sc-select label { color: #283B3B; }
+.sc-section .sc-badge { background: #e5ede8; color: #286B73; }
+.sc-section .sc-share.here i { background: #286B73; }
+.sc-section .sc-share.here b { color: #286B73; }
+.sc-section .sc-panel-actions .sc-btn-small:not(.sc-btn-small-ghost), .sc-section .sc-cta .sc-cta-main { background: #286B73; border-color: #286B73; color: #fff; }
+.sc-section .sc-panel-actions .sc-btn-small-ghost { color: #286B73; border-color: #286B73; }
+.sc-section .sc-cta > a:not(.sc-cta-main) { color: #286B73; border-color: #bdcfca; background: #FBFAF6; }

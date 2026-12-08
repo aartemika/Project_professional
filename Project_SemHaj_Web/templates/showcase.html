@@ -1,6 +1,7 @@
 {% extends 'base.html' %}{% block title %}WorkMetr{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='vendor/leaflet/leaflet.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
+<div class="workmetr-home">
 <section class="sc-hero">
 <h1>Выберите город для работы<br class="workmetr-hero-break"> на ваших условиях</h1>
 <p class="workmetr-hero-description">Сравните зарплаты, спрос на вашу профессию и конкуренцию в городах России.</p>
@@ -28,5 +29,6 @@
 <a href="{{ url_for('pages.index', category=category) }}"><b>Подробная аналитика</b><span>Таблицы, графики и PDF-отчёт.</span></a>
 </div>
 </section>
+</div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static',filename='vendor/leaflet/leaflet.js') }}"></script><script src="{{ url_for('static',filename='js/home_map.js') }}"></script>{% endblock %}
