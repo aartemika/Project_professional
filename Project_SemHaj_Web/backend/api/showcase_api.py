@@ -3,6 +3,7 @@ from typing import Any
 from flask import Blueprint, render_template, request, jsonify, abort, redirect, url_for
 from .auth_api import browsing_allowed
 from .pages_api import selection, map_points
+from ..live_data import experience_options
 from ..services import references
 from ..showcase import showcase_data, rating_data, city_profiles, city_notes, cached_summary, money, plural, EXPERIENCE
 
@@ -11,7 +12,7 @@ bp = Blueprint("showcase", __name__)
 def chosen_experience() -> str:
     """Прочитать и проверить выбранный опыт работы."""
     experience = request.args.get("experience", "")
-    if experience and experience not in EXPERIENCE:
+    if experience and experience not in experience_options():
         abort(400, description="Неизвестный опыт работы")
     return experience
 
@@ -25,11 +26,13 @@ def panorama() -> str:
     notes = city_notes()
     rows = cached_summary(category)
     salary = {r["city"]: r["salary"] for r in rows}
+    map_rows = {r["city"]: r for r in rows}
     points = []
     for point in map_points(rows, refs["cities"], category):
         value = salary.get(point["city"])
         points.append({**point, **notes.get(point["city"], {"badge": "", "famous": [], "paid": []}),
             "vacancies": plural(point["count"], "вакансия", "вакансии", "вакансий"),
+            "salary": round(value) if value is not None else None, "salary_known": map_rows.get(point["city"], {}).get("salary_known", 0),
             "typical": money(value) if value else ""})
     return render_template("showcase.html", category=category, refs=refs, points=points, **showcase_data(category))
 
@@ -42,7 +45,7 @@ def navigator_page() -> str:
     category, _ = selection()
     experience = chosen_experience()
     return render_template("navigator.html", data=rating_data(category, experience), profiles=city_profiles(),
-        category=category, experience=experience, experience_options=EXPERIENCE, refs=references(), analysis=False)
+        category=category, experience=experience, experience_options=experience_options(), refs=references(), analysis=False)
 
 @bp.get("/navigator/data")
 @browsing_allowed
@@ -59,4 +62,4 @@ def analysis_page() -> str:
     if request.args.get("view") != "profession":
         category = ""
     return render_template("navigator.html", data=rating_data(category), profiles=city_profiles(),
-        category=category, experience="", experience_options=EXPERIENCE, refs=references(), analysis=True)
+        category=category, experience="", experience_options=experience_options(), refs=references(), analysis=True)

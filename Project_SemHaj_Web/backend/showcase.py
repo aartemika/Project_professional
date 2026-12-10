@@ -13,7 +13,9 @@ _cache: dict = {}
 
 def data_version() -> tuple:
     """Определить версию данных: последний импорт и число вакансий."""
-    return (db.session.scalar(db.select(db.func.max(ImportLog.id))), db.session.scalar(db.select(db.func.count(Vacancy.id))))
+    from .live_data import source, active_snapshot
+    if source()=="superjob": return ("superjob",active_snapshot())
+    return ("hh", db.session.scalar(db.select(db.func.max(ImportLog.id))), db.session.scalar(db.select(db.func.count(Vacancy.id))))
 
 def cached(function: Callable) -> Callable:
     """Запомнить результат расчёта, пока данные не изменились, чтобы страницы открывались быстро."""
@@ -21,7 +23,7 @@ def cached(function: Callable) -> Callable:
     def wrapper(*args: Any) -> Any:
         """Вернуть сохранённый результат или рассчитать заново при новой версии данных."""
         version = data_version()
-        key = (function.__name__, args)
+        key = (version[0], function.__name__, args)
         if key not in _cache or _cache[key][0] != version:
             _cache[key] = (version, function(*args))
         return _cache[key][1]
@@ -105,16 +107,23 @@ def city_overview() -> dict[str, dict]:
             demand.append({"category": str(category), "count": int(count),
                 "share": round(100 * count / total, 1),
                 "examples": [str(name) for name, _ in examples]})
-        experience = group.experience.fillna("").where(group.experience.isin(EXPERIENCE), "Не указан")
+        from .live_data import experience_options, source
+        options = experience_options()
+        experience = group.experience.fillna("").where(group.experience.isin(options), "Не указан")
         experience_counts = experience.value_counts()
         experience_rows = [{"label": label, "count": int(experience_counts.get(label, 0)),
             "share": round(100 * int(experience_counts.get(label, 0)) / total, 1)}
-            for label in [*EXPERIENCE, "Не указан"]]
+            for label in [*options, "Не указан"]]
         flags = group[["on_site", "hybrid", "remote"]].fillna(False).astype(bool)
         formats = [{"label": label, "count": int(flags[key].sum()),
             "share": round(100 * int(flags[key].sum()) / total, 1)}
             for key, label in [("on_site", "Офис / на месте"), ("hybrid", "Гибрид"), ("remote", "Удалённо")]]
-        unknown = int((~flags.any(axis=1)).sum())
+        if source()=="superjob":
+            formats=[r for r in formats if r["label"]!="Гибрид"]
+            formats[1]["label"]="На дому / удалённо"
+            field_count=int(group.field_work.sum()) if "field_work" in group else 0
+            formats.append({"label":"Разъездная работа","count":field_count,"share":round(100*field_count/total,1)})
+        unknown = int((~flags.any(axis=1)).sum()) if source()!="superjob" else int((~group.format_known).sum())
         if unknown:
             formats.append({"label": "Не указан", "count": unknown, "share": round(100 * unknown / total, 1)})
         result[city] = {"demand": demand, "experience": experience_rows,

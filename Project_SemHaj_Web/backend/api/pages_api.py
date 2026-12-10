@@ -9,6 +9,7 @@ from ..charts import make_chart, COORDINATES
 from .auth_api import browsing_allowed
 from ..services import summary, references, recommendation, frame, map_metrics, competition, competition_text
 from ..database.models import db, ImportLog
+from ..live_data import source as selected_source
 
 bp = Blueprint("pages", __name__)
 plot_lock = Lock()
@@ -45,7 +46,7 @@ def index() -> str:
     refs = references()
     return render_template("index.html", rows=rows, refs=refs, category=category, cities=cities,
         points=map_points(all_rows, refs["cities"], category), recommendation=recommendation(rows), cluster=cluster, compare_error=compare_error,
-        source=db.session.scalar(db.select(ImportLog).order_by(ImportLog.id.desc()).limit(1)))
+        source=(db.session.scalar(db.select(ImportLog).order_by(ImportLog.id.desc()).limit(1)) if selected_source()=="hh" else None))
 
 @bp.get("/competition")
 @browsing_allowed
@@ -91,7 +92,10 @@ def report() -> Any:
         text = "Область: " + (category or "Все области") + "\n\n" + recommendation(rows)
         text += "\n\nИндекс = 100 × число вакансий города / максимум по городам выбранной области."
         text += "\n\nОтклики не равны числу уникальных соискателей. Доли форматов могут пересекаться."
-        source = db.session.scalar(db.select(ImportLog).order_by(ImportLog.id.desc()).limit(1))
+        from ..live_data import source_info
+        info=source_info()
+        text += "\n\nИсточник: " + info["label"] + "; обновление: " + (info.get("updated_at") or "архив")
+        source = db.session.scalar(db.select(ImportLog).order_by(ImportLog.id.desc()).limit(1)) if info["id"]=="hh" else None
         if source:
             text += f"\n\nИсточник: {source.filename}; импортировано {source.rows} вакансий."
         wrapped = "\n".join(textwrap.fill(line, 75) for line in text.splitlines())

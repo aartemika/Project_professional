@@ -3,16 +3,16 @@
 {% block content %}
 <div class="workmetr-home">
 <section class="sc-hero">
-<h1>Выберите город для работы<br class="workmetr-hero-break"> на ваших условиях</h1>
-<p class="workmetr-hero-description">Сравните зарплаты, спрос на вашу профессию и конкуренцию в городах России.</p>
+<h1>Выберите город для работы<br class="workmetr-hero-break"> <span class="hero-emphasis">на ваших условиях</span></h1>
+<p class="workmetr-hero-description">Сравните зарплаты, спрос на вашу профессию и условия работы в разных городах.</p>
 <div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}">Подобрать город</a><a class="sc-btn sc-btn-ghost" href="#map">Смотреть карту</a></div>
 </section>
 
 <section class="sc-section" id="map">
-<div class="sc-head"><div><h2 class="sc-display">Карта рынка труда</h2>
-<p>{% if category %}Цвет показывает, где профессию «{{ category }}» ищут чаще, чем в других городах.{% else %}Нажмите на город, чтобы узнать о нём главное. Выберите профессию, и карта покажет, где её ищут чаще.{% endif %}</p></div>
-<form method="get" class="sc-select"><label for="category">Профессия</label><select id="category" name="category" onchange="this.form.submit()"><option value="">Все профессии</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></form></div>
-<div class="sc-mapwrap"><div id="city-map" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
+<div class="sc-head"><div><h2 class="sc-display">Где искать работу</h2>
+<p>{% if category %}Цвет показывает, где профессию «{{ category }}» ищут чаще, чем в других городах.{% else %}Выберите сферу, сравните спрос и зарплаты, откройте анализ города.{% endif %}</p></div>
+<form method="get" class="sc-select"><label for="category">Профессия или сфера</label><select id="category" name="category" onchange="this.form.submit()"><option value="">Все профессии</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></form></div>
+<div class="map-workbench"><div class="map-metric-tabs" role="group" aria-label="Показатель карты"><button type="button" class="active" data-map-metric="demand" aria-pressed="true">Вакансии</button><button type="button" data-map-metric="salary" aria-pressed="false">Зарплаты</button></div><label class="map-city-pick" for="map-city">Город<select id="map-city" aria-label="Выбрать город на карте"></select></label></div><p id="map-metric-note" class="map-metric-note" aria-live="polite"></p><div class="sc-mapwrap"><div id="city-map" data-category="{{ category }}" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
 <script id="map-data" type="application/json">{{ points|tojson }}</script>
 </section>
 
@@ -20,7 +20,7 @@
 <h2 class="sc-display">Чем славится каждый город</h2>
 <p class="sc-sub">Какие профессии занимают в городе большую долю вакансий, чем в среднем по всем городам.</p>
 <div class="sc-cities">{% for c in specialties %}<article class="sc-city"><h3>{{ c.city }}</h3>
-<ul>{% for i in c['items'] %}<li><span>{{ i.category }}</span><div class="sc-share here"><span>В этом городе</span><i style="width:100%"></i><b>{{ i.share }}</b></div><div class="sc-share"><span>В среднем</span><i style="width:{{ i.average_width }}%"></i><b>{{ i.average }}</b></div></li>{% endfor %}</ul></article>{% endfor %}</div>
+<ul>{% for i in c['items'] %}<li><span>{{ i.category }}</span><div class="sc-share here"><span>В этом городе</span><i style="width:100%"></i><b>{{ i.share }}</b></div><div class="sc-share"><span>В среднем</span><i style="width:{{ i.average_width }}%"></i><b>{{ i.average }}</b></div></li>{% endfor %}</ul>{% if not c['items'] %}<p class="studio-empty">В этой выборке нет выраженной специализации.</p>{% endif %}</article>{% endfor %}</div>
 </section>
 
 <section class="sc-section">

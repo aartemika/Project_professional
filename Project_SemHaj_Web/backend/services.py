@@ -56,6 +56,12 @@ def import_dataset(path: Path) -> dict:
 
 def frame(category: str = "", cities: list[str] | None = None) -> pd.DataFrame:
     """Получить вакансии по выбранной категории и городам."""
+    from .live_data import source, live_frame
+    if source()=="superjob":
+        data=live_frame()
+        if category: data=data[data.category==category]
+        if cities: data=data[data.city.isin(cities)]
+        return data
     query = db.select(Vacancy.id, Vacancy.name, City.name.label("city"), Category.name.label("category"),
         Vacancy.salary, Vacancy.responses, Vacancy.remote, Vacancy.hybrid, Vacancy.on_site,
         Vacancy.company, Vacancy.publication_time, Vacancy.snapshot_date, Vacancy.experience).join(City, Vacancy.city_id == City.id).join(Category, Vacancy.category_id == Category.id)
@@ -141,6 +147,9 @@ def competition_rows(data: pd.DataFrame) -> dict:
 
 def competition_text(result: dict) -> str:
     """Описать крайние значения индекса конкуренции словами."""
+    from .live_data import source
+    if source()=="superjob":
+        return "В публичных данных SuperJob нет сопоставимой статистики откликов. Этот показатель доступен только в исторической выборке HH."
     rows = result["rows"]
     if len(rows) < 2:
         return "Для сравнения нужно хотя бы два города с данными об откликах."
@@ -150,6 +159,8 @@ def competition_text(result: dict) -> str:
 
 def city_totals() -> dict[str, int]:
     """Посчитать все вакансии каждого города независимо от фильтров."""
+    from .live_data import source
+    if source()=="superjob": return frame().groupby("city").size().to_dict()
     query = db.select(City.name, db.func.count(Vacancy.id)).join(Vacancy, Vacancy.city_id == City.id).group_by(City.name)
     return {name: count for name, count in db.session.execute(query)}
 
@@ -171,5 +182,9 @@ def map_metrics(rows: list[dict], category: str = "") -> dict[str, dict]:
 
 def references() -> dict:
     """Получить актуальные значения справочников."""
+    from .live_data import source
+    if source()=="superjob":
+        data=frame()
+        return {"cities": sorted(data.city.unique().tolist()), "categories": sorted(data.category.unique().tolist()), "formats": []}
     return {name: list(db.session.scalars(db.select(model.name).order_by(model.name)))
             for name, model in [("cities", City), ("categories", Category), ("formats", WorkFormat)]}

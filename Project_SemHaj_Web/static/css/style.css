@@ -127,5 +127,198 @@ header .navbar.bg-dark { background: #f0ece3 !important; border-bottom-color: tr
 @media (max-width: 800px) { .navlinks { gap: 3px; } .navlinks > a, .nav-more summary, .navlinks .nav-account { padding: 6px 8px; font-size: .93rem; } }
 
 /* Светлая тёплая основа, шапка на тон глубже */
-body { background: #f5f2eb; }
+body { background: #faf9f6; }
 header .navbar.bg-dark { background: #e4dfd5 !important; border-bottom-color: #ded8cd; }
+
+
+/* WorkMetr: рукописный знак — первая буква названия. */
+:root { --teal: #386e73; --mint: #54877e; --deep: #315d62; --wm-orange: #bb5627; }
+.brand.workmetr-wordmark { gap: 3px; white-space: nowrap; }
+.brand.workmetr-wordmark .workmetr-avatar { filter: saturate(.78); }
+.brand.workmetr-wordmark .workmetr-name { font-size: 1.75rem; line-height: 1; font-weight: 550; letter-spacing: -.045em; }
+.brand.workmetr-wordmark .workmetr-initial { color: #386e73; }
+.btn-primary, .sc-btn-small:not(.sc-btn-small-ghost) { background: #386e73; border-color: #386e73; }
+.btn-primary:hover, .btn-primary:focus, .sc-btn-small:not(.sc-btn-small-ghost):hover { background: #2e5e63; border-color: #2e5e63; }
+.nv-modes button.active, .city-analysis-page .nv-modes button.active { background: #386e73; border-color: #386e73; }
+.nv-modes button[data-mode="seeker"].active { background: linear-gradient(110deg, #386e73 0%, #3b7070 38%, #bc5a2c 100%); border-color: #647975; }
+.nv-verdict:not(.nv-verdict-plain) { background: #355f64; }
+@media (max-width: 700px) { .brand.workmetr-wordmark .workmetr-name { font-size: 1.5rem; } }
+
+/* Единый акцент режимов и скачивание отчёта. */
+.nv-modes button[data-mode="business"].active { background: linear-gradient(110deg, #386e73 0%, #3b7070 38%, #bc5a2c 100%); border-color: #647975; color: #fff; }
+.nv-modes button[data-mode="business"].active small { color: #fff; }
+.nv-report-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:-8px 0 24px; }
+.nv-report-toolbar .report-download { background:transparent; color:#315d62; border:1px solid #8ca9a2; padding:10px 18px; border-radius:9px; font:500 .94rem Onest,sans-serif; cursor:pointer; }
+.nv-report-toolbar .report-download:hover { background:#eeeae1; border-color:#bb5627; }
+.nv-report-toolbar .report-download:focus-visible { outline:2px solid #bb5627; outline-offset:3px; }
+.nv-report-toolbar .report-download:disabled { opacity:.6; cursor:wait; }
+#report-status { font-size:.85rem; color:#596663; }
+
+/* Серо-голубая основа по образцу: белые поверхности и чёткие поля. */
+body { background:#e4ecee; }
+header .navbar.bg-dark { background:#d5e1e3 !important; border-bottom-color:#c3d2d6; }
+.sc-panel, .sc-city, .nv-panel, .nv-card, .city-report, .profession-results, .rank li, .nv-how, .profiles article, .login, .welcome,
+.market-analysis-page .nv-panel, .profession-analysis-page .nv-panel, .city-analysis-page .nv-panel,
+.sc-section .sc-panel, .sc-section .sc-city { background:#fff; border-color:#cbd9dd; }
+.nv-modes button:not(.active) { background:#fff; border-color:#c2d2d6; }
+.nv-field select, .nv-field input, .sc-select select, .form-control { background:#f7fafb; border-color:#bdcfd5; color:#202d31; }
+.city-report-metrics > div { background:#eff5f6; border-color:#d6e2e5; }
+.nv-hint, #salary-hint, .sc-head p, .sc-facts small, .nv-field small { color:#4b6067; }
+
+#download-report, #download-report:hover, #download-report:focus { color:#315d62; background:#fff; border-color:#9bb8bb; }
+#download-report:hover { background:#f0f6f7; border-color:#bd713e; }
+.nv-field select:focus, .nv-field input:focus, .sc-select select:focus, .form-control:focus { outline:2px solid #80aeb2; outline-offset:2px; border-color:#80aeb2; box-shadow:none; }
+
+/* Цельная прохладная палитра и читаемая типографика. */
+:root { --ink:#283c42; --muted:#526970; --line:#d2e0e3; --card:#fff; }
+body { color:#283c42; }
+h1, h2, h3, h4, .sc-display, .market-analysis-page .sc-display-lg,
+.sc-panel h3, .sc-panel h4, .sc-city h3, .nv-panel h2, .nv-rank-head h2, .nv-card h3,
+.city-report header h3, .city-report-section h4, .profession-heading h2 { color:#23464d; }
+.city-report-metrics dt, .nv-field label, .city-analysis-page .nv-field label, .market-analysis-page .nv-field label { color:#38545c; }
+.city-report-metrics dd, .city-pay-table tbody th, .city-demand-sphere, .profession-results .nv-table tbody th { color:#23464d; }
+.city-pay-table td, .profession-results .nv-table td, .sc-facts li { color:#2e444b; }
+.nv-hint, #salary-hint, .sc-head p, .sc-facts small, .nv-field small, .sc-panel-stats span { color:#526970; }
+.city-report-metrics > div { background:#eff5f6; border-color:#dbe7e9; }
+.nv-views { background:#d2e0e3; }
+.rank li.top { border-color:#83aaa9; }
+.nav-more > div { background:#fff; border-color:#d2e0e3; }
+.nv-modes button:not(.active):hover { background:#f3f8f9; }
+
+/* Нейтральная основа, шалфей и тёплый акцент. */
+:root { --ink:#293b37; --muted:#56665f; --line:#d7dfd8; --teal:#386e68; --mint:#658e7d; }
+body { background:#f1f2ed; color:#293b37; }
+header .navbar.bg-dark { background:#e4e9e2 !important; border-bottom-color:#d6dfd6; }
+.navlinks > a, .nav-more summary, .navlinks .nav-account { color:#293b37; }
+.sc-panel, .sc-city, .nv-panel, .nv-card, .city-report, .profession-results, .rank li, .nv-how,
+.market-analysis-page .nv-panel, .profession-analysis-page .nv-panel, .city-analysis-page .nv-panel,
+.sc-section .sc-panel, .sc-section .sc-city { background:#fff; border-color:#d7dfd8; }
+h1, h2, h3, h4, .sc-display, .market-analysis-page .sc-display-lg,
+.sc-panel h3, .sc-panel h4, .sc-city h3, .nv-panel h2, .nv-rank-head h2, .nv-card h3,
+.city-report header h3, .city-report-section h4, .profession-heading h2 { color:#293f38; }
+.nv-field select, .nv-field input, .sc-select select, .form-control { background:#fafcf9; border-color:#c5d3c8; color:#293b37; }
+.city-report-metrics > div { background:#f0f5ef; border-color:#dbe5d9; }
+.city-report-metrics dt, .nv-field label, .city-analysis-page .nv-field label, .market-analysis-page .nv-field label { color:#40584b; }
+.city-report-metrics dd, .city-pay-table tbody th, .city-demand-sphere, .profession-results .nv-table tbody th { color:#293f38; }
+.city-pay-table td, .profession-results .nv-table td, .sc-facts li { color:#344b3f; }
+.nv-hint, #salary-hint, .sc-head p, .sc-facts small, .nv-field small, .sc-panel-stats span { color:#56665f; }
+.nv-views { background:#dce5da; }
+.nv-modes button:not(.active):hover { background:#f3f7f1; }
+.nv-field select:focus, .nv-field input:focus, .sc-select select:focus, .form-control:focus { outline-color:#82a58d; border-color:#82a58d; }
+#download-report, #download-report:focus { background:#fff; color:#365c4b; border-color:#abc1ae; }
+#download-report:hover { background:#f1f6ee; color:#365c4b; border-color:#bd713e; }
+
+/* Последовательный ритм страницы и мягкие интерактивные состояния. */
+body { background:#f5f5f0; }
+header .navbar.bg-dark { background:#e9ede6 !important; border-bottom-color:#dbe2d7; padding:16px 0; }
+.navlinks > a, .nav-more summary { transition:background-color .18s ease, border-color .18s ease, color .18s ease; }
+.nv-panel, .city-report, .profession-results { border-color:#dce4da; }
+.nv-panel { margin-bottom:22px; }
+.nv-modes { gap:14px; }
+.nv-modes button { transition:background-color .18s ease, border-color .18s ease; }
+.nv-report-toolbar { justify-content:flex-start; margin-top:-6px; margin-bottom:28px; }
+.sc-btn-small, .btn-primary { transition:background-color .18s ease, border-color .18s ease; }
+::selection { background:#d7e8da; color:#213c31; }
+@media(prefers-reduced-motion:reduce) { .navlinks > a, .nav-more summary, .nv-modes button, .sc-btn-small, .btn-primary { transition:none; } }
+
+/* Светлая нейтральная основа, белая шапка и ясная иерархия. */
+body { background:#f7f9fa; color:#293a40; }
+header .navbar.bg-dark { background:#fff !important; border-bottom:1px solid #e3eaed; padding:16px 0; }
+.navlinks > a, .nav-more summary, .navlinks .nav-account { color:#34474e; }
+.navlinks > a:hover, .navlinks > a:focus-visible, .nav-more summary:hover, .navlinks .nav-account:hover { color:#975025; background:#fff7f0; border-color:#d3976f; }
+.sc-panel, .sc-city, .nv-panel, .nv-card, .city-report, .profession-results, .rank li, .nv-how,
+.market-analysis-page .nv-panel, .city-analysis-page .nv-panel { border-color:#e0e8eb; }
+.nv-field select, .nv-field input, .sc-select select, .form-control { background:#fff; border-color:#cddce1; color:#293a40; }
+.city-report-metrics > div { background:#f1f6f7; border-color:#e1ebee; }
+.nv-views { background:#e4edef; }
+.nv-hint, #salary-hint, .sc-head p, .sc-facts small { color:#566c74; }
+
+/* Светлая нейтральная палитра: цвет подчёркивает действия и данные. */
+:root { --ink:#242a2e; --muted:#606d73; --line:#dfe5e7; }
+body { background:#f5f5f7; color:#242a2e; }
+header .navbar.bg-dark { background:#fff !important; border-bottom-color:#e4e6e9; }
+.navlinks > a, .nav-more summary, .navlinks .nav-account { color:#343b40; }
+h1, h2, h3, h4, .sc-display, .market-analysis-page .sc-display-lg,
+.sc-panel h3, .sc-panel h4, .sc-city h3, .nv-panel h2, .nv-rank-head h2, .nv-card h3,
+.city-report header h3, .city-report-section h4, .profession-heading h2 { color:#242c30; }
+.nv-field label, .city-analysis-page .nv-field label, .market-analysis-page .nv-field label, .city-report-metrics dt { color:#46545b; }
+.city-report-metrics dd, .city-pay-table tbody th, .city-demand-sphere, .profession-results .nv-table tbody th { color:#242c30; }
+.city-pay-table td, .profession-results .nv-table td, .sc-facts li { color:#344149; }
+.nv-hint, #salary-hint, .sc-head p, .sc-facts small, .nv-field small, .sc-panel-stats span { color:#606d73; }
+.city-report-metrics > div { background:#f3f6f7; border-color:#e4eaec; }
+.nv-field select, .nv-field input, .sc-select select, .form-control { color:#29343a; background:#fff; border-color:#cdd8dd; }
+
+/* Акценты помогают найти действие, результат и главные цифры. */
+#download-report, #download-report:focus { background:#386e73; color:#fff; border-color:#386e73; }
+#download-report:hover { background:#2d5a60; color:#fff; border-color:#2d5a60; }
+.city-report-metrics dd { color:#28636b; font-weight:650; }
+.city-report-metrics > div:first-child { background:#e9f3f2; border-color:#cce1dd; }
+.rank li.top { background:#f0f7f6; border-color:#91b7b1; }
+.nv-panel h2 { letter-spacing:-.025em; }
+body:has(.market-analysis-page) .navlinks a[href="/analysis"], body:has(.city-selection-page) .navlinks a[href="/navigator"] { background:#fff1e7; color:#975025; border-color:#e8c7ae; }
+.report-snapshot { position:fixed !important; left:-20000px; top:0; width:1000px !important; max-width:none !important; padding:24px !important; margin:0 !important; background:#f5f5f7; font-size:14px; }
+.report-snapshot h1 { font-size:30px !important; margin:10px 0 20px !important; }
+.report-snapshot h2, .report-snapshot h3 { font-size:23px !important; }
+.report-snapshot h4 { font-size:18px !important; }
+.report-snapshot .city-report { padding:24px; }
+.report-snapshot .city-report-metrics { margin:18px 0; }
+.report-snapshot .city-report-metrics dd { font-size:25px; }
+.report-snapshot .nv-panel { padding:20px; margin-bottom:18px; }
+.report-snapshot .nv-cards { grid-template-columns:1fr; }
+.report-snapshot .nv-table, .report-snapshot .city-pay-table { font-size:14px; }
+.report-snapshot .table-responsive { overflow:visible; }
+.report-snapshot .report-field-value { border:1px solid #d6e2e5; border-radius:8px; background:#fff; padding:10px 12px; font-size:14px; font-weight:550; }
+.report-snapshot .report-brand { font-size:16px; font-weight:600; color:#386e73; }
+.report-snapshot .report-date { color:#60747b; font-size:12px; margin:20px 0 0; }
+.report-snapshot .rank li { margin-bottom:10px; }
+.report-snapshot .nv-ring { background:#e6f0ee; }
+
+#report-preview { flex-basis:100%; padding:0; margin:4px 0 0; background:transparent; }
+#report-preview summary { color:#386e73; font-size:.9rem; cursor:pointer; padding:6px 0; }
+.report-preview-sheets { display:flex; flex-wrap:wrap; gap:16px; padding:12px 0; }
+.report-preview-sheets img { display:block; width:240px; max-width:100%; border:1px solid #dfe7ea; border-radius:4px; }
+
+body { background:#fafbfc; }
+/* Более выразительные акценты при сохранении фона. */
+:root { --teal:#187987; --mint:#3d9b91; --wm-orange:#c15d2a; }
+.brand.workmetr-wordmark .workmetr-initial { color:#187987; }
+.nv-panel h2, .nv-rank-head h2, .city-report-section h4, .profession-heading h2 { color:#245d68; }
+.city-report-metrics dd { color:#147583; }
+.btn-primary, .sc-btn-small:not(.sc-btn-small-ghost), #download-report, #download-report:focus { background:#187987; border-color:#187987; color:#fff; }
+.btn-primary:hover, .sc-btn-small:not(.sc-btn-small-ghost):hover, #download-report:hover { background:#116372; border-color:#116372; color:#fff; }
+.nv-modes button[data-mode="seeker"].active, .nv-modes button[data-mode="business"].active { background:linear-gradient(110deg,#187987 0%,#287a7d 42%,#c15d2a 100%); border-color:#5b8c89; }
+.nv-views button.active { background:#187987; color:#fff; }
+.city-pay-table thead th, .city-demand-table thead th, .nv-table thead th { color:#1e6573; border-bottom-color:#b8d5dc; font-weight:650; }
+.nv-field select:hover, .nv-field input:hover, .sc-select select:hover { border-color:#79aeb9; }
+.nv-field select:focus, .nv-field input:focus, .sc-select select:focus { border-color:#4b98a5; outline-color:#7bb4be; }
+.rank li.top .place { background:#d9eeeb; color:#176978; }
+.nv-weight label b { background:#dcefeb; color:#216c72; }
+/* Компактная типографика снимка без потери структуры страницы. */
+.report-snapshot .profession-heading { margin:14px 0 18px !important; }
+.report-snapshot .profession-heading h2 { margin:6px 0 10px !important; }
+.report-snapshot .nv-insights { margin:0 0 18px !important; gap:12px; }
+.report-snapshot .nv-insights li { padding:14px !important; }
+.report-snapshot .profession-results { padding:16px !important; }
+.report-snapshot .profession-results .nv-table th, .report-snapshot .profession-results .nv-table td { padding:9px 10px !important; font-size:13px !important; line-height:1.4 !important; }
+.report-snapshot .profession-method, .report-snapshot .profession-source { font-size:12px !important; line-height:1.5 !important; margin:12px 0 0 !important; }
+
+/* Иерархия прежней версии: заметные заголовки, тёмные поля, спокойные режимы. */
+.city-selection-page .sc-display-lg { color:#203344; font-weight:650; letter-spacing:-.03em; line-height:1.16; }
+.city-selection-page .nv-panel { background:#fff; border-color:#cddde3; box-shadow:0 4px 14px #20334406; }
+.city-selection-page .nv-panel h2, .city-selection-page .nv-rank-head h2 { color:#203344; font-weight:650; }
+.city-selection-page .nv-field label { color:#176176; font-size:.94rem; font-weight:650; margin-bottom:8px; }
+.city-selection-page .nv-field input, .city-selection-page .nv-field select { background:#f7fafb; color:#203344; font-size:1rem; font-weight:600; border-color:#b9cfd9; }
+.city-selection-page .nv-field small, .city-selection-page #salary-hint, .city-selection-page .nv-hint { color:#536775; line-height:1.6; }
+.city-selection-page .nv-weight label { color:#203344; font-weight:550; }
+.city-selection-page .nv-modes button[data-mode="seeker"].active, .city-selection-page .nv-modes button[data-mode="business"].active { background:#236f7c; border-color:#236f7c; color:#fff; }
+.city-selection-page .nv-modes button.active small { color:#e7f4f6; }
+.city-selection-page .nv-modes button:not(.active) { background:#fff; color:#203344; border-color:#cddde3; }
+.city-selection-page .nv-modes button:not(.active) small { color:#536775; }
+.city-selection-page #download-report, .city-selection-page #download-report:focus { background:#edf4f6; color:#18596b; border-color:#adcbd4; }
+.city-selection-page #download-report:hover { background:#e2eef2; color:#18596b; border-color:#70a2b3; }
+.city-selection-page .rank li.top { background:#f4f9fa; border-color:#7ca7b4; }
+
+.report-snapshot .city-report header h3 { font-size:36px !important; color:#203344; }
+.city-selection-page .nv-modes button[data-mode="seeker"].active, .city-selection-page .nv-modes button[data-mode="business"].active { background:linear-gradient(112deg,#185c6c 0%,#237c86 58%,#a9603e 100%); background-size:150% 100%; background-position:0 50%; border-color:#397e85; transition:background-position .45s ease; }
+.city-selection-page .nv-modes button.active:hover { background-position:100% 50%; }
+@media(prefers-reduced-motion:reduce) { .city-selection-page .nv-modes button { transition:none; } }
