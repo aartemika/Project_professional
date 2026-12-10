@@ -11,7 +11,7 @@
  const validSalary=p=>Number.isFinite(p.salary)&&p.salary_known>=30;
  const ranges=()=>{const values=points.filter(validSalary).map(p=>p.salary);return [Math.min(...values),Math.max(...values)];};
  const maxCount=Math.max(...points.map(p=>p.count),1),radius=p=>8+6*Math.sqrt(p.count/maxCount);
- const colors=['#cffafe','#67e8f9','#06b6d4','#4f46e5','#312e81'];
+ const colors=['#cfe8f3','#8cc5dc','#4a9fc4','#2a78ab','#1c5489','#142f66'];
  const position=p=>metric==='salary'?(validSalary(p)?(p.salary-ranges()[0])/(ranges()[1]-ranges()[0]||1):null):p.count?Math.sqrt(p.count/maxCount):null;
  function color(p){const v=position(p);if(v===null)return '#aeb8bf';const index=Math.max(0,Math.min(colors.length-1,Math.round(v*(colors.length-1))));return colors[index];}
  const rad=Math.PI/180,n=(Math.sin(52*rad)+Math.sin(64*rad))/2,c=Math.cos(52*rad)**2+2*n*Math.sin(52*rad),rho=lat=>Math.sqrt(c-2*n*Math.sin(lat))/n;
@@ -29,7 +29,7 @@
   const actions=node('div',undefined,'sc-panel-actions'),analysis=node('a','Анализ города →','sc-btn-small'),pick=node('a','Подобрать город','sc-btn-small sc-btn-small-ghost');
   analysis.href='/analysis?view=city&a='+encodeURIComponent(p.city);pick.href='/navigator'+(category?'?category='+encodeURIComponent(category):'');actions.append(analysis,pick);panel.append(actions);
  }
- function choose(marker,p){chosen=p;markers.forEach(([m,q])=>{m.setStyle({weight:q.city===p.city?4:2,color:q.city===p.city?'#312e81':'#fff'});m.setRadius(radius(q)+(q.city===p.city?1:0));const e=m.getElement();if(e)e.setAttribute('aria-pressed',String(q.city===p.city));});marker.bringToFront();show(p);if(select)select.value=p.city;}
+ function choose(marker,p){chosen=p;markers.forEach(([m,q])=>{m.setStyle({weight:q.city===p.city?4:2,color:q.city===p.city?'#203344':'#fff'});m.setRadius(radius(q)+(q.city===p.city?1:0));const e=m.getElement();if(e)e.setAttribute('aria-pressed',String(q.city===p.city));});marker.bringToFront();show(p);if(select)select.value=p.city;}
  markers=[...points].sort((a,b)=>b.count-a.count).map(p=>{
   const marker=L.circleMarker(project(p.lon,p.lat),{radius:radius(p),weight:2,color:'#fff',fillColor:color(p),fillOpacity:1}).addTo(map);
   marker.on('click',()=>choose(marker,p));const e=marker.getElement();if(e){e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label',p.city);e.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(marker,p);}});}return [marker,p];

@@ -7,6 +7,15 @@
 <h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
 <div class="nv-report-toolbar"><button type="button" class="sc-btn-small report-download" id="download-report">↓ Скачать отчёт · PDF</button><span id="report-status" role="status" aria-live="polite"></span></div>
 
+{% if analysis %}<section class="source-comparison" id="source-comparison" data-url="{{ url_for('showcase.analysis_source_comparison') }}" aria-labelledby="source-comparison-title">
+<header><h2 id="source-comparison-title">Профиль города: архив и вакансии сейчас</h2><p>Архив показывает специализацию города, SuperJob — какие направления и условия видны в актуальных объявлениях.</p></header>
+<label class="source-city-select" for="source-city">Город<select id="source-city"><option>Загрузка городов…</option></select></label>
+<div class="source-comparison-summary" aria-live="polite"></div>
+<div class="source-comparison-columns"><section><h3>Архив HH</h3><div class="source-profile-list" id="hh-profile"></div></section><section><h3>SuperJob сейчас</h3><div class="source-profile-list" id="superjob-profile"></div></section></div>
+<p class="source-comparison-conclusion" role="status" aria-live="polite"></p>
+<p class="source-comparison-note">Зарплата, доля и конкуренция рассчитаны отдельно для каждого источника. Отсутствие совпадения не доказывает падение спроса: классификация и охват площадок могут различаться.</p>
+</section>{% endif %}
+
 
 <div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
 
@@ -83,5 +92,5 @@
 
 {% endblock %}
 
-{% block scripts %}<script src="{{ url_for('static',filename='js/navigator.js') }}"></script><script src="{{ url_for('static',filename='vendor/html2canvas.min.js') }}"></script><script src="{{ url_for('static',filename='js/report-export.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/navigator.js') }}"></script>{% if analysis %}<script src="{{ url_for('static',filename='js/source-comparison.js') }}" defer></script>{% endif %}<script src="{{ url_for('static',filename='vendor/html2canvas.min.js') }}"></script><script src="{{ url_for('static',filename='js/report-export.js') }}"></script>{% endblock %}
 

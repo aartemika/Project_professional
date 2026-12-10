@@ -1,0 +1,46 @@
+/* Стили для элементов, добавленных после коммита «2». Палитра — из старого оформления. */
+.brand.workmetr-wordmark{gap:12px}
+.wm-brand-w{display:block;width:42px;height:42px;flex:0 0 42px;border-radius:12px}
+.workmetr-name{display:inline-flex;align-items:baseline;color:#fff!important;font-size:1.2rem;font-weight:600;letter-spacing:.01em;line-height:1.2}
+.wm-brand-m{display:inline-block;width:1.1em;height:1.06em;align-self:center;overflow:visible;margin:0 .025em 0 .07em;color:#43c4cc}
+.navlinks .nav-account{display:inline-flex;align-items:center;justify-content:center;min-height:32px;color:#f5f7fa}
+.navlinks .nav-account button{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.navlinks .nav-account button:hover{text-decoration:underline}
+.mobile-menu-toggle{display:none}
+.data-source-panel{margin:0 0 24px;padding:16px 20px;background:#fff;border:1px solid #dce4eb;border-radius:12px;color:#203344}
+.data-source-panel form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.data-source-panel label{font-weight:600}
+.data-source-panel select{max-width:100%;padding:8px 12px;border:1px solid #c5d3dc;border-radius:8px;background:#fff;color:inherit}
+.data-source-panel button{padding:8px 14px;border:0;border-radius:8px;background:#176b83;color:#fff;font:inherit;cursor:pointer}
+.data-source-panel button:hover{background:#125a6f}
+.data-source-panel p{margin:10px 0 0;font-size:13px;line-height:1.55}
+.data-source-panel form+form{margin-top:10px}
+.map-workbench{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:18px 0}
+.map-metric-tabs{display:flex;gap:4px;padding:4px;border-radius:10px;background:#e4ecee}
+.map-metric-tabs button{min-height:42px;padding:9px 18px;border:0;border-radius:7px;background:transparent;color:#31566b;font:inherit;font-weight:600;cursor:pointer}
+.map-metric-tabs button.active{background:#176b83;color:#fff;box-shadow:0 2px 6px #14303f22}
+.map-metric-tabs button:not(.active):hover{background:#d7e3e7}
+.map-city-pick{width:min(310px,100%);margin:0;color:#31566b;font-size:.85rem;font-weight:600}
+.map-city-pick select{display:block;width:100%;min-height:42px;margin-top:5px;padding:8px 12px;border:1px solid #c5d3dc;border-radius:8px;background:#fff;color:#203344}
+.map-metric-note{margin:0 0 14px;color:#5d7180;font-size:.9rem}
+.studio-empty{padding:12px;border:1px dashed #c5d3dc;border-radius:8px;color:#5d7180}
+.source-comparison{margin:28px 0 34px;padding:22px;background:#fff;border:1px solid #dce4eb;border-radius:14px;box-shadow:0 6px 18px rgba(32,51,68,.06)}
+.source-comparison header h2{margin:0 0 6px;color:#203344;font-size:1.35rem}
+.source-comparison header p,.source-comparison-note{color:#647483;line-height:1.55}
+.source-city-select{display:block;max-width:380px;margin:18px 0 10px;color:#31566b}
+.source-city-select select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid #c5d3dc;border-radius:8px;background:#fff;color:#203344}
+.source-comparison-summary,.source-comparison-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.source-comparison-summary article,.source-comparison-columns>section{min-width:0;padding:14px 16px;border:1px solid #dce4eb;border-radius:10px;background:#f7fafb}
+.source-comparison-summary b,.source-comparison-summary strong{display:block;color:#176b83}
+.source-comparison-summary span{font-size:.88rem;color:#647483}
+.source-comparison-columns h3{margin:0 0 10px;color:#203344;font-size:1.12rem}
+.source-profile-card{margin:10px 0;padding:12px;background:#fff;border:1px solid #dce4eb;border-radius:8px}
+.source-profile-card h4{margin:0 0 6px;color:#176b83;font-size:1rem}
+.source-profile-facts,.source-profile-roles{margin:4px 0;color:#526773;font-size:.86rem;line-height:1.5}
+.source-match{display:inline-block;margin-top:5px;padding:4px 8px;border-radius:6px;background:#e8f3f6;color:#20566b;font-size:.8rem}
+.source-match.is-uncertain{background:#f3f0e8;color:#6b5b36}
+.source-comparison-conclusion{margin:16px 0 0;padding:14px 16px;border-left:4px solid #176b83;border-radius:0 8px 8px 0;background:#edf4f6;color:#203344;font-weight:600;line-height:1.55}
+.source-comparison-note{margin:12px 0 0;font-size:.82rem}
+@media(max-width:700px){.source-comparison{padding:16px}.source-comparison-summary,.source-comparison-columns{grid-template-columns:1fr}}
+@media(max-width:1100px){body>header .navbar>.container{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}.mobile-menu-toggle{display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid #8da7b4;border-radius:8px;background:#103d52;color:#fff;font:inherit;cursor:pointer}.navbar .navlinks{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px 0}.js-mobile-nav .navbar .navlinks:not(.is-open){display:none}.navbar .navlinks>a,.nav-more summary{display:block;padding:10px;min-height:42px}.navbar .nav-more{padding:0}.navbar .nav-more>div{position:static;min-width:0;margin:5px 0}.navbar .nav-account button{padding:10px}}
+@media(max-width:700px){.workmetr-name{font-size:1rem}.wm-brand-w{width:36px;height:36px;flex-basis:36px}.map-workbench{align-items:stretch}.map-metric-tabs{width:100%}.map-metric-tabs button{flex:1}.map-city-pick{width:100%}}

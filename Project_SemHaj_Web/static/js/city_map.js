@@ -5,8 +5,8 @@
     const points = JSON.parse(document.getElementById("map-data").textContent);
     const specialization = container.dataset.mode === "specialization";
     const SCALE = 1000;
-    const SHARE_COLORS = ["#cffafe", "#67e8f9", "#06b6d4", "#6366f1", "#4f46e5", "#312e81"];
-    const COEFFICIENT_COLORS = ["#312e81", "#818cf8", "#e0e7ff", "#f8fafc", "#a5f3fc", "#06b6d4", "#10b981"];
+    const SHARE_COLORS = ["#cfe8f3", "#8cc5dc", "#4a9fc4", "#2a78ab", "#1c5489", "#142f66"];
+    const COEFFICIENT_COLORS = ["#8c510a", "#d8b365", "#f6e8c3", "#f5f5f5", "#c7eae5", "#5ab4ac", "#01665e"];
     const COLORS = specialization ? COEFFICIENT_COLORS : SHARE_COLORS;
     const EMPTY_COLOR = "#c5ccd3";
     const maxShare = Math.max(...points.map((p) => p.share), 1);

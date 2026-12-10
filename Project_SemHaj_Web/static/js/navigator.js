@@ -9,7 +9,7 @@
     const params = new URLSearchParams(location.search);
     const MIN_RELIABLE = 30;
     const SALARY_WEIGHT = 10;
-    const COLORS = { salary: "#06b6d4", count: "#10b981", competition: "#4f46e5", remote: "#818cf8" };
+    const COLORS = { salary: "#2a9d8f", count: "#12627c", competition: "#e9806e", remote: "#f2c14e" };
     const TEXT = {
         seeker: {
             inputs: "Ваши данные",

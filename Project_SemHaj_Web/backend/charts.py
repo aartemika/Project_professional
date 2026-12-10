@@ -4,7 +4,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 matplotlib.rcParams["font.sans-serif"] = ["Segoe UI", "DejaVu Sans"]
-INK, MUTED, ACCENT, PALE = "#1e293b", "#526176", "#06b6d4", "#c7d2fe"
+INK, MUTED, ACCENT, PALE = "#203344", "#647483", "#176b83", "#c9d6df"
 
 COORDINATES = {"Владивосток": (131.89, 43.12), "Москва": (37.62, 55.75), "Санкт-Петербург": (30.32, 59.94),
                "Казань": (49.11, 55.8), "Нижний Новгород": (44.0, 56.3),
@@ -59,7 +59,7 @@ def make_chart(rows: list[dict], kind: str = "vacancies") -> Figure:
         points = [r for r in rows if r["city"] in COORDINATES]
         if points:
             x, y = zip(*(COORDINATES[r["city"]] for r in points))
-            dots = ax.scatter(x, y, c=[r["indicator"] for r in points], s=160, cmap=matplotlib.colors.LinearSegmentedColormap.from_list("workmetr", ["#06b6d4", "#4f46e5", "#312e81"]), vmin=0, vmax=100)
+            dots = ax.scatter(x, y, c=[r["indicator"] for r in points], s=160, cmap="YlGnBu", vmin=0, vmax=100)
             for r, lon, lat in zip(points, x, y):
                 ax.annotate(r["city"], (lon, lat), xytext=(4, 8), textcoords="offset points", fontsize=8)
             figure.colorbar(dots, ax=ax, label="Индекс спроса, 0–100")

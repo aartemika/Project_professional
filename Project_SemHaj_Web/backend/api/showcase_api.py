@@ -5,7 +5,7 @@ from .auth_api import browsing_allowed
 from .pages_api import selection, map_points
 from ..live_data import experience_options
 from ..services import references
-from ..showcase import showcase_data, rating_data, city_profiles, city_notes, cached_summary, money, plural, EXPERIENCE
+from ..showcase import showcase_data, rating_data, city_profiles, city_notes, cached_summary, money, plural, source_comparison, EXPERIENCE
 
 bp = Blueprint("showcase", __name__)
 
@@ -63,3 +63,10 @@ def analysis_page() -> str:
         category = ""
     return render_template("navigator.html", data=rating_data(category), profiles=city_profiles(),
         category=category, experience="", experience_options=experience_options(), refs=references(), analysis=True)
+
+@bp.get("/analysis/source-comparison")
+@browsing_allowed
+def analysis_source_comparison() -> Any:
+    """Профиль выбранного города в архиве и текущих объявлениях."""
+    city = request.args.get("city", "").strip()
+    return jsonify(source_comparison(city))
