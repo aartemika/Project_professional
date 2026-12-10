@@ -10,13 +10,13 @@
 <link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
 
 
-{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/refined.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/data-source.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/studio.css') }}"></head>
+{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/refined.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/data-source.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/studio.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/premium.css') }}"></head>
 
 
 <body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
 
 
-<a class="navbar-brand brand workmetr-wordmark" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><img src="{{ url_for('static',filename='img/workmetr-avatar-v1.png') }}" alt="" class="workmetr-avatar" width="42" height="42"><span class="brand-text workmetr-name" aria-hidden="true">ork<span class="workmetr-initial">M</span>etr</span></a>
+<a class="navbar-brand brand workmetr-wordmark" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><svg class="wm-brand-w" viewBox="0 0 56 42" width="42" height="42" aria-hidden="true"><rect width="56" height="42" rx="9" fill="#4F46E5"/><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" fill="none" stroke="white" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand-text workmetr-name" aria-hidden="true">ork<svg class="wm-brand-m" viewBox="5 5 46 32" aria-hidden="true"><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" transform="translate(0 41) scale(1 -1)" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></svg>etr</span></a>
 
 
 <button class="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-navigation">Меню <span aria-hidden="true">☰</span></button><div class="navlinks" id="site-navigation"><a href="{{ url_for('showcase.panorama') }}">Главная</a><a href="{{ url_for('showcase.navigator_page') }}">Подбор города</a><a href="{{ url_for('showcase.analysis_page') }}">Анализ рынка труда</a><a href="{{ url_for('pages.help_page') }}">Справка</a><a href="{{ url_for('superjob.search_page') }}">Вакансии SuperJob</a>
@@ -52,6 +52,6 @@
 <script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
 
 
-<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/studio.js') }}" defer></script></body></html>
+<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/studio.js') }}" defer></script><script src="{{ url_for('static',filename='js/premium.js') }}" defer></script></body></html>
 
 
