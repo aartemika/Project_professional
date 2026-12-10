@@ -23,13 +23,9 @@ def create_app(config: dict | None = None) -> Flask:
         SQLALCHEMY_TRACK_MODIFICATIONS=False, MAX_CONTENT_LENGTH=1024 * 1024,
         SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
         DATASET_DIR=str(APP_ROOT / "data"), AUTO_LOGIN=os.getenv("AUTO_LOGIN", "0") == "1",
-        BOOT_ID=secrets.token_hex(8), SUPERJOB_DB=str(APP_ROOT / "data/superjob.db"),
-        ANALYTICS_SOURCE="superjob", SUPERJOB_AUTO_UPDATE=os.getenv("SUPERJOB_AUTO_UPDATE", "1") == "1")
+        BOOT_ID=secrets.token_hex(8))
     if config:
         app.config.update(config)
-    if app.testing:
-        if not config or "ANALYTICS_SOURCE" not in config: app.config["ANALYTICS_SOURCE"]="hh"
-        if not config or "SUPERJOB_DB" not in config: app.config["SUPERJOB_DB"]=str(Path(app.config["DATASET_DIR"]) / "superjob-test.db")
     db.init_app(app)
     from backend.api.auth_api import bp as auth
     from backend.api.pages_api import bp as pages
@@ -38,9 +34,8 @@ def create_app(config: dict | None = None) -> Flask:
     from backend.api.crud_api import bp as crud
     from backend.api.showcase_api import bp as showcase
     from backend.api.superjob_api import bp as superjob
-    from backend.api.sources_api import bp as sources
     from backend.errors import register_errors
-    for blueprint in [auth, pages, api, admin, crud, showcase, superjob, sources]:
+    for blueprint in [auth, pages, api, admin, crud, showcase, superjob]:
         app.register_blueprint(blueprint)
     register_errors(app)
     app.before_request(protect_forms)
@@ -49,12 +44,6 @@ def create_app(config: dict | None = None) -> Flask:
         db.create_all()
         upgrade_vacancy_table(Path(app.config["DATASET_DIR"]))
         create_admin()
-    from backend.live_data import LiveStore, source_info
-    LiveStore(app.config["SUPERJOB_DB"])
-    app.context_processor(lambda: {"analysis_source": source_info()})
-    if not app.testing and app.config["SUPERJOB_AUTO_UPDATE"]:
-        from backend.superjob_sync import start_worker
-        start_worker(app)
     return app
 
 def protect_forms() -> None:
@@ -79,13 +68,12 @@ def port_is_busy(host: str, port: int) -> bool:
 
 def main() -> None:
     """Запустить локальный HTTP сервер с настройками из .env и открыть сайт в браузере."""
-    load_dotenv(APP_ROOT / ".env", override=False)
+    app = create_app()
     host, port = os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "5000"))
     local = "127.0.0.1" if host == "0.0.0.0" else host
     if port_is_busy(local, port):
         print(f"Сервер уже запущен на http://{local}:{port}. Закройте старое чёрное окно и запустите run.bat снова.")
         return
-    app = create_app()
     threading.Timer(1.0, webbrowser.open, [f"http://{local}:{port}"]).start()
     app.run(host=host, port=port, debug=False)
 

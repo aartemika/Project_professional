@@ -1,1162 +1,403 @@
-:root{--ink:#14303f;--muted:#5d7180;--line:#d3dee3;--card:#fff;--deep:#0b2433;--teal:#176b83;--mint:#2a9d8f;--display:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif}
-
-
-
-
-
-/* Крупные заголовки */
-
-
-.sc-display{font-family:var(--display);font-size:2.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0 0 10px;background:linear-gradient(95deg,#0b2f4a 0%,#176b83 55%,#1f9a8f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
-
-
-.sc-display-lg{font-size:3.4rem;margin:18px 0 26px}
-
-
-
-
-
-/* Плашка главной */
-
-
-.sc-hero{margin:-8px 0 24px;padding:64px 44px 54px;border-radius:26px;color:#fff;background:radial-gradient(circle at 12% 18%,rgba(120,225,210,.28),transparent 38%),radial-gradient(circle at 88% 85%,rgba(139,211,168,.4),transparent 42%),linear-gradient(120deg,#0b2f4a 0%,#12627c 38%,#1f9a8f 72%,#7fcf9f 100%);box-shadow:0 18px 40px rgba(13,36,51,.24)}
-
-
-.sc-hero h1{font-family:var(--display);font-size:3rem;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 28px;color:#fff}
-
-
-.sc-hero-actions{display:flex;gap:12px;flex-wrap:wrap}
-
-
-.sc-btn{display:inline-block;padding:13px 30px;border-radius:999px;background:#fff;color:#12475a;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.2);transition:transform .15s}
-
-
-.sc-btn:hover{transform:translateY(-2px);color:#12475a;text-decoration:none}
-
-
-.sc-btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none}
-
-
-.sc-btn-ghost:hover{color:#fff;background:rgba(255,255,255,.12)}
-
-
-
-
-
-/* Факты над картой */
-
-
-.sc-leaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:44px}
-
-
-.sc-leader{background:var(--card);border-radius:18px;padding:18px 22px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
-
-
-.sc-leader span{display:block;font-size:.84rem;font-weight:600;color:var(--muted)}
-
-
-.sc-leader b{display:block;font-family:var(--display);font-size:1.55rem;font-weight:700;margin:4px 0 2px;color:var(--ink)}
-
-
-.sc-leader small{font-size:.92rem;color:var(--teal);font-weight:600}
-
-
-
-
-
-/* Секции */
-
-
-.sc-section{margin-bottom:48px}
-
-
-.sc-sub{color:var(--muted);max-width:780px;margin-bottom:20px;font-size:1.02rem}
-
-
-.sc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:18px}
-
-
-.sc-head p{color:var(--muted);max-width:680px;margin:0;font-size:1.02rem}
-
-
-.sc-select label{display:block;font-size:.84rem;font-weight:700;color:var(--teal);margin-bottom:4px}
-
-
-.sc-select select{min-width:290px;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:600}
-
-
-
-
-
-/* Карта */
-
-
-.sc-mapwrap{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:stretch}
-
-
-.sc-mapwrap #city-map{height:650px}
-
-
-.sc-mapwrap #city-map path:focus{outline:none}
-
-
-.sc-panel{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:22px;box-shadow:0 6px 18px rgba(32,51,68,.07);overflow:auto;max-height:650px}
-
-
-.sc-panel h3{font-family:var(--display);font-size:1.75rem;font-weight:700;margin:0;color:var(--ink)}
-
-
-.sc-badge{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:999px;background:#e3f4f1;color:#14665c;font-size:.8rem;font-weight:700}
-
-
-.sc-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-
-
-.sc-panel-stats div{background:#f1f6f7;border-radius:12px;padding:10px 12px}
-
-
-.sc-panel-stats span{display:block;font-size:.76rem;color:var(--muted)}
-
-
-.sc-panel-stats b{font-size:1.02rem;color:var(--ink)}
-
-
-.sc-panel h4{font-size:.86rem;font-weight:700;color:var(--teal);margin:14px 0 6px}
-
-
-.sc-facts{list-style:none;padding:0;margin:0}
-
-
-.sc-facts li{padding:7px 0;border-top:1px solid #edf2f4;font-size:.92rem;line-height:1.35}
-
-
-.sc-facts small{display:block;margin-top:1px;color:var(--muted)}
-
-
-.sc-panel-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-
-
-.sc-btn-small{display:block;text-align:center;padding:11px 16px;border-radius:999px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
-
-
-.sc-btn-small:hover{background:#125a6f;color:#fff;text-decoration:none}
-
-
-.sc-btn-small-ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
-
-
-.sc-btn-small-ghost:hover{background:#e8f3f6;color:var(--teal)}
-
-
-
-
-
-/* Чем славится город */
-
-
-.sc-cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-
-
-.sc-city{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
-
-
-.sc-city h3{font-family:var(--display);font-size:1.3rem;font-weight:700;margin:0 0 12px;color:var(--ink)}
-
-
-.sc-city ul{list-style:none;padding:0;margin:0}
-
-
-.sc-city li{padding:9px 0;border-top:1px solid #edf2f4;font-size:.93rem;line-height:1.3}
-
-
-.sc-city li span{display:block}
-
-
-.sc-share{display:grid;grid-template-columns:82px 1fr 44px;align-items:center;gap:8px;margin-top:5px;font-size:.8rem;color:var(--muted)}
-
-
-.sc-share i{display:block;height:7px;border-radius:4px;background:#cdd9de}
-
-
-.sc-share b{text-align:right;color:var(--muted);font-weight:600}
-
-
-.sc-share.here{color:var(--ink);font-weight:600}
-
-
-.sc-share.here i{background:linear-gradient(90deg,#2a9d8f,#176b83)}
-
-
-.sc-share.here b{color:var(--teal);font-weight:700}
-
-
-.sc-explain{display:flex;gap:12px;align-items:flex-start;background:#d6e6e8;border-radius:14px;padding:12px 16px;margin-bottom:18px;max-width:880px;font-size:.95rem;color:#23424f}
-
-
-
-
-
-/* Кнопки внизу */
-
-
-.sc-cta{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
-
-
-.sc-cta a{display:block;background:#fff;border-radius:18px;padding:24px;color:var(--ink);text-decoration:none;box-shadow:0 6px 18px rgba(20,48,63,.07);transition:transform .15s,box-shadow .15s}
-
-
-.sc-cta a:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,48,63,.14);text-decoration:none}
-
-
-.sc-cta b{display:block;font-size:1.2rem;margin-bottom:6px}
-
-
-.sc-cta span{color:var(--muted)}
-
-
-.sc-cta .sc-cta-main{background:linear-gradient(120deg,#0b2f4a,#12627c 60%,#1f9a8f)}
-
-
-.sc-cta .sc-cta-main b,.sc-cta .sc-cta-main span{color:#fff}
-
-
-
-
-
-/* Подбор города: режимы */
-
-
-.nv-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}
-
-
-.nv-modes button{padding:16px;border:0;border-radius:16px;background:#fff;font-weight:700;font-size:1.05rem;color:var(--ink);cursor:pointer;box-shadow:0 4px 12px rgba(20,48,63,.06);transition:transform .15s,box-shadow .15s}
-
-
-.nv-modes button:hover{transform:translateY(-2px)}
-
-
-.nv-modes button:focus:not(:focus-visible),
-
-
-.nv-views button:focus:not(:focus-visible) {
-
-
-    outline: none;
-
-
-}
-
-
-.nv-modes button:focus-visible,
-
-
-.nv-views button:focus-visible {
-
-
-    outline: 2px solid #2a827c;
-
-
-    outline-offset: 3px;
-
-
-}
-
-
-.nv-modes button small{display:block;font-weight:400;font-size:.86rem;color:var(--muted);margin-top:2px}
-
-
-.nv-modes button.active{background:linear-gradient(120deg,#0b2f4a,#12627c 65%,#1f9a8f);color:#fff;box-shadow:0 10px 24px rgba(18,98,124,.32)}
-
-
-.nv-modes button.active small{color:#d6e6ec}
-
-
-
-
-
-/* Подбор города: панели */
-
-
-.nv-panel{background:#fff;border-radius:18px;padding:22px 24px;margin-bottom:16px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
-
-
-.nv-panel h2{font-family:var(--display);font-size:1.35rem;font-weight:700;margin:0 0 4px;color:var(--ink)}
-
-
-.nv-panel>p{color:var(--muted);margin:0 0 16px}
-
-
-.nv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:14px}
-
-
-.nv-field label{font-size:.86rem;font-weight:700;color:var(--teal);margin:0 0 5px}
-
-
-.nv-field input,.nv-field select{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#f7fafb;color:var(--ink);font-weight:600;font-size:1rem}
-
-
-.nv-field input:focus,.nv-field select:focus{outline:2px solid #7fcfc0;background:#fff}
-
-
-.nv-field small{margin-top:5px;font-size:.82rem}
-
-
-.nv-weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
-
-
-.nv-weight label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.98rem;margin:0}
-
-
-.nv-weight label b{flex:none;padding:1px 9px;border-radius:999px;background:#e3f4f1;color:#14665c;font-size:.82rem}
-
-
-.nv-weight input{width:100%;margin:10px 0 2px;accent-color:var(--teal)}
-
-
-.nv-weight small{font-size:.84rem}
-
-
-.nv-scale{display:flex;justify-content:space-between;font-size:.74rem;font-weight:500;line-height:1.5;color:#526b7d}
-
-
-.nv-scale span:first-child{color:#a65e3f}
-
-
-.nv-scale span:last-child{color:#147d76}
-
-
-
-
-
-/* Подбор города: вывод */
-
-
-.nv-verdict{display:grid;grid-template-columns:auto 1fr 1fr;gap:26px;align-items:center;padding:26px 30px;margin-bottom:22px;border-radius:24px;color:#fff;background:radial-gradient(circle at 92% 12%,rgba(139,211,168,.32),transparent 40%),linear-gradient(120deg,#0b2f4a 0%,#12627c 62%,#1f9a8f 100%);box-shadow:0 18px 38px rgba(13,36,51,.22)}
-
-
-.nv-verdict-main{display:flex;align-items:center;gap:20px}
-
-
-.nv-ring{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd166 calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
-
-
-.nv-ring div{width:76px;height:76px;border-radius:50%;background:#0f4a60;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-
-
-.nv-ring b{font-family:var(--display);font-size:1.6rem}
-
-
-.nv-ring span{font-size:.68rem;color:#c8dde3;margin-top:2px}
-
-
-.nv-verdict-city span{display:block;font-size:.86rem;color:#c8e4e4}
-
-
-.nv-verdict-city b{display:block;font-family:var(--display);font-size:2.1rem;font-weight:700;line-height:1.1;white-space:nowrap}
-
-
-.nv-verdict-city small{color:#c8dde3;margin-top:4px;font-size:.84rem}
-
-
-.nv-verdict h4{font-size:.86rem;font-weight:700;color:#a8e6d7;margin:0 0 6px}
-
-
-.nv-verdict ul{margin:0;padding-left:18px;font-size:.93rem;line-height:1.4}
-
-
-.nv-verdict li{margin-bottom:4px}
-
-
-.nv-verdict-note{grid-column:1/-1;font-size:.9rem;color:#d6e6ec;margin:0}
-
-
-.nv-verdict-plain{background:#fff;color:var(--ink);box-shadow:none;display:block}
-
-
-
-
-
-/* Подбор города: рейтинг */
-
-
-.nv-rank-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
-
-
-.nv-rank-head h2{font-family:var(--display);font-size:1.5rem;font-weight:700;margin:0;color:var(--ink)}
-
-
-.nv-rank-head button{border:0;cursor:pointer;min-width:280px}
-
-
-.nv-rank-head button:disabled{background:#c0ccd2;cursor:not-allowed}
-
-
-.nv-hint{color:var(--muted);font-size:.92rem;margin:6px 0}
-
-
-.nv-legend{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;font-size:.85rem;color:var(--muted)}
-
-
-.nv-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-
-
-.rank{list-style:none;padding:0;margin:0}
-
-
-.rank li{background:#fff;border-radius:16px;padding:14px 20px;margin-bottom:10px;box-shadow:0 4px 12px rgba(20,48,63,.05)}
-
-
-.rank li.top{box-shadow:0 0 0 2px #2a9d8f,0 8px 20px rgba(23,107,131,.16)}
-
-
-.rank-head{display:flex;align-items:center;gap:12px}
-
-
-.rank-head input{width:18px;height:18px;accent-color:var(--teal)}
-
-
-.rank .place{width:28px;height:28px;border-radius:50%;background:#e3ebf1;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
-
-
-.rank li.top .place{background:var(--teal);color:#fff}
-
-
-.rank .score{margin-left:auto;font-weight:700}
-
-
-.nv-stack{display:flex;height:10px;border-radius:5px;background:#e6edf0;overflow:hidden;margin:9px 0 8px}
-
-
-.nv-stack i{display:block;height:100%}
-
-
-.nv-how{background:#fff;border-radius:14px;padding:14px 18px;margin:6px 0 22px}
-
-
-.nv-how summary{cursor:pointer;font-weight:700;color:var(--teal)}
-
-
-.nv-how p{margin:10px 0 0;line-height:1.6}
-
-
-#compare-box h2{font-family:var(--display);font-size:1.5rem;font-weight:700;color:var(--ink);margin:0 0 12px}
-
-
-
-
-
-/* Подбор города: анализ рынка */
-
-
-.nv-views{display:inline-flex;gap:4px;padding:4px;background:#cfdde1;border-radius:999px;margin-bottom:16px}
-
-
-.nv-views button{border:0;background:transparent;padding:9px 22px;border-radius:999px;font-weight:700;color:var(--ink);cursor:pointer}
-
-
-.nv-views button.active{background:var(--teal);color:#fff}
-
-
-.nv-insights{list-style:none;padding:0;margin:0 0 16px}
-
-
-.nv-insights li{background:#fff;border-left:4px solid var(--mint);padding:12px 16px;margin-bottom:8px}
-
-
-.nv-table{background:#fff;border-radius:14px;overflow:hidden}
-
-
-.nv-table td{vertical-align:middle}
-
-
-.nv-table .comp-bar{min-width:120px}
-
-
-.nv-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-
-
-
-
-
-/* Карточки городов и сравнение */
-
-
-.nv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:6px}
-
-
-.nv-card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
-
-
-.nv-card h3{font-family:var(--display);font-size:1.5rem;font-weight:700;margin:0 0 14px;color:#12475a}
-
-
-.nv-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-
-
-.nv-stat{background:#f1f6f7;border-radius:12px;padding:12px}
-
-
-.nv-stat span{display:block;font-size:.76rem;font-weight:600;color:var(--muted)}
-
-
-.nv-stat b{display:block;font-size:1.1rem;margin-top:2px}
-
-
-.nv-stat.win{background:#e3f4f1;box-shadow:inset 0 0 0 2px #5ab4ac}
-
-
-.nv-card h4{font-size:.86rem;font-weight:700;color:var(--teal);margin:14px 0 6px}
-
-
-.nv-card ul{list-style:none;padding:0;margin:0}
-
-
-.nv-card li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #edf2f4;font-size:.92rem}
-
-
-.nv-card li b{color:var(--teal);white-space:nowrap;text-align:right}
-
-
-.nv-card li small{font-weight:400;color:var(--muted)}
-
-
-.nv-compare-note{background:#fff;border-left:4px solid var(--mint);padding:14px 18px;margin-bottom:12px}
-
-
-.nv-compare-note b{display:block;font-size:1.1rem;color:#12475a}
-
-
-.nv-low{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#fff3d6;color:#8a5a00;font-size:.72rem;font-weight:700}
-
-
-.nv-low-note{background:#fff3d6;border-radius:10px;padding:8px 12px;color:#8a5a00;font-size:.88rem;margin:0 0 10px}
-
-
-
-
-
-@media(max-width:1000px){.sc-mapwrap{grid-template-columns:1fr}.sc-panel{max-height:none}.nv-verdict{grid-template-columns:1fr}}
-
-
-@media(max-width:800px){.nv-modes,.sc-cta{grid-template-columns:1fr}.sc-hero{padding:38px 24px 32px}.sc-hero h1{font-size:2rem}.sc-display{font-size:1.9rem}.sc-display-lg{font-size:2.2rem}.sc-mapwrap #city-map{height:430px}.sc-select select{min-width:0;width:100%}.nv-verdict-city b{white-space:normal}}
-
-
-
-
-
-/* Переход от подбора города к вакансиям SuperJob */
-
-
-.nv-live-cta {
-
-
-    grid-column: 1 / -1;
-
-
-    display: flex;
-
-
-    align-items: center;
-
-
-    justify-content: space-between;
-
-
-    flex-wrap: wrap;
-
-
-    gap: 12px 20px;
-
-
-    padding: 16px 18px;
-
-
-    border: 1px solid #8dcbb477;
-
-
-    border-radius: 14px;
-
-
-    background: #072e4359;
-
-
-}
-
-
-.nv-live-cta p { margin: 0; }
-
-
-.nv-live-cta p strong { display: block; color: #fff; }
-
-
-.nv-live-cta p small { margin-top: 3px; color: #d4e9e9; }
-
-
-.nv-live-link {
-
-
-    display: inline-flex;
-
-
-    align-items: center;
-
-
-    gap: 9px;
-
-
-    max-width: 100%;
-
-
-    padding: 8px 12px;
-
-
-    border-radius: 9px;
-
-
-    background: #e3f4f1;
-
-
-    color: #135e55;
-
-
-    font-size: .88rem;
-
-
-    font-weight: 650;
-
-
-    text-decoration: none;
-
-
-}
-
-
-.nv-live-link:hover { background: #ccece4; color: #104e47; text-decoration: none; }
-
-
-.nv-live-link:focus-visible { outline: 2px solid #2a827c; outline-offset: 3px; }
-
-
-.nv-live-cta .nv-live-link {
-
-
-    padding: 10px 14px;
-
-
-    background: #bce9dd;
-
-
-    color: #104e47;
-
-
-}
-
-
-.nv-live-cta .nv-live-link:hover { background: #def6ef; }
-
-
-.nv-live-cta .nv-live-link:focus-visible { outline-color: #bce9dd; }
-
-
-.nv-live-row { margin-top: 11px; }
-
-
-.nv-live-source { margin: 0 0 8px; }
-
-
-
-
-
-
-
-
-/* Спрос, опыт и форматы в обзоре города */
-
-
-.city-demand-list { list-style: none; padding: 0; margin: 0; }
-
-
-.city-demand-list > li { padding: 17px 0; }
-
-
-.city-demand-list > li:first-child { padding-top: 3px; }
-
-
-.city-demand-list > li:last-child { padding-bottom: 0; }
-
-
-.city-demand-list > li + li { border-top: 1px solid #d6e5df; }
-
-
-.city-demand-heading, .city-breakdown li > div:first-child {
-
-
-    display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
-
-
-}
-
-
-.city-demand-heading h5 { margin: 0; color: #15574f; font-size: 1rem; line-height: 1.4; font-weight: 650; }
-
-
-.city-demand-heading strong { color: #15574f; white-space: nowrap; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-
-
-.city-breakdown-track { height: 5px; background: #dce8e4; border-radius: 3px; overflow: hidden; margin-top: 10px; }
-
-
-.city-breakdown-track i { display: block; height: 100%; background: #368b7b; border-radius: inherit; }
-
-
-.city-report .city-demand-total { margin: 7px 0 4px; color: #58716c; font-size: .79rem; }
-
-
-.city-report .city-demand-examples { margin: 0; color: #31545c; font-size: .9rem; line-height: 1.65; overflow-wrap: anywhere; }
-
-
-.city-example-label { display: block; margin: 9px 0 3px; color: #566e76; font-size: .8rem; font-weight: 600; }
-
-
-.city-conditions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
-
-
-.city-conditions > section {
-
-
-    min-width: 0; padding: 23px;
-
-
-    border: 1px solid #cddde0; border-radius: 12px; background: #f7fafb;
-
-
-}
-
-
-.city-conditions > section:last-child { background: #f7fafb; }
-
-
-.city-breakdown { list-style: none; padding: 0; margin: 0; }
-
-
-.city-breakdown li { margin-bottom: 18px; }
-
-
-.city-breakdown li:last-child { margin-bottom: 0; }
-
-
-.city-breakdown li > div:first-child { font-size: .95rem; color: #274c56; }
-
-
-.city-breakdown strong { color: #175c58; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
-
-
-.city-breakdown small { display: block; margin-top: 5px; color: #617779; font-size: .75rem; }
-
-
-.city-format-note { margin: 14px 0 0; color: #617779; font-size: .75rem; }
-
-
-#overview-cards:has(> .city-report:nth-child(2)) .city-conditions { grid-template-columns: 1fr; gap: 0; }
-
-
-@media (max-width: 600px) {
-
-
-    .city-conditions { grid-template-columns: 1fr; gap: 0; }
-
-
-    .city-demand-heading h5 { font-size: .92rem; }
-
-
-    .city-demand-heading strong { font-size: .95rem; }
-
-
-}
-
-
-/* Обзор города */
-
-
-.city-analysis-page .sc-display-lg {
-
-
-    font-size: clamp(1.7rem, 3.2vw, 2.5rem);
-
-
-    margin: 14px 0 24px;
-
-
-    letter-spacing: -.035em;
-
-
-    color: #173d48;
-
-
-    background: none;
-
-
-}
-
-
-.city-analysis-page .nv-modes { gap: 8px; margin-bottom: 24px; }
-
-
-.city-analysis-page .nv-modes button {
-
-
-    border: 1px solid #d0dedf; border-radius: 12px;
-
-
-    box-shadow: none; padding: 14px 18px; font-size: .95rem;
-
-
-}
-
-
-.city-analysis-page .nv-modes button.active { background: #176573; border-color: #176573; }
-
-
-.city-analysis-page .nv-panel {
-
-
-    box-shadow: none; background: #f8fbfb;
-
-
-    border: 1px solid #d6e2e4; border-radius: 14px;
-
-
-    padding: 20px 24px;
-
-
-}
-
-
-.city-analysis-page .nv-panel h2 { font-size: 1.05rem; }
-
-
-.city-analysis-page .nv-panel > p { font-size: .86rem; }
-
-
-.city-analysis-page .nv-field label { font-size: .8rem; }
-
-
-.city-analysis-page .nv-field select { font-size: .92rem; font-weight: 500; background: #fff; }
-
-
-
-
-
-
-
-
-#overview-cards:has(> .city-report:only-child) { grid-template-columns: minmax(0, 1fr); }
-
-
-.city-report {
-
-
-    min-width: 0; padding: clamp(22px, 3.5vw, 36px);
-
-
-    background: #fcfdfc; border: 1px solid #d3e1df;
-
-
-    border-radius: 16px; box-shadow: 0 10px 26px #14303f08;
-
-
-}
-
-
-.city-report header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 22px; }
-
-
-.city-report header h3 { margin: 0; color: #173d48; font-size: clamp(2rem, 3.5vw, 2.4rem); font-weight: 600; letter-spacing: -.025em; }
-
-
-.city-report header > span { font-size: .79rem; color: #617779; }
-
-
-.city-report-metrics {
-
-
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-
-
-    align-items: stretch; gap: 14px; margin: 0 0 28px;
-
-
-}
-
-
-.city-report-metrics > div {
-
-
-    min-width: 0; padding: 19px 18px;
-
-
-    background: linear-gradient(120deg, #e9f3f0, #f8fbfa);
-
-
-    border: 1px solid #a6c4bd;
-
-
-    border-radius: 16px 4px 16px 4px;
-
-
-    box-shadow: inset 0 0 0 3px #ffffff90;
-
-
-}
-
-
-.city-report-metrics dt { color: #20515c; font-size: .93rem; font-weight: 650; line-height: 1.45; }
-
-
-.city-report-metrics dd {
-
-
-    margin: 9px 0 0; color: #174e57;
-
-
-    font-size: 1.55rem; font-weight: 650; line-height: 1.25;
-
-
-    letter-spacing: -.025em; overflow-wrap: anywhere;
-
-
-}
-
-
-.city-report-section { margin: 24px 0 0; }
-
-
-.city-report-section h4 {
-
-
-    margin: 0 0 20px; color: #173e4b;
-
-
-    font-family: var(--display);
-
-
-    font-size: clamp(1.2rem, 2.2vw, 1.45rem); font-weight: 700;
-
-
-    letter-spacing: -.02em; line-height: 1.3;
-
-
-}
-
-
-.city-pay-scroll { overflow-x: auto; border: 1px solid #d7e3e3; border-radius: 10px; }
-
-
-.city-pay-scroll:focus-visible { outline: 2px solid #2a827c; outline-offset: 3px; }
-
-
-.city-pay-table { width: 100%; font-size: .9rem; border-collapse: collapse; }
-
-
-.city-pay-table thead { background: #eef4f3; color: #4a636b; }
-
-
-.city-pay-table thead th { font-size: .76rem; font-weight: 600; }
-
-
-.city-pay-table th, .city-pay-table td { padding: 14px 16px; text-align: left; }
-
-
-.city-pay-table tbody th { color: #254954; font-weight: 500; }
-
-
-.city-pay-table tbody tr + tr { border-top: 1px solid #e1e9e7; }
-
-
-.city-pay-table td { color: #174e57; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-
-.city-pay-table td:nth-child(2) { font-weight: 650; }
-
-
-.city-pay-table th:last-child, .city-pay-table td:last-child { text-align: right; }
-
-
-.city-demand-section { padding: 8px 0 0; border: 0; border-radius: 0; background: none; }
-
-
-.city-analysis-page .sc-display-lg,
-
-
-.city-analysis-page .nv-panel h2,
-
-
-.city-report header h3,
-
-
-.city-report-metrics dt {
-
-
-    font-family: var(--display);
-
-
-    font-weight: 600;
-
-
-}
-
-
-.city-analysis-page .sc-display-lg { letter-spacing: -.025em; }
-
-
-.city-report .city-demand-sphere { display: block; font-size: 1rem; font-weight: 650; color: #1d535c; }
-
-
-.city-demand-table .city-demand-examples { display: block; font-size: .86rem; font-weight: 400; }
-
-
-.city-demand-table th:first-child { width: 70%; }
-
-
-.city-demand-table td { vertical-align: top; padding-top: 16px; }
-
-
-.city-report .city-demand-name { font-size: 1.25rem; line-height: 1.35; color: #15574f; font-weight: 650; margin: 0 0 8px; }
-
-
-.city-report .city-demand-count { color: #536e71; font-size: .9rem; margin-bottom: 0; font-variant-numeric: tabular-nums; }
-
-
-.city-examples { margin-top: 18px; padding-top: 16px; border-top: 1px solid #d2e3db; }
-
-
-.city-examples > span { display: block; color: #62776d; font-size: .78rem; margin-bottom: 9px; }
-
-
-.city-examples ul { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; margin: 0; }
-
-
-.city-examples li { color: #315d55; font-size: .87rem; line-height: 1.5; overflow-wrap: anywhere; }
-
-
-.city-report-source { border-top: 1px solid #dce5e2; margin-top: 26px; padding-top: 16px; color: #617779; font-size: .75rem; line-height: 1.7; }
-
-
-#overview-cards:has(> .city-report:nth-child(2)) .city-report-metrics { grid-template-columns: 1fr; gap: 12px; }
-
-
-#overview-cards:has(> .city-report:nth-child(2)) .city-pay-table { min-width: 380px; }
-
-
-@media (max-width: 600px) {
-
-
-    .city-report-metrics { grid-template-columns: 1fr; gap: 12px; }
-
-
-    .city-report-metrics > div { padding: 16px 18px; }
-
-
-    .city-demand-section { padding: 8px 0 0; }
-
-
-    .city-pay-table { min-width: 460px; }
-
-
-    .city-analysis-page .nv-panel { padding: 18px; }
-
-
-    .city-examples ul { display: block; }
-
-
-    .city-examples li + li { margin-top: 8px; }
-
-
-}
-
-
-
-
-/* Самостоятельный раздел рынка труда: общая типографика и анализ сферы */
-
-.market-analysis-page { --analysis-heading: var(--display); }
-
-.market-analysis-page .sc-display-lg { font-family: var(--analysis-heading); font-size: clamp(2rem, 3.8vw, 2.8rem); font-weight: 600; line-height: 1.2; color: #173d48; background: none; letter-spacing: -.025em; margin: 14px 0 24px; }
-
-
-
-.market-analysis-page .city-report header h3,
-
-.profession-heading h2 { font-family: var(--analysis-heading); font-size: clamp(2.2rem, 4vw, 2.8rem); font-weight: 600; color: #173d48; letter-spacing: -.02em; line-height: 1.25; }
-
-.profession-analysis-page .nv-panel { background: #f8fbfb; border: 1px solid #d6e2e4; border-radius: 14px; padding: 20px 24px; box-shadow: none; }
-
-.profession-analysis-page .nv-panel h2 { font-family: var(--analysis-heading); font-size: 1.1rem; }
-
-.profession-analysis-page .nv-field { max-width: 600px; width: 100%; }
-
-.profession-analysis-page select { background: white; font-size: 1rem; }
-
-.profession-heading { margin: 28px 0 24px; }
-
-.profession-heading > span { display: block; font-size: .85rem; color: #506975; margin-bottom: 8px; }
-
-.profession-heading h2 { margin: 0 0 12px; overflow-wrap: anywhere; }
-
-.profession-heading p { max-width: 750px; color: #435e68; line-height: 1.65; margin: 0; }
-
-.profession-analysis-page .nv-insights { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; margin: 0 0 28px; }
-
-.profession-analysis-page .nv-insights li { border: 1px solid #ccdcdf; border-radius: 12px; background: #f8fbfb; padding: 22px 24px; margin: 0; }
-
-.profession-analysis-page .nv-insights li > span { display: block; font-size: .95rem; font-weight: 600; color: #365761; }
-
-.profession-analysis-page .nv-insights li > strong { display: block; font-family: var(--analysis-heading); font-size: 1.7rem; font-weight: 600; color: #174e57; margin: 10px 0; }
-
-.profession-analysis-page .nv-insights p { margin: 0; line-height: 1.65; color: #435e68; }
-
-.profession-analysis-page .nv-insights p b { font-weight: 650; color: #174e57; }
-
-.profession-results { padding: clamp(18px,3vw,30px); background: #fcfdfc; border: 1px solid #d3e1df; border-radius: 16px; }
-
-.profession-results h3 { font-family: var(--analysis-heading); font-size: 1.5rem; color: #173d48; margin: 0 0 20px; }
-
-.profession-results .table-responsive { border: 1px solid #d7e3e3; border-radius: 10px; }
-
-.profession-results .nv-table { width: 100%; min-width: 620px; border-collapse: collapse; margin: 0; font-size: .95rem; border-radius: 0; }
-
-.profession-results .nv-table th, .profession-results .nv-table td { padding: 18px 20px; vertical-align: middle; border-top: 1px solid #dfe8e8; }
-
-.profession-results .nv-table thead th { background: #eaf2f2; color: #2e505a; font-weight: 650; border: 0; line-height: 1.5; }
-
-.profession-results .nv-table thead small { font-weight: 400; color: #526a72; }
-
-.profession-results .nv-table tbody th { color: #214853; font-weight: 600; }
-
-.profession-results .nv-table td { color: #244b55; font-variant-numeric: tabular-nums; }
-
-.profession-results .nv-table tbody tr:nth-child(even) { background: #f4f8f8; }
-
-.profession-results .nv-table tbody tr:hover { background: #eaf3f2; }
-
-.profession-salary-sample, .profession-low { display: block; margin-top: 4px; font-size: .76rem; font-weight: 400; color: #5b7078; }
-
-.profession-share { font-weight: 600; }
-
-.profession-share-track { width: 100%; max-width: 130px; height: 4px; background: #dce8e7; border-radius: 3px; margin-top: 8px; overflow: hidden; }
-
-.profession-share-track i { display: block; height: 100%; background: #388579; border-radius: inherit; }
-
-.profession-method { color: #435e68; line-height: 1.75; font-size: .88rem; margin: 22px 0 0; max-width: 850px; }
-
-.profession-method strong { color: #284c56; }
-
-.profession-source { border-top: 1px solid #dce5e2; padding-top: 16px; margin: 20px 0 0; color: #5b7078; font-size: .78rem; line-height: 1.7; }
-
-.profession-results .table-responsive:focus-visible { outline: 2px solid #2a827c; outline-offset: 3px; }
-
-@media (max-width: 650px) { .profession-analysis-page .nv-insights { grid-template-columns: 1fr; gap: 12px; } .profession-heading h2 { font-size: 2.2rem; } .profession-results .nv-table th, .profession-results .nv-table td { padding: 14px; } }
-
+:root{--ink:#14303f;--muted:#5d7180;--line:#d3dee3;--card:#fff;--deep:#0b2433;--teal:#176b83;--mint:#2a9d8f;--display:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif}
+
+/* Крупные заголовки */
+.sc-display{font-family:var(--display);font-size:2.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0 0 10px;background:linear-gradient(95deg,#0b2f4a 0%,#176b83 55%,#1f9a8f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+.sc-display-lg{font-size:3.4rem;margin:18px 0 26px}
+
+/* Плашка главной */
+.sc-hero{margin:-8px 0 24px;padding:64px 44px 54px;border-radius:26px;color:#fff;background:radial-gradient(circle at 12% 18%,rgba(120,225,210,.28),transparent 38%),radial-gradient(circle at 88% 85%,rgba(139,211,168,.4),transparent 42%),linear-gradient(120deg,#0b2f4a 0%,#12627c 38%,#1f9a8f 72%,#7fcf9f 100%);box-shadow:0 18px 40px rgba(13,36,51,.24)}
+.sc-hero h1{font-family:var(--display);font-size:3rem;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 0 28px;color:#fff}
+.sc-hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.sc-btn{display:inline-block;padding:13px 30px;border-radius:999px;background:#fff;color:#12475a;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.2);transition:transform .15s}
+.sc-btn:hover{transform:translateY(-2px);color:#12475a;text-decoration:none}
+.sc-btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none}
+.sc-btn-ghost:hover{color:#fff;background:rgba(255,255,255,.12)}
+
+/* Факты над картой */
+.sc-leaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:44px}
+.sc-leader{background:var(--card);border-radius:18px;padding:18px 22px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
+.sc-leader span{display:block;font-size:.84rem;font-weight:600;color:var(--muted)}
+.sc-leader b{display:block;font-family:var(--display);font-size:1.55rem;font-weight:700;margin:4px 0 2px;color:var(--ink)}
+.sc-leader small{font-size:.92rem;color:var(--teal);font-weight:600}
+
+/* Секции */
+.sc-section{margin-bottom:48px}
+.sc-sub{color:var(--muted);max-width:780px;margin-bottom:20px;font-size:1.02rem}
+.sc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:18px}
+.sc-head p{color:var(--muted);max-width:680px;margin:0;font-size:1.02rem}
+.sc-select label{display:block;font-size:.84rem;font-weight:700;color:var(--teal);margin-bottom:4px}
+.sc-select select{min-width:290px;padding:11px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:600}
+
+/* Карта */
+.sc-mapwrap{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:stretch}
+.sc-mapwrap #city-map{height:650px}
+.sc-mapwrap #city-map path:focus{outline:none}
+.sc-panel{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:22px;box-shadow:0 6px 18px rgba(32,51,68,.07);overflow:auto;max-height:650px}
+.sc-panel h3{font-family:var(--display);font-size:1.75rem;font-weight:700;margin:0;color:var(--ink)}
+.sc-badge{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:999px;background:#e3f4f1;color:#14665c;font-size:.8rem;font-weight:700}
+.sc-panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.sc-panel-stats div{background:#f1f6f7;border-radius:12px;padding:10px 12px}
+.sc-panel-stats span{display:block;font-size:.76rem;color:var(--muted)}
+.sc-panel-stats b{font-size:1.02rem;color:var(--ink)}
+.sc-panel h4{font-size:.86rem;font-weight:700;color:var(--teal);margin:14px 0 6px}
+.sc-facts{list-style:none;padding:0;margin:0}
+.sc-facts li{padding:7px 0;border-top:1px solid #edf2f4;font-size:.92rem;line-height:1.35}
+.sc-facts small{display:block;margin-top:1px;color:var(--muted)}
+.sc-panel-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.sc-btn-small{display:block;text-align:center;padding:11px 16px;border-radius:999px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
+.sc-btn-small:hover{background:#125a6f;color:#fff;text-decoration:none}
+.sc-btn-small-ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.sc-btn-small-ghost:hover{background:#e8f3f6;color:var(--teal)}
+
+/* Чем славится город */
+.sc-cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.sc-city{background:#fff;border-radius:18px;padding:20px 22px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
+.sc-city h3{font-family:var(--display);font-size:1.3rem;font-weight:700;margin:0 0 12px;color:var(--ink)}
+.sc-city ul{list-style:none;padding:0;margin:0}
+.sc-city li{padding:9px 0;border-top:1px solid #edf2f4;font-size:.93rem;line-height:1.3}
+.sc-city li span{display:block}
+.sc-share{display:grid;grid-template-columns:82px 1fr 44px;align-items:center;gap:8px;margin-top:5px;font-size:.8rem;color:var(--muted)}
+.sc-share i{display:block;height:7px;border-radius:4px;background:#cdd9de}
+.sc-share b{text-align:right;color:var(--muted);font-weight:600}
+.sc-share.here{color:var(--ink);font-weight:600}
+.sc-share.here i{background:linear-gradient(90deg,#2a9d8f,#176b83)}
+.sc-share.here b{color:var(--teal);font-weight:700}
+.sc-explain{display:flex;gap:12px;align-items:flex-start;background:#d6e6e8;border-radius:14px;padding:12px 16px;margin-bottom:18px;max-width:880px;font-size:.95rem;color:#23424f}
+
+/* Кнопки внизу */
+.sc-cta{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.sc-cta a{display:block;background:#fff;border-radius:18px;padding:24px;color:var(--ink);text-decoration:none;box-shadow:0 6px 18px rgba(20,48,63,.07);transition:transform .15s,box-shadow .15s}
+.sc-cta a:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,48,63,.14);text-decoration:none}
+.sc-cta b{display:block;font-size:1.2rem;margin-bottom:6px}
+.sc-cta span{color:var(--muted)}
+.sc-cta .sc-cta-main{background:linear-gradient(120deg,#0b2f4a,#12627c 60%,#1f9a8f)}
+.sc-cta .sc-cta-main b,.sc-cta .sc-cta-main span{color:#fff}
+
+/* Подбор города: режимы */
+.nv-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}
+.nv-modes button{padding:16px;border:0;border-radius:16px;background:#fff;font-weight:700;font-size:1.05rem;color:var(--ink);cursor:pointer;box-shadow:0 4px 12px rgba(20,48,63,.06);transition:transform .15s,box-shadow .15s}
+.nv-modes button:hover{transform:translateY(-2px)}
+.nv-modes button:focus:not(:focus-visible),
+.nv-views button:focus:not(:focus-visible) {
+    outline: none;
+}
+.nv-modes button:focus-visible,
+.nv-views button:focus-visible {
+    outline: 2px solid #2a827c;
+    outline-offset: 3px;
+}
+.nv-modes button small{display:block;font-weight:400;font-size:.86rem;color:var(--muted);margin-top:2px}
+.nv-modes button.active{background:linear-gradient(120deg,#0b2f4a,#12627c 65%,#1f9a8f);color:#fff;box-shadow:0 10px 24px rgba(18,98,124,.32)}
+.nv-modes button.active small{color:#d6e6ec}
+
+/* Подбор города: панели */
+.nv-panel{background:#fff;border-radius:18px;padding:22px 24px;margin-bottom:16px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
+.nv-panel h2{font-family:var(--display);font-size:1.35rem;font-weight:700;margin:0 0 4px;color:var(--ink)}
+.nv-panel>p{color:var(--muted);margin:0 0 16px}
+.nv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:14px}
+.nv-field label{font-size:.86rem;font-weight:700;color:var(--teal);margin:0 0 5px}
+.nv-field input,.nv-field select{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#f7fafb;color:var(--ink);font-weight:600;font-size:1rem}
+.nv-field input:focus,.nv-field select:focus{outline:2px solid #7fcfc0;background:#fff}
+.nv-field small{margin-top:5px;font-size:.82rem}
+.nv-weights{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.nv-weight label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.98rem;margin:0}
+.nv-weight label b{flex:none;padding:1px 9px;border-radius:999px;background:#e3f4f1;color:#14665c;font-size:.82rem}
+.nv-weight input{width:100%;margin:10px 0 2px;accent-color:var(--teal)}
+.nv-weight small{font-size:.84rem}
+.nv-scale{display:flex;justify-content:space-between;font-size:.74rem;font-weight:500;line-height:1.5;color:#526b7d}
+.nv-scale span:first-child{color:#a65e3f}
+.nv-scale span:last-child{color:#147d76}
+
+/* Подбор города: вывод */
+.nv-verdict{display:grid;grid-template-columns:auto 1fr 1fr;gap:26px;align-items:center;padding:26px 30px;margin-bottom:22px;border-radius:24px;color:#fff;background:radial-gradient(circle at 92% 12%,rgba(139,211,168,.32),transparent 40%),linear-gradient(120deg,#0b2f4a 0%,#12627c 62%,#1f9a8f 100%);box-shadow:0 18px 38px rgba(13,36,51,.22)}
+.nv-verdict-main{display:flex;align-items:center;gap:20px}
+.nv-ring{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffd166 calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+.nv-ring div{width:76px;height:76px;border-radius:50%;background:#0f4a60;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.nv-ring b{font-family:var(--display);font-size:1.6rem}
+.nv-ring span{font-size:.68rem;color:#c8dde3;margin-top:2px}
+.nv-verdict-city span{display:block;font-size:.86rem;color:#c8e4e4}
+.nv-verdict-city b{display:block;font-family:var(--display);font-size:2.1rem;font-weight:700;line-height:1.1;white-space:nowrap}
+.nv-verdict-city small{color:#c8dde3;margin-top:4px;font-size:.84rem}
+.nv-verdict h4{font-size:.86rem;font-weight:700;color:#a8e6d7;margin:0 0 6px}
+.nv-verdict ul{margin:0;padding-left:18px;font-size:.93rem;line-height:1.4}
+.nv-verdict li{margin-bottom:4px}
+.nv-verdict-note{grid-column:1/-1;font-size:.9rem;color:#d6e6ec;margin:0}
+.nv-verdict-plain{background:#fff;color:var(--ink);box-shadow:none;display:block}
+
+/* Подбор города: рейтинг */
+.nv-rank-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.nv-rank-head h2{font-family:var(--display);font-size:1.5rem;font-weight:700;margin:0;color:var(--ink)}
+.nv-rank-head button{border:0;cursor:pointer;min-width:280px}
+.nv-rank-head button:disabled{background:#c0ccd2;cursor:not-allowed}
+.nv-hint{color:var(--muted);font-size:.92rem;margin:6px 0}
+.nv-legend{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;font-size:.85rem;color:var(--muted)}
+.nv-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rank{list-style:none;padding:0;margin:0}
+.rank li{background:#fff;border-radius:16px;padding:14px 20px;margin-bottom:10px;box-shadow:0 4px 12px rgba(20,48,63,.05)}
+.rank li.top{box-shadow:0 0 0 2px #2a9d8f,0 8px 20px rgba(23,107,131,.16)}
+.rank-head{display:flex;align-items:center;gap:12px}
+.rank-head input{width:18px;height:18px;accent-color:var(--teal)}
+.rank .place{width:28px;height:28px;border-radius:50%;background:#e3ebf1;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.rank li.top .place{background:var(--teal);color:#fff}
+.rank .score{margin-left:auto;font-weight:700}
+.nv-stack{display:flex;height:10px;border-radius:5px;background:#e6edf0;overflow:hidden;margin:9px 0 8px}
+.nv-stack i{display:block;height:100%}
+.nv-how{background:#fff;border-radius:14px;padding:14px 18px;margin:6px 0 22px}
+.nv-how summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.nv-how p{margin:10px 0 0;line-height:1.6}
+#compare-box h2{font-family:var(--display);font-size:1.5rem;font-weight:700;color:var(--ink);margin:0 0 12px}
+
+/* Подбор города: анализ рынка */
+.nv-views{display:inline-flex;gap:4px;padding:4px;background:#cfdde1;border-radius:999px;margin-bottom:16px}
+.nv-views button{border:0;background:transparent;padding:9px 22px;border-radius:999px;font-weight:700;color:var(--ink);cursor:pointer}
+.nv-views button.active{background:var(--teal);color:#fff}
+.nv-insights{list-style:none;padding:0;margin:0 0 16px}
+.nv-insights li{background:#fff;border-left:4px solid var(--mint);padding:12px 16px;margin-bottom:8px}
+.nv-table{background:#fff;border-radius:14px;overflow:hidden}
+.nv-table td{vertical-align:middle}
+.nv-table .comp-bar{min-width:120px}
+.nv-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+
+/* Карточки городов и сравнение */
+.nv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:6px}
+.nv-card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 18px rgba(20,48,63,.07)}
+.nv-card h3{font-family:var(--display);font-size:1.5rem;font-weight:700;margin:0 0 14px;color:#12475a}
+.nv-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.nv-stat{background:#f1f6f7;border-radius:12px;padding:12px}
+.nv-stat span{display:block;font-size:.76rem;font-weight:600;color:var(--muted)}
+.nv-stat b{display:block;font-size:1.1rem;margin-top:2px}
+.nv-stat.win{background:#e3f4f1;box-shadow:inset 0 0 0 2px #5ab4ac}
+.nv-card h4{font-size:.86rem;font-weight:700;color:var(--teal);margin:14px 0 6px}
+.nv-card ul{list-style:none;padding:0;margin:0}
+.nv-card li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #edf2f4;font-size:.92rem}
+.nv-card li b{color:var(--teal);white-space:nowrap;text-align:right}
+.nv-card li small{font-weight:400;color:var(--muted)}
+.nv-compare-note{background:#fff;border-left:4px solid var(--mint);padding:14px 18px;margin-bottom:12px}
+.nv-compare-note b{display:block;font-size:1.1rem;color:#12475a}
+.nv-low{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#fff3d6;color:#8a5a00;font-size:.72rem;font-weight:700}
+.nv-low-note{background:#fff3d6;border-radius:10px;padding:8px 12px;color:#8a5a00;font-size:.88rem;margin:0 0 10px}
+
+@media(max-width:1000px){.sc-mapwrap{grid-template-columns:1fr}.sc-panel{max-height:none}.nv-verdict{grid-template-columns:1fr}}
+@media(max-width:800px){.nv-modes,.sc-cta{grid-template-columns:1fr}.sc-hero{padding:38px 24px 32px}.sc-hero h1{font-size:2rem}.sc-display{font-size:1.9rem}.sc-display-lg{font-size:2.2rem}.sc-mapwrap #city-map{height:430px}.sc-select select{min-width:0;width:100%}.nv-verdict-city b{white-space:normal}}
+
+/* Переход от подбора города к вакансиям SuperJob */
+.nv-live-cta {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 16px 18px;
+    border: 1px solid #8dcbb477;
+    border-radius: 14px;
+    background: #072e4359;
+}
+.nv-live-cta p { margin: 0; }
+.nv-live-cta p strong { display: block; color: #fff; }
+.nv-live-cta p small { margin-top: 3px; color: #d4e9e9; }
+.nv-live-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: 100%;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: #e3f4f1;
+    color: #135e55;
+    font-size: .88rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+.nv-live-link:hover { background: #ccece4; color: #104e47; text-decoration: none; }
+.nv-live-link:focus-visible { outline: 2px solid #2a827c; outline-offset: 3px; }
+.nv-live-cta .nv-live-link {
+    padding: 10px 14px;
+    background: #bce9dd;
+    color: #104e47;
+}
+.nv-live-cta .nv-live-link:hover { background: #def6ef; }
+.nv-live-cta .nv-live-link:focus-visible { outline-color: #bce9dd; }
+.nv-live-row { margin-top: 11px; }
+.nv-live-source { margin: 0 0 8px; }
+
+
+/* Спрос, опыт и форматы в обзоре города */
+.city-demand-list { list-style: none; padding: 0; margin: 0; }
+.city-demand-list > li { padding: 17px 0; }
+.city-demand-list > li:first-child { padding-top: 3px; }
+.city-demand-list > li:last-child { padding-bottom: 0; }
+.city-demand-list > li + li { border-top: 1px solid #d6e5df; }
+.city-demand-heading, .city-breakdown li > div:first-child {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+}
+.city-demand-heading h5 { margin: 0; color: #15574f; font-size: 1rem; line-height: 1.4; font-weight: 650; }
+.city-demand-heading strong { color: #15574f; white-space: nowrap; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.city-breakdown-track { height: 5px; background: #dce8e4; border-radius: 3px; overflow: hidden; margin-top: 10px; }
+.city-breakdown-track i { display: block; height: 100%; background: #368b7b; border-radius: inherit; }
+.city-report .city-demand-total { margin: 7px 0 4px; color: #58716c; font-size: .79rem; }
+.city-report .city-demand-examples { margin: 0; color: #31545c; font-size: .9rem; line-height: 1.65; overflow-wrap: anywhere; }
+.city-example-label { display: block; margin: 9px 0 3px; color: #566e76; font-size: .8rem; font-weight: 600; }
+.city-conditions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+.city-conditions > section {
+    min-width: 0; padding: 23px;
+    border: 1px solid #cddde0; border-radius: 12px; background: #f7fafb;
+}
+.city-conditions > section:last-child { background: #f7fafb; }
+.city-breakdown { list-style: none; padding: 0; margin: 0; }
+.city-breakdown li { margin-bottom: 18px; }
+.city-breakdown li:last-child { margin-bottom: 0; }
+.city-breakdown li > div:first-child { font-size: .95rem; color: #274c56; }
+.city-breakdown strong { color: #175c58; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
+.city-breakdown small { display: block; margin-top: 5px; color: #617779; font-size: .75rem; }
+.city-format-note { margin: 14px 0 0; color: #617779; font-size: .75rem; }
+#overview-cards:has(> .city-report:nth-child(2)) .city-conditions { grid-template-columns: 1fr; gap: 0; }
+@media (max-width: 600px) {
+    .city-conditions { grid-template-columns: 1fr; gap: 0; }
+    .city-demand-heading h5 { font-size: .92rem; }
+    .city-demand-heading strong { font-size: .95rem; }
+}
+/* Обзор города */
+.city-analysis-page .sc-display-lg {
+    font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+    margin: 14px 0 24px;
+    letter-spacing: -.035em;
+    color: #173d48;
+    background: none;
+}
+.city-analysis-page .nv-modes { gap: 8px; margin-bottom: 24px; }
+.city-analysis-page .nv-modes button {
+    border: 1px solid #d0dedf; border-radius: 12px;
+    box-shadow: none; padding: 14px 18px; font-size: .95rem;
+}
+.city-analysis-page .nv-modes button.active { background: #176573; border-color: #176573; }
+.city-analysis-page .nv-panel {
+    box-shadow: none; background: #f8fbfb;
+    border: 1px solid #d6e2e4; border-radius: 14px;
+    padding: 20px 24px;
+}
+.city-analysis-page .nv-panel h2 { font-size: 1.05rem; }
+.city-analysis-page .nv-panel > p { font-size: .86rem; }
+.city-analysis-page .nv-field label { font-size: .8rem; }
+.city-analysis-page .nv-field select { font-size: .92rem; font-weight: 500; background: #fff; }
+
+
+#overview-cards:has(> .city-report:only-child) { grid-template-columns: minmax(0, 1fr); }
+.city-report {
+    min-width: 0; padding: clamp(22px, 3.5vw, 36px);
+    background: #fcfdfc; border: 1px solid #d3e1df;
+    border-radius: 16px; box-shadow: 0 10px 26px #14303f08;
+}
+.city-report header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 22px; }
+.city-report header h3 { margin: 0; color: #173d48; font-size: clamp(2rem, 3.5vw, 2.4rem); font-weight: 600; letter-spacing: -.025em; }
+.city-report header > span { font-size: .79rem; color: #617779; }
+.city-report-metrics {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch; gap: 14px; margin: 0 0 28px;
+}
+.city-report-metrics > div {
+    min-width: 0; padding: 19px 18px;
+    background: linear-gradient(120deg, #e9f3f0, #f8fbfa);
+    border: 1px solid #a6c4bd;
+    border-radius: 16px 4px 16px 4px;
+    box-shadow: inset 0 0 0 3px #ffffff90;
+}
+.city-report-metrics dt { color: #20515c; font-size: .93rem; font-weight: 650; line-height: 1.45; }
+.city-report-metrics dd {
+    margin: 9px 0 0; color: #174e57;
+    font-size: 1.55rem; font-weight: 650; line-height: 1.25;
+    letter-spacing: -.025em; overflow-wrap: anywhere;
+}
+.city-report-section { margin: 24px 0 0; }
+.city-report-section h4 {
+    margin: 0 0 20px; color: #173e4b;
+    font-family: var(--display);
+    font-size: clamp(1.2rem, 2.2vw, 1.45rem); font-weight: 700;
+    letter-spacing: -.02em; line-height: 1.3;
+}
+.city-pay-scroll { overflow-x: auto; border: 1px solid #d7e3e3; border-radius: 10px; }
+.city-pay-scroll:focus-visible { outline: 2px solid #2a827c; outline-offset: 3px; }
+.city-pay-table { width: 100%; font-size: .9rem; border-collapse: collapse; }
+.city-pay-table thead { background: #eef4f3; color: #4a636b; }
+.city-pay-table thead th { font-size: .76rem; font-weight: 600; }
+.city-pay-table th, .city-pay-table td { padding: 14px 16px; text-align: left; }
+.city-pay-table tbody th { color: #254954; font-weight: 500; }
+.city-pay-table tbody tr + tr { border-top: 1px solid #e1e9e7; }
+.city-pay-table td { color: #174e57; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.city-pay-table td:nth-child(2) { font-weight: 650; }
+.city-pay-table th:last-child, .city-pay-table td:last-child { text-align: right; }
+.city-demand-section { padding: 8px 0 0; border: 0; border-radius: 0; background: none; }
+.city-analysis-page .sc-display-lg,
+.city-analysis-page .nv-panel h2,
+.city-report header h3,
+.city-report-metrics dt {
+    font-family: var(--display);
+    font-weight: 600;
+}
+.city-analysis-page .sc-display-lg { letter-spacing: -.025em; }
+.city-report .city-demand-sphere { display: block; font-size: 1rem; font-weight: 650; color: #1d535c; }
+.city-demand-table .city-demand-examples { display: block; font-size: .86rem; font-weight: 400; }
+.city-demand-table th:first-child { width: 70%; }
+.city-demand-table td { vertical-align: top; padding-top: 16px; }
+.city-report .city-demand-name { font-size: 1.25rem; line-height: 1.35; color: #15574f; font-weight: 650; margin: 0 0 8px; }
+.city-report .city-demand-count { color: #536e71; font-size: .9rem; margin-bottom: 0; font-variant-numeric: tabular-nums; }
+.city-examples { margin-top: 18px; padding-top: 16px; border-top: 1px solid #d2e3db; }
+.city-examples > span { display: block; color: #62776d; font-size: .78rem; margin-bottom: 9px; }
+.city-examples ul { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; padding: 0; margin: 0; }
+.city-examples li { color: #315d55; font-size: .87rem; line-height: 1.5; overflow-wrap: anywhere; }
+.city-report-source { border-top: 1px solid #dce5e2; margin-top: 26px; padding-top: 16px; color: #617779; font-size: .75rem; line-height: 1.7; }
+#overview-cards:has(> .city-report:nth-child(2)) .city-report-metrics { grid-template-columns: 1fr; gap: 12px; }
+#overview-cards:has(> .city-report:nth-child(2)) .city-pay-table { min-width: 380px; }
+@media (max-width: 600px) {
+    .city-report-metrics { grid-template-columns: 1fr; gap: 12px; }
+    .city-report-metrics > div { padding: 16px 18px; }
+    .city-demand-section { padding: 8px 0 0; }
+    .city-pay-table { min-width: 460px; }
+    .city-analysis-page .nv-panel { padding: 18px; }
+    .city-examples ul { display: block; }
+    .city-examples li + li { margin-top: 8px; }
+}
+
+/* Самостоятельный раздел рынка труда: общая типографика и анализ сферы */
+.market-analysis-page { --analysis-heading: var(--display); }
+.market-analysis-page .sc-display-lg { font-family: var(--analysis-heading); font-size: clamp(2rem, 3.8vw, 2.8rem); font-weight: 600; line-height: 1.2; color: #173d48; background: none; letter-spacing: -.025em; margin: 14px 0 24px; }
+
+.market-analysis-page .city-report header h3,
+.profession-heading h2 { font-family: var(--analysis-heading); font-size: clamp(2.2rem, 4vw, 2.8rem); font-weight: 600; color: #173d48; letter-spacing: -.02em; line-height: 1.25; }
+.profession-analysis-page .nv-panel { background: #f8fbfb; border: 1px solid #d6e2e4; border-radius: 14px; padding: 20px 24px; box-shadow: none; }
+.profession-analysis-page .nv-panel h2 { font-family: var(--analysis-heading); font-size: 1.1rem; }
+.profession-analysis-page .nv-field { max-width: 600px; width: 100%; }
+.profession-analysis-page select { background: white; font-size: 1rem; }
+.profession-heading { margin: 28px 0 24px; }
+.profession-heading > span { display: block; font-size: .85rem; color: #506975; margin-bottom: 8px; }
+.profession-heading h2 { margin: 0 0 12px; overflow-wrap: anywhere; }
+.profession-heading p { max-width: 750px; color: #435e68; line-height: 1.65; margin: 0; }
+.profession-analysis-page .nv-insights { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; margin: 0 0 28px; }
+.profession-analysis-page .nv-insights li { border: 1px solid #ccdcdf; border-radius: 12px; background: #f8fbfb; padding: 22px 24px; margin: 0; }
+.profession-analysis-page .nv-insights li > span { display: block; font-size: .95rem; font-weight: 600; color: #365761; }
+.profession-analysis-page .nv-insights li > strong { display: block; font-family: var(--analysis-heading); font-size: 1.7rem; font-weight: 600; color: #174e57; margin: 10px 0; }
+.profession-analysis-page .nv-insights p { margin: 0; line-height: 1.65; color: #435e68; }
+.profession-analysis-page .nv-insights p b { font-weight: 650; color: #174e57; }
+.profession-results { padding: clamp(18px,3vw,30px); background: #fcfdfc; border: 1px solid #d3e1df; border-radius: 16px; }
+.profession-results h3 { font-family: var(--analysis-heading); font-size: 1.5rem; color: #173d48; margin: 0 0 20px; }
+.profession-results .table-responsive { border: 1px solid #d7e3e3; border-radius: 10px; }
+.profession-results .nv-table { width: 100%; min-width: 620px; border-collapse: collapse; margin: 0; font-size: .95rem; border-radius: 0; }
+.profession-results .nv-table th, .profession-results .nv-table td { padding: 18px 20px; vertical-align: middle; border-top: 1px solid #dfe8e8; }
+.profession-results .nv-table thead th { background: #eaf2f2; color: #2e505a; font-weight: 650; border: 0; line-height: 1.5; }
+.profession-results .nv-table thead small { font-weight: 400; color: #526a72; }
+.profession-results .nv-table tbody th { color: #214853; font-weight: 600; }
+.profession-results .nv-table td { color: #244b55; font-variant-numeric: tabular-nums; }
+.profession-results .nv-table tbody tr:nth-child(even) { background: #f4f8f8; }
+.profession-results .nv-table tbody tr:hover { background: #eaf3f2; }
+.profession-salary-sample, .profession-low { display: block; margin-top: 4px; font-size: .76rem; font-weight: 400; color: #5b7078; }
+.profession-share { font-weight: 600; }
+.profession-share-track { width: 100%; max-width: 130px; height: 4px; background: #dce8e7; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.profession-share-track i { display: block; height: 100%; background: #388579; border-radius: inherit; }
+.profession-method { color: #435e68; line-height: 1.75; font-size: .88rem; margin: 22px 0 0; max-width: 850px; }
+.profession-method strong { color: #284c56; }
+.profession-source { border-top: 1px solid #dce5e2; padding-top: 16px; margin: 20px 0 0; color: #5b7078; font-size: .78rem; line-height: 1.7; }
+.profession-results .table-responsive:focus-visible { outline: 2px solid #2a827c; outline-offset: 3px; }
+@media (max-width: 650px) { .profession-analysis-page .nv-insights { grid-template-columns: 1fr; gap: 12px; } .profession-heading h2 { font-size: 2.2rem; } .profession-results .nv-table th, .profession-results .nv-table td { padding: 14px; } }
 
 /* Дополнительные показатели выбранной сферы */
 .profession-results .nv-table { min-width: 820px; font-size: .9rem; }
@@ -1211,3 +452,41 @@
 .market-analysis-page .nv-field label { font-size: .8rem; }
 .market-analysis-page .nv-field select { font-size: .92rem; font-weight: 500; background: #fff; }
 @media (max-width: 600px) { .market-analysis-page .nv-panel { padding: 18px; } }
+
+/* Главное объяснение назначения WorkMetr */
+.sc-hero h1 { max-width: 820px; margin-bottom: 18px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; }
+.sc-hero .workmetr-hero-description { max-width: 680px; color: #e3f3f5; font-size: 1.05rem; line-height: 1.65; margin: 0 0 28px; }
+@media (max-width: 600px) { .workmetr-hero-break { display: none; } .sc-hero .workmetr-hero-description { font-size: .95rem; } }
+
+/* Главная: большая обложка, спокойная карта и оранжевый акцент */
+.sc-hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(110deg, #0c5961, #0b7a82); border-radius: 20px; box-shadow: none; padding: clamp(32px, 4vw, 58px); margin: 0 0 38px; }
+.sc-hero::after { content: ''; pointer-events: none; position: absolute; z-index: -1; width: 43%; height: 100%; right: -2%; top: 0; opacity: .3; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 350'%3E%3Cpath d='M-10 340 C75 320 145 185 220 170 C285 155 246 300 290 260 C340 215 354 70 515 40' fill='none' stroke='%23b3e2d9' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / cover; }
+.sc-hero h1 { font-weight: 550; font-size: clamp(2rem, 3.7vw, 3.2rem); line-height: 1.2; letter-spacing: -.035em; max-width: 900px; color: #fff; margin: 0 0 18px; }
+.sc-hero .workmetr-hero-description { max-width: 870px; font-size: 1.05rem; line-height: 1.65; color: #eef7f5; font-weight: 400; margin: 0 0 28px; }
+.sc-hero-actions .sc-btn { border-radius: 999px; padding: 12px 28px; font-weight: 550; box-shadow: none; }
+.sc-hero-actions .sc-btn:not(.sc-btn-ghost) { background: #d97843; color: #fff; border: 1px solid #d97843; }
+.sc-hero-actions .sc-btn:not(.sc-btn-ghost):hover { background: #be622f; border-color: #be622f; transform: none; }
+.sc-hero-actions .sc-btn-ghost { background: transparent; color: #fff; border: 1px solid #d7eeeb; }
+.sc-hero-actions .sc-btn-ghost:hover { background: #ffffff10; transform: none; }
+.sc-head { margin-bottom: 22px; gap: 18px 28px; }
+.sc-head p { font-size: 1rem; line-height: 1.65; color: #596663; max-width: 760px; }
+.sc-select label { font-size: .9rem; font-weight: 550; color: #263c3a; margin-bottom: 7px; }
+.sc-select select { font-size: 1rem; font-weight: 400; min-width: 290px; border-radius: 9px; }
+.sc-mapwrap { grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; }
+.sc-mapwrap #city-map { height: 650px; }
+.sc-panel { padding: 24px; max-height: 650px; }
+.sc-panel h3 { font-size: 1.7rem; }
+.sc-panel-stats { gap: 16px; margin: 20px 0; }
+.sc-panel-stats div { background: none; border-radius: 0; padding: 0; }
+.sc-panel-stats div + div { border-left: 1px solid #e0e7e3; padding-left: 16px; }
+.sc-panel-stats span { color: #596663; font-size: .82rem; }
+.sc-panel-stats b { color: #202525; font-size: 1.3rem; font-weight: 550; white-space: nowrap; }
+.sc-panel h4 { color: #202525; font-size: 1rem; font-weight: 550; margin-top: 20px; }
+.sc-facts li { font-size: .95rem; line-height: 1.55; color: #26322f; }
+.sc-facts small { color: #596663; line-height: 1.6; }
+.sc-panel-actions .sc-btn-small { font-weight: 500; border-radius: 8px; box-shadow: none; }
+.sc-badge { background: #eaf3ef; color: #226e64; font-weight: 500; }
+.sc-cta-main, .sc-cta .sc-cta-main { background: #145f68; box-shadow: none; }
+.sc-city h3 { font-size: 1.3rem; }
+@media (max-width: 1050px) { .sc-mapwrap { grid-template-columns: minmax(0, 1fr); } .sc-panel { max-height: none; } }
+@media (max-width: 600px) { .sc-hero { padding: 30px 24px; border-radius: 15px; } .sc-hero .workmetr-hero-description { font-size: .95rem; } .sc-hero::after { width: 55%; opacity: .15; } .sc-select { width: 100%; } .sc-select select { width: 100%; min-width: 0; } .sc-mapwrap #city-map { height: 430px; } }

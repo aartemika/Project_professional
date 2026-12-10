@@ -64,5 +64,4 @@ def get_references() -> Any:
 def get_summary() -> Any:
     """Вернуть метрики, кластеры и описательную рекомендацию."""
     rows = summary(request.args.get("category", ""), request.args.getlist("city"))
-    from ..live_data import source_info
-    return jsonify(rows=rows, recommendation=recommendation(rows),source=source_info())
+    return jsonify(rows=rows, recommendation=recommendation(rows))

@@ -13,9 +13,7 @@ _cache: dict = {}
 
 def data_version() -> tuple:
     """Определить версию данных: последний импорт и число вакансий."""
-    from .live_data import source, active_snapshot
-    if source()=="superjob": return ("superjob",active_snapshot())
-    return ("hh", db.session.scalar(db.select(db.func.max(ImportLog.id))), db.session.scalar(db.select(db.func.count(Vacancy.id))))
+    return (db.session.scalar(db.select(db.func.max(ImportLog.id))), db.session.scalar(db.select(db.func.count(Vacancy.id))))
 
 def cached(function: Callable) -> Callable:
     """Запомнить результат расчёта, пока данные не изменились, чтобы страницы открывались быстро."""
@@ -23,7 +21,7 @@ def cached(function: Callable) -> Callable:
     def wrapper(*args: Any) -> Any:
         """Вернуть сохранённый результат или рассчитать заново при новой версии данных."""
         version = data_version()
-        key = (version[0], function.__name__, args)
+        key = (function.__name__, args)
         if key not in _cache or _cache[key][0] != version:
             _cache[key] = (version, function(*args))
         return _cache[key][1]
@@ -107,23 +105,16 @@ def city_overview() -> dict[str, dict]:
             demand.append({"category": str(category), "count": int(count),
                 "share": round(100 * count / total, 1),
                 "examples": [str(name) for name, _ in examples]})
-        from .live_data import experience_options, source
-        options = experience_options()
-        experience = group.experience.fillna("").where(group.experience.isin(options), "Не указан")
+        experience = group.experience.fillna("").where(group.experience.isin(EXPERIENCE), "Не указан")
         experience_counts = experience.value_counts()
         experience_rows = [{"label": label, "count": int(experience_counts.get(label, 0)),
             "share": round(100 * int(experience_counts.get(label, 0)) / total, 1)}
-            for label in [*options, "Не указан"]]
+            for label in [*EXPERIENCE, "Не указан"]]
         flags = group[["on_site", "hybrid", "remote"]].fillna(False).astype(bool)
         formats = [{"label": label, "count": int(flags[key].sum()),
             "share": round(100 * int(flags[key].sum()) / total, 1)}
             for key, label in [("on_site", "Офис / на месте"), ("hybrid", "Гибрид"), ("remote", "Удалённо")]]
-        if source()=="superjob":
-            formats=[r for r in formats if r["label"]!="Гибрид"]
-            formats[1]["label"]="На дому / удалённо"
-            field_count=int(group.field_work.sum()) if "field_work" in group else 0
-            formats.append({"label":"Разъездная работа","count":field_count,"share":round(100*field_count/total,1)})
-        unknown = int((~flags.any(axis=1)).sum()) if source()!="superjob" else int((~group.format_known).sum())
+        unknown = int((~flags.any(axis=1)).sum())
         if unknown:
             formats.append({"label": "Не указан", "count": unknown, "share": round(100 * unknown / total, 1)})
         result[city] = {"demand": demand, "experience": experience_rows,
@@ -199,89 +190,3 @@ def showcase_data(category: str = "") -> dict:
     cities = sorted(rating_data(""), key=lambda r: r["count"], reverse=True)
     return {"leaders": leaders(rows),
             "specialties": [{"city": r["city"], "items": profiles[r["city"]]["famous"]} for r in cities if r["city"] in profiles]}
-
-def source_comparison(city: str = "") -> dict:
-    """Собрать профиль города из архива HH и проверить его по снимку SuperJob."""
-    from .database.models import City, Category, Vacancy
-    from .live_data import live_frame, store
-
-    query = db.select(City.name.label("city"), Category.name.label("category"), Vacancy.name,
-        Vacancy.salary, Vacancy.responses, Vacancy.remote, Vacancy.publication_time, Vacancy.snapshot_date)
-    query = query.join(Vacancy, Vacancy.city_id == City.id).join(Category, Vacancy.category_id == Category.id)
-    historical = pd.read_sql(query, db.session.connection())
-    current = live_frame()
-    cities = sorted(set(historical.city.astype(str)) | (set(current.city.astype(str)) if not current.empty else set()))
-    if not city or city not in cities:
-        city = "Владивосток" if "Владивосток" in cities else (cities[0] if cities else "")
-
-    hh_city = historical[historical.city == city] if city and not historical.empty else historical.iloc[0:0]
-    sj_city = current[current.city == city] if city and not current.empty else current.iloc[0:0]
-    hh_total = len(hh_city)
-    hh_categories = historical.category.value_counts() if not historical.empty else pd.Series(dtype=int)
-    hh_profile = []
-    if hh_total:
-        city_counts = hh_city.category.value_counts()
-        for category_name, count in city_counts.items():
-            overall_count = int(hh_categories.get(category_name, 0))
-            coefficient = (count / hh_total) / (overall_count / len(historical)) if overall_count else 0
-            if count < 30 or coefficient < 1.1 or category_name == "Другое":
-                continue
-            part = hh_city[hh_city.category == category_name]
-            salaries = part.salary.dropna()
-            roles = part.name.value_counts().head(2).index.astype(str).tolist()
-            hh_profile.append({"category": str(category_name), "count": int(count),
-                "share": round(100 * count / hh_total, 1), "coefficient": round(float(coefficient), 2),
-                "salary": round(float(salaries.median())) if len(salaries) >= 30 else None,
-                "competition": None, "responses_week": None, "roles": roles})
-        hh_profile.sort(key=lambda item: (-item["coefficient"], -item["count"]))
-        for item in hh_profile[:5]:
-            try:
-                result = competition_rows(historical[historical.category == item["category"]])
-                competition = next((row for row in result["rows"] if row["city"] == city), None)
-                if competition:
-                    item["competition"] = competition["index"]
-                    item["responses_week"] = round(competition["rate"] * 7)
-            except (TypeError, ValueError, KeyError):
-                pass
-    hh_profile = hh_profile[:5]
-
-    sj_total = len(sj_city)
-    sj_profile = []
-    if sj_total:
-        for category_name, part in sj_city.groupby("category", sort=False):
-            salaries = part.salary.dropna()
-            experience = part.experience.replace("Не указан", "").value_counts()
-            roles = part.name.value_counts().head(2).index.astype(str).tolist()
-            sj_profile.append({"category": str(category_name), "count": len(part),
-                "share": round(100 * len(part) / sj_total, 1),
-                "salary": round(float(salaries.median())) if len(salaries) >= 5 else None,
-                "experience": str(experience.index[0]) if len(experience) else "Не указан",
-                "remote": round(100 * float(part.remote.mean()), 1), "roles": roles})
-        sj_profile.sort(key=lambda item: (-item["count"], item["category"]))
-    live_by_category = {item["category"]: item for item in sj_profile}
-    matched = [item["category"] for item in hh_profile if item["category"] in live_by_category]
-    state = store().status()
-    if not hh_total:
-        conclusion = "В архивной выборке нет данных по этому городу."
-    elif state["active_snapshot"] is None:
-        conclusion = "Снимок SuperJob ещё не загружен, поэтому проверить актуальные объявления пока нельзя."
-    elif city not in state["cities"]:
-        conclusion = "Этот город не вошёл в последний снимок SuperJob."
-    elif not sj_total:
-        conclusion = "В последнем снимке SuperJob нет вакансий по этому городу. Это не означает, что их нет на всей площадке."
-    elif not hh_profile:
-        conclusion = "Архив не выделяет выраженную специализацию по принятому порогу. Ниже показаны наиболее частые актуальные направления."
-    elif matched:
-        conclusion = "Актуальные объявления SuperJob содержат направления, выделенные архивом: " + ", ".join(matched[:3]) + "."
-    else:
-        conclusion = "В свежем снимке не нашлось точных совпадений с архивными специализациями. Проверьте различия в классификации и охвате площадок."
-
-    snapshot_dates = pd.to_datetime(hh_city.snapshot_date, errors="coerce").dropna() if hh_total else pd.Series(dtype="datetime64[ns]")
-    return {"city": city, "cities": cities, "hh_total": hh_total, "superjob_total": sj_total,
-        "hh_city_salary": round(float(hh_city.salary.dropna().median())) if hh_total and hh_city.salary.notna().sum() >= 30 else None,
-        "hh_first_date": snapshot_dates.min().strftime("%d.%m.%Y") if len(snapshot_dates) else None,
-        "hh_last_date": snapshot_dates.max().strftime("%d.%m.%Y") if len(snapshot_dates) else None,
-        "superjob_updated_at": state["updated_at"], "superjob_available": state["active_snapshot"] is not None,
-        "superjob_city_available": city in state["cities"],
-        "hh_profile": hh_profile, "superjob_profile": sj_profile[:5],
-        "superjob_by_category": live_by_category, "conclusion": conclusion}

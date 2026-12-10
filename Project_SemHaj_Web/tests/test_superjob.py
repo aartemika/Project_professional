@@ -13,7 +13,7 @@ def test_search_uses_server_key_and_shows_source(app, monkeypatch):
     monkeypatch.setenv("SUPERJOB_API_KEY", "test-secret")
     requests = []
 
-    def fake_urlopen(req, timeout, context):
+    def fake_urlopen(req, timeout):
         requests.append(req)
         assert timeout == 12
         return BytesIO(b'{"total":1,"objects":[{"profession":"Programmer","firm_name":"Acme","town":{"title":"Kazan"},"payment_from":100000,"payment_to":150000,"currency":"rub","link":"https://kazan.superjob.ru/vakansii/123.html"}]}')
@@ -57,7 +57,7 @@ def test_more_results_keeps_search_and_appends_next_page(app, monkeypatch):
     monkeypatch.setenv("SUPERJOB_API_KEY", "test-secret")
     requested_pages = []
 
-    def fake_urlopen(req, timeout, context):
+    def fake_urlopen(req, timeout):
         page = int(parse_qs(urlparse(req.full_url).query)["page"][0])
         requested_pages.append(page)
         assert parse_qs(urlparse(req.full_url).query)["keyword"] == ["Welder"]
@@ -83,7 +83,7 @@ def test_more_results_keeps_search_and_appends_next_page(app, monkeypatch):
 
 def test_more_button_shows_actual_remaining_count(app, monkeypatch):
     monkeypatch.setenv("SUPERJOB_API_KEY", "test-secret")
-    monkeypatch.setattr(superjob_api, "urlopen", lambda req, timeout, context: BytesIO(
+    monkeypatch.setattr(superjob_api, "urlopen", lambda req, timeout: BytesIO(
         b'{"total":25,"more":true,"objects":[' +
         b','.join(b'{"profession":"Welder"}' for _ in range(20)) + b']}'))
     client = app.test_client()

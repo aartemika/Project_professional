@@ -1,57 +1,16 @@
-<!doctype html>
-
-
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/png" href="{{ url_for('static',filename='img/workmetr-avatar-v1.png') }}">
-
-
-<title>{% block title %}WorkMetr{% endblock %}</title>
-
-
-<link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
-
-
-{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/current-features.css') }}"></head>
-
-
-<body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
-
-
-<a class="navbar-brand brand workmetr-wordmark" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><svg class="wm-brand-w" viewBox="0 0 56 42" width="42" height="42" aria-hidden="true"><rect width="56" height="42" rx="9" fill="#4F46E5"/><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" fill="none" stroke="white" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="brand-text workmetr-name" aria-hidden="true">ork<svg class="wm-brand-m" viewBox="5 5 46 32" aria-hidden="true"><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" transform="translate(0 41) scale(1 -1)" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></svg>etr</span></a>
-
-
-<button class="mobile-menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-navigation">Меню <span aria-hidden="true">☰</span></button><div class="navlinks" id="site-navigation"><a href="{{ url_for('showcase.panorama') }}">Главная</a><a href="{{ url_for('showcase.navigator_page') }}">Подбор города</a><a href="{{ url_for('showcase.analysis_page') }}">Анализ рынка труда</a><a href="{{ url_for('pages.help_page') }}">Справка</a><a href="{{ url_for('superjob.search_page') }}">Вакансии SuperJob</a>
-
-
-<details class="nav-more"><summary>Ещё</summary><div><a href="{{ url_for('pages.index') }}">Подробная аналитика</a><a href="{{ url_for('pages.competition_page') }}">Конкуренция</a><a href="{{ url_for('pages.vacancies') }}">Вакансии из выборки</a><a href="{{ url_for('pages.contacts') }}">Контакты</a>{% if viewer and viewer.is_admin %}<a href="{{ url_for('admin.index') }}">Админка</a>{% endif %}</div></details>
-
-
-{% if viewer %}
-
-
-<form class="nav-account" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" title="Выйти из аккаунта {{ viewer.username }}">Выйти</button></form>
-
-
-{% else %}<a class="nav-account" href="{{ url_for('auth.login', next=login_next|default(request.full_path.rstrip('?'), true)) }}">Войти</a>{% endif %}</div></div></nav></header>
-
-
-<main class="container py-4">{% for message in get_flashed_messages() %}<div class="alert alert-info">{{ message }}</div>{% endfor %}{% if analysis_source is defined and request.path in ['/','/panorama','/analysis','/navigator','/analytics','/competition','/vacancies'] %}
-<section class="data-source-panel" aria-label="Источник аналитики">
-<form method="post" action="{{ url_for('sources.select') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ request.path }}">
-<label for="analysis-source">Данные для анализа</label>
-<select id="analysis-source" name="source"><option value="superjob" {% if analysis_source.id=='superjob' %}selected{% endif %}>SuperJob - обновляемые</option><option value="hh" {% if analysis_source.id=='hh' %}selected{% endif %}>HH - историческая выборка</option></select><button type="submit">Применить</button></form>
-<p id="data-source-note">{{ analysis_source.label }}{% if analysis_source.updated_at %} · Обновлено {{ analysis_source.updated_at }} · {{ analysis_source.rows }} вакансий{% endif %}.</p><details class="source-method"><summary>Об источнике данных</summary><p>{{ analysis_source.note }}</p></details>
-{% if analysis_source.id=='superjob' %}<p role="status">{% if analysis_source.running %}{% if analysis_source.available %}Идёт обновление. Пока показан последний успешный снимок.{% else %}Идёт первая полная загрузка девяти городов. Результаты появятся после её завершения.{% endif %} Обновите страницу позже.{% elif not analysis_source.available %}Первая загрузка ещё не завершена. Архив HH доступен отдельно в списке выше.{% elif analysis_source.stale %}Данные не обновлялись больше двух дней.{% endif %}{% if analysis_source.error %} {{ analysis_source.error }}{% endif %}</p>
-{% if viewer and viewer.is_admin %}<form method="post" action="{{ url_for('sources.refresh') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">Обновить SuperJob</button></form>{% endif %}{% endif %}</section>
-{% endif %}
-{% block content %}{% endblock %}</main>
-
-
-<footer class="container pb-4 text-muted">Учебный проект · <a href="{{ url_for('pages.help_page') }}">О методике и данных</a></footer>
-
-
-<script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
-
-
-<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/studio.js') }}" defer></script></body></html>
-
-
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="{{ url_for('static',filename='img/workmetr-sign.svg') }}">
+<title>{% block title %}WorkMetr{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
+{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"></head>
+<body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
+<a class="navbar-brand brand" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><img src="{{ url_for('static',filename='img/workmetr-sign.svg') }}" alt="" class="workmetr-avatar" width="42" height="42"><span class="brand-text workmetr-name">ork<svg class="brand-m" aria-hidden="true" viewBox="4 3 48 34"><g transform="translate(56 40) rotate(180)"><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>etr</span></a>
+<div class="navlinks"><a href="{{ url_for('showcase.panorama') }}">Главная</a><a href="{{ url_for('showcase.navigator_page') }}">Подбор города</a><a href="{{ url_for('showcase.analysis_page') }}">Анализ рынка труда</a><a href="{{ url_for('pages.help_page') }}">Справка</a><a href="{{ url_for('superjob.search_page') }}">Вакансии SuperJob</a>
+<details class="nav-more"><summary>Ещё</summary><div><a href="{{ url_for('pages.index') }}">Подробная аналитика</a><a href="{{ url_for('pages.competition_page') }}">Конкуренция</a><a href="{{ url_for('pages.vacancies') }}">Вакансии из выборки</a><a href="{{ url_for('pages.contacts') }}">Контакты</a>{% if viewer and viewer.is_admin %}<a href="{{ url_for('admin.index') }}">Админка</a>{% endif %}</div></details>
+{% if viewer %}
+<form class="nav-account" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" title="Выйти из аккаунта {{ viewer.username }}">Выйти</button></form>
+{% else %}<a class="nav-account" href="{{ url_for('auth.login', next=login_next|default(request.full_path.rstrip('?'), true)) }}">Войти</a>{% endif %}</div></div></nav></header>
+<main class="container py-4">{% for message in get_flashed_messages() %}<div class="alert alert-info">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer class="container pb-4 text-muted">Учебный проект · <a href="{{ url_for('pages.help_page') }}">О методике и данных</a></footer>
+<script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
+<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}</body></html>
