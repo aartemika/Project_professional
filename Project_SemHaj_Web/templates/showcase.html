@@ -5,7 +5,7 @@
 <div class="home-intro">
 <h1>Выберите город для работы<br class="workmetr-hero-break"> на ваших условиях</h1>
 <p class="workmetr-hero-description">Сравните зарплаты, спрос на вашу профессию и конкуренцию в городах России.</p>
-<div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}">Подобрать город</a><a class="sc-btn sc-btn-ghost" href="#map">Смотреть карту</a></div>
+<div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>Подобрать город</a><a class="sc-btn sc-btn-ghost" href="#map">Смотреть карту</a></div>
 </div>
 {% if refs.cities %}
 <form class="city-start" method="get" action="{{ url_for('showcase.analysis_page') }}">
@@ -20,10 +20,10 @@
 </section>
 
 <section class="sc-section" id="map">
-<div class="sc-head"><div><h2 class="sc-display">Карта рынка труда</h2>
+<div class="sc-head"><div><h2 class="sc-display"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>Карта рынка труда</h2>
 <p>{% if category %}Цвет показывает, где профессию «{{ category }}» ищут чаще, чем в других городах.{% else %}Нажмите на город, чтобы узнать о нём главное. Выберите профессию, и карта покажет, где её ищут чаще.{% endif %}</p></div>
 <form method="get" class="sc-select"><label for="category">Профессия</label><select id="category" name="category" onchange="this.form.submit()"><option value="">Все профессии</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></form></div>
-<div class="map-summary"><span>Вакансий в выборке <strong>{{ "{:,}".format(points|sum(attribute='count'))|replace(',', ' ') }}</strong></span><span>Городов с вакансиями <strong>{{ points|selectattr('count')|list|length }}</strong></span><span>Цвет точки показывает <strong>{{ 'специализацию города' if category else 'долю вакансий' }}</strong></span></div>
+<div class="map-summary"><span><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM8 7V4h8v3M3 12q9 5 18 0"/></svg>Вакансий в выборке <strong>{{ "{:,}".format(points|sum(attribute='count'))|replace(',', ' ') }}</strong></span><span><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>Городов с вакансиями <strong>{{ points|selectattr('count')|list|length }}</strong></span><span>Цвет точки показывает <strong>{{ 'специализацию города' if category else 'долю вакансий' }}</strong></span></div>
 <div class="sc-mapwrap"><div id="city-map" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
 <script id="map-data" type="application/json">{{ points|tojson }}</script>
 </section>

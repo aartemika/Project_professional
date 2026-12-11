@@ -279,7 +279,8 @@
     function renderCompare() {
         const list = selected(), box = $("compare-box");
         if (list.length < 2 || !state.compareOpen) { box.hidden = true; return; }
-        const rows = rating(), win = winners(list, rows);
+        const rows = rating(), win = winners(list, rows);
+        renderCityCharts("compare-charts", list.map((city) => byCity()[city]));
         const row = (c) => rows.find((x) => x.d.city === c);
         $("compare-cards").innerHTML = list.map((c) => card(c, win, row(c))).join("");
         const order = list.slice().sort((a, b) => row(b).score - row(a).score), lead = order[0];
@@ -398,9 +399,38 @@
             '<br>Даты снимков данных: ' + dates + '</footer></article>';
     }
 
+    function renderCityCharts(target, cities) {
+        const container = $(target);
+        container.hidden = cities.length === 0;
+        const metrics = [
+            { key: "count", title: "Количество вакансий", format: number },
+            { key: "salary", title: "Медианная зарплата, ₽/мес.", format: money }
+        ];
+        container.innerHTML = cities.length ? metrics.map((metric) => {
+            const values = cities.map((city) => city[metric.key]).filter((value) =>
+                typeof value === "number" && Number.isFinite(value) && value >= 0);
+            const maximum = Math.max(1, ...values);
+            const bars = cities.map((city) => {
+                const value = city[metric.key];
+                const known = typeof value === "number" && Number.isFinite(value) && value >= 0;
+                const width = known ? 100 * value / maximum : 0;
+                const small = !reliable(city) ||
+                    (metric.key === "salary" && city.salary_count < MIN_RELIABLE);
+                return '<li class="wm-chart-row"><div class="wm-chart-label"><span>' +
+                    escapeHtml(city.city) + (small ? '<small>Мало данных</small>' : '') +
+                    '</span><strong>' + (known ? metric.format(value) : 'Нет данных') +
+                    '</strong></div><div class="wm-chart-track" aria-hidden="true" style="--bar:' +
+                    width + '%"><i></i></div></li>';
+            }).join("");
+            return '<figure class="wm-chart wm-chart-' + metric.key + '"><figcaption>' +
+                metric.title + '</figcaption><p class="wm-chart-note">По текущим фильтрам · шкала от нуля</p>' +
+                '<ul class="wm-chart-list">' + bars + '</ul></figure>';
+        }).join("") : "";
+    }
     function renderOverview() {
         const a = $("city-a").value, b = $("city-b").value;
-        const list = a ? (b && b !== a ? [a, b] : [a]) : [];
+        const list = a ? (b && b !== a ? [a, b] : [a]) : [];
+        renderCityCharts("overview-charts", list.length > 1 ? list.map((city) => byCity()[city]) : []);
         $("overview-cards").innerHTML = list.length ? list.map(overviewCard).join("") : "<p class=\"nv-hint\">Нет вакансий по этим условиям.</p>";
     }
 
@@ -408,7 +438,8 @@
         const category = $("category").value;
         $("prof-title").textContent = category || "Выберите профессию или сферу";
         $("prof-method").hidden = !category;
-        $("prof-source").textContent = "";
+        $("prof-source").textContent = "";
+        renderCityCharts("profession-charts", category ? data : []);
         if (!category) {
             $("prof-note").textContent = "Сравните спрос и зарплаты в разных городах по выбранному направлению.";
             $("prof-insights").innerHTML = "";

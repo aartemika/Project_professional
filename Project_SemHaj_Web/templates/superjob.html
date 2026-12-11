@@ -7,7 +7,7 @@
   <input type="hidden" name="search" value="1">
   <div><label for="sj-keyword">Профессия или вакансия</label><input id="sj-keyword" class="form-control" name="keyword" value="{{ keyword }}" maxlength="100" placeholder="Например, сварщик"></div>
   <div><label for="sj-town">Город</label><input id="sj-town" class="form-control" name="town" value="{{ town }}" maxlength="80" placeholder="Например, Москва"></div>
-  <button class="btn btn-primary" type="submit">Найти вакансии</button>
+  <button class="btn btn-primary" type="submit"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>Найти вакансии</button>
 </form>
 {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
 {% if submitted and not error %}

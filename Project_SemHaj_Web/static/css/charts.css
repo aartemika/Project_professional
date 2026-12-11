@@ -1,0 +1,33 @@
+.wm-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+.wm-charts[hidden] { display: none; }
+.wm-chart {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(18px, 2vw, 28px);
+    border: 1px solid #e1dfe8;
+    border-radius: 16px;
+    background: #fff;
+    color: #202e49;
+    box-shadow: 0 6px 22px rgb(34 40 65 / 5%);
+}
+.wm-chart figcaption { font-size: 1.1rem; font-weight: 650; margin-bottom: 8px; }
+.wm-chart-note { color: #626679; font-size: .85rem; line-height: 1.5; margin: 0 0 20px; }
+.wm-chart-list { list-style: none; margin: 0; padding: 0; }
+.wm-chart-row + .wm-chart-row { margin-top: 16px; }
+.wm-chart-label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; font-size: .9rem; }
+.wm-chart-label span { overflow-wrap: anywhere; }
+.wm-chart-label strong { flex-shrink: 0; font-variant-numeric: tabular-nums; color: #534578; }
+.wm-chart-label small { display: block; font-size: .75rem; color: #786949; }
+.wm-chart-track { position: relative; height: 10px; background: #eeecf3; border-radius: 99px; }
+.wm-chart-track > i { display: block; height: 100%; width: var(--bar); border-radius: inherit; background: linear-gradient(90deg, #534578, #9886b5); }
+.wm-chart-salary .wm-chart-track > i { background: linear-gradient(90deg, #c8883b, #ffda96); }
+.wm-chart-track > b { position: absolute; top: -4px; bottom: -4px; left: var(--reference); border-left: 2px dashed #71647f; }
+.wm-competition-chart { margin: 24px 0; }
+@media (max-width: 850px) {
+    .wm-charts { grid-template-columns: 1fr; }
+}

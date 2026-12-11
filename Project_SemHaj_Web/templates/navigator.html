@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
 <h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
 <div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
@@ -21,11 +21,11 @@
 <section id="prof-box" hidden>
 <header class="profession-heading"><span>Рынок труда по профессии и сфере</span><h2 id="prof-title"></h2><p id="prof-note"></p></header>
 <ul class="nv-insights" id="prof-insights"></ul>
-<section class="profession-results"><div class="table-responsive" role="region" aria-label="Рынок труда по городам" tabindex="0"><table class="table nv-table" id="prof-table"></table></div><p class="profession-method" id="prof-method" hidden><strong>Как считается обычная зарплата.</strong> Берём медиану указанных месячных зарплат: половина значений ниже неё, половина — выше. Для диапазона берём середину, для одной границы — указанную сумму. Вакансии без зарплаты не учитываются. Это предложения работодателей из выборки hh.ru.</p><p class="profession-source" id="prof-source"></p></section></section>
+<div class="wm-charts" id="profession-charts" hidden></div><section class="profession-results"><div class="table-responsive" role="region" aria-label="Рынок труда по городам" tabindex="0"><table class="table nv-table" id="prof-table"></table></div><p class="profession-method" id="prof-method" hidden><strong>Как считается обычная зарплата.</strong> Берём медиану указанных месячных зарплат: половина значений ниже неё, половина — выше. Для диапазона берём середину, для одной границы — указанную сумму. Вакансии без зарплаты не учитываются. Это предложения работодателей из выборки hh.ru.</p><p class="profession-source" id="prof-source"></p></section></section>
 <section id="city-box">
 <div class="nv-panel"><h2>Выберите город</h2><p>Посмотрите, что здесь ищут чаще и где лучше платят. Выберите второй город, чтобы сравнить.</p>
 <div class="nv-pick"><div class="nv-field"><label for="city-a">Город</label><select id="city-a"></select></div><div class="nv-field"><label for="city-b">Сравнить с</label><select id="city-b"></select></div></div></div>
-<div class="nv-cards" id="overview-cards"></div></section></section>
+<div class="wm-charts" id="overview-charts" hidden></div><div class="nv-cards" id="overview-cards"></div></section></section>
 
 <section id="rank-box" hidden>
 <div class="nv-panel"><h2>Насколько это важно</h2><div class="nv-weights" id="weights-grid"></div></div>
@@ -34,7 +34,7 @@
 <p class="nv-hint">Отметьте два-три города галочками и нажмите «Сравнить». Цветная полоска показывает, из чего сложилась оценка.</p>
 <div id="ranking"></div>
 <details class="nv-how"><summary>Как считается оценка</summary><p id="how-text"></p></details>
-<div id="compare-box" hidden><h2>Сравнение</h2><div id="compare-verdict"></div><div class="nv-cards" id="compare-cards"></div></div></section>
+<div id="compare-box" hidden><h2>Сравнение</h2><div id="compare-verdict"></div><div class="wm-charts" id="compare-charts" hidden></div><div class="nv-cards" id="compare-cards"></div></div></section>
 
 <script id="rating-data" data-section="{{ 'analysis' if analysis else 'selection' }}" type="application/json">{{ data|tojson }}</script>
 <script id="profiles-data" type="application/json">{{ profiles|tojson }}</script>

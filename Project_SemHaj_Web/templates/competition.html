@@ -4,7 +4,16 @@
 <form class="filter-panel" method="get"><div><label for="category">Профессиональная область</label><select id="category" class="form-control" name="category"><option value="">Все области</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
 <div><button class="btn btn-primary">Применить</button> <a href="{{ url_for('pages.competition_page') }}">Сбросить</a></div></form>
 {% if rows %}<p class="recommendation">{{ text }}</p>
-<div class="table-responsive"><table class="table table-striped"><thead><tr><th>Город</th><th>Индекс конкуренции</th><th>Уровень</th><th>Откликов в день на вакансию (в среднем)</th><th>Вакансии без откликов</th><th>Медиана зарплаты</th><th>Вакансий</th></tr></thead><tbody>
+{% set maximum = [100, rows|map(attribute='index')|max]|max * 1.05 %}
+<figure class="wm-chart wm-competition-chart">
+<figcaption>Сравнение конкуренции по городам</figcaption>
+<p class="wm-chart-note">Шкала от нуля. Пунктир — средний уровень 100. Чем выше индекс, тем больше откликов в день на вакансию относительно среднего по выборке.</p>
+<ul class="wm-chart-list">
+{% for r in rows %}
+<li class="wm-chart-row"><div class="wm-chart-label"><span>{{ r.city }}</span><strong>{{ r.index }}</strong></div>
+<div class="wm-chart-track" aria-hidden="true" style="--bar:{{ 100 * r.index / maximum }}%;--reference:{{ 10000 / maximum }}%"><i></i><b></b></div></li>
+{% endfor %}
+</ul></figure><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Город</th><th>Индекс конкуренции</th><th>Уровень</th><th>Откликов в день на вакансию (в среднем)</th><th>Вакансии без откликов</th><th>Медиана зарплаты</th><th>Вакансий</th></tr></thead><tbody>
 {% for r in rows %}<tr><td>{{ r.city }}</td><td><b>{{ r.index }}</b><div class="comp-bar"><i style="width:{{ [r.index / 3, 100]|min }}%"></i></div></td><td>{{ r.level }}</td><td>{{ r.rate }}</td><td>{{ r.no_response }}%</td><td>{{ '{:,.0f}'.format(r.salary).replace(',', ' ') if r.salary is not none else 'Нет данных' }}</td><td>{{ r.count }}</td></tr>{% endfor %}
 </tbody></table></div>
 <section class="help"><h2>Как читать</h2>
@@ -12,3 +21,4 @@
 <p><b>Расчёт.</b> Для каждой вакансии число откликов делится на число дней с публикации до даты снимка, чтобы старые вакансии не выглядели популярнее. Затем считается среднее по городу, где отдельные сверхпопулярные вакансии (выше 99-го процентиля) ограничены потолком, чтобы несколько рекордных объявлений не искажали картину. Индекс равен 100 × среднее города / среднее по всем вакансиям выбранной области ({{ overall }} откликов в день). Надёжны выводы про крайние города: Москва с самой высокой конкуренцией, Владивосток и Екатеринбург с самой низкой. Города в середине списка близки между собой, и их порядок нельзя считать строгим.</p>
 <p class="text-muted">Ограничения: отклики показывают активность людей на hh.ru, а не весь рынок; в данных только вакансии с указанной зарплатой; снимки сделаны в июле 2026 года, динамики нет.</p></section>
 {% else %}<div class="alert alert-info">Нет данных об откликах. Администратору нужно импортировать CSV либо измените фильтр.</div>{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}">{% endblock %}
