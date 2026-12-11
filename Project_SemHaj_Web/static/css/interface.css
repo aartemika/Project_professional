@@ -12,8 +12,7 @@
 body { background: var(--wm-paper); color: var(--wm-ink); }
 main a:not([class]) { color: var(--wm-purple); text-underline-offset: .18em; }
 header .navbar.bg-dark {
-    background: linear-gradient(110deg, #1d2b45f5, #43385cf5) !important;
-    backdrop-filter: blur(12px);
+    background: #182a47 !important;
     box-shadow: var(--wm-shadow);
 }
 main :is(h1,h2,.sc-display) { font-weight: 680; letter-spacing: -.025em; }
@@ -66,8 +65,109 @@ main :is(.table,.city-pay-table) tbody tr:hover { background-color: #efeaf6; }
     vertical-align:-.15em; fill:none; stroke:currentColor; stroke-width:1.65;
     stroke-linecap:round; stroke-linejoin:round;
 }
+/* The header forms one layer above hero cards and Leaflet controls. */
+body > header {
+    position: relative;
+    z-index: 1100;
+    isolation: isolate;
+}
+header .navbar, header .navbar > .container { overflow: visible; }
+header .navbar .navlinks { gap: 6px; }
+header .navbar .navlinks > .nav-primary,
+header .navbar .nav-more > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    min-height: 46px;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 1.02rem;
+    font-weight: 550;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color .18s ease, background-color .18s ease;
+}
+header .navbar .nav-primary:is(:hover, :focus-visible),
+header .navbar .nav-more > summary:is(:hover, :focus-visible),
+header .navbar .nav-more[open] > summary {
+    background: rgb(255 218 159 / 6%);
+    border-color: transparent;
+    color: #fff;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    header .nav-primary,
+    header .nav-more > summary {
+        overflow: clip;
+    }
+    header .nav-primary:hover::before,
+    header .nav-more > summary:hover::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 -45%;
+        width: 45%;
+        z-index: -1;
+        background: linear-gradient(110deg, transparent, rgb(255 218 159 / 16%), transparent);
+        animation: wm-nav-sheen 530ms ease-out both;
+        pointer-events: none;
+    }
+}
+@keyframes wm-nav-sheen {
+    from, 70% { opacity: 1; }
+    to { transform: translateX(325%); opacity: 0; }
+}
+header .nav-primary:focus-visible, header .nav-more > summary:focus-visible {
+    outline: 2px solid var(--wm-gold);
+    outline-offset: 3px;
+}
+header .nav-primary .wm-symbol { flex: 0 0 auto; width: 18px; height: 18px; margin-right: 8px; }
+.nav-initial {
+    color: var(--apricot);
+    font-weight: 600;
+}
+header .nav-more { flex: 0 0 auto; }
+header .nav-more > div {
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 20;
+    min-width: 246px;
+    max-width: calc(100vw - 32px);
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid #e5dfed;
+    border-radius: 16px;
+    background: #fffdf9;
+    box-shadow: 0 16px 40px rgb(24 42 71 / 18%);
+}
+header .nav-more > div a {
+    display: block;
+    padding: 11px 14px;
+    line-height: 1.4;
+    transition: background-color .16s ease;
+}
+header .nav-more > div a:is(:hover, :focus-visible) { background: #f0ebf7; }
+@media (max-width: 1199px) {
+    header .navbar > .container { row-gap: 12px; }
+    header .navbar .navlinks { gap: 4px; }
+    header .navbar .navlinks > .nav-primary,
+    header .navbar .nav-more > summary { padding-inline: 10px; font-size: .99rem; }
+}
+@media (max-width: 800px) {
+    header .navbar .navlinks { position: relative; width: 100%; gap: 5px; }
+    header .navbar .navlinks > .nav-primary,
+    header .navbar .nav-more > summary { min-height: 44px; padding: 8px 10px; font-size: .94rem; }
+    header .nav-more { position: static; }
+    header .nav-more > div { width: min(100%, 320px); min-width: 0; max-width: none; }
+}
 @media (max-width:800px) { .navlinks .wm-symbol { display:none; } }
 @media (prefers-reduced-motion:reduce) {
+    header .nav-primary, header .nav-more > summary,
+    header .nav-more > div a { transition: none; }
     :is(.sc-city,.sj-card,.btn,.sc-btn,.nv-modes button,.city-start button) { transition:none; }
     :is(.sc-city,.sj-card,.btn,.sc-btn,.nv-modes button,.city-start button):is(:hover,:active) { transform:none; }
 }
