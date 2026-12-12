@@ -31,7 +31,28 @@ def panorama() -> str:
         points.append({**point, **notes.get(point["city"], {"badge": "", "famous": [], "paid": []}),
             "vacancies": plural(point["count"], "вакансия", "вакансии", "вакансий"),
             "typical": money(value) if value else ""})
-    return render_template("showcase.html", category=category, refs=refs, points=points, **showcase_data(category))
+    insights = []
+    total = sum(r['count'] for r in rows)
+    if total:
+        leader = max(rows, key=lambda r: r['count'])
+        share = round(100 * leader['count'] / total, 1)
+        insights.append({'city': leader['city'], 'title': 'Самый активный рынок',
+            'value': str(share).replace('.', ',') + '%',
+            'note': plural(leader['count'], 'вакансия', 'вакансии', 'вакансий') + ' в городе. Доля среди всех предложений выбранной выборки.'})
+        paid = [r for r in rows if r['salary'] is not None and r['salary_known'] >= 30]
+        if paid:
+            best = max(paid, key=lambda r: r['salary'])
+            insights.append({'city': best['city'], 'title': 'Выше обычная зарплата', 'value': money(best['salary']),
+                'note': 'Лидер по медиане зарплат. В расчёте - города с 30 и более указанными зарплатами.'})
+        remote = [r for r in rows if r['count'] >= 30]
+        if remote:
+            best = max(remote, key=lambda r: r['remote'])
+            insights.append({'city': best['city'], 'title': 'Больше удалённой работы',
+                'value': str(round(best['remote'], 1)).replace('.', ',') + '%',
+                'note': 'Лидер по доле удалённых вакансий среди городов с 30 и более предложениями.'})
+    while len(insights) < 3:
+        insights.append({'title': 'Данных пока недостаточно', 'value': 'Нет оценки', 'note': 'Выберите другую сферу или источник для сравнения городов.'})
+    return render_template("showcase.html", category=category, refs=refs, points=points, map_insights=insights, **showcase_data(category))
 
 @bp.get("/navigator")
 @browsing_allowed

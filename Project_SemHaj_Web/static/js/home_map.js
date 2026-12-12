@@ -44,25 +44,29 @@
         items.forEach(([main, note]) => {
             const li = el("li", main);
             li.append(el("small", note));
+            const match = note.match(/^(\d+(?:[,.]\d+)?)%/);
+            if (match) { const track=el('div',undefined,'map-fact-track'),fill=el('i');fill.style.width=Math.max(0,Math.min(100,Number(match[1].replace(',','.'))))+'%';track.setAttribute('aria-hidden','true');track.append(fill);li.append(track); }
             list.append(li);
         });
         return [el("h4", title), list];
     }
 
     function showCity(point) {
-        panel.replaceChildren(el("h3", point.city));
+        panel.setAttribute("aria-live","polite");panel.replaceChildren(el("span", "Показатели города", "map-panel-eyebrow"),el("h3", point.city));
         if (point.badge) panel.append(el("span", point.badge, "sc-badge"));
         const stats = el("div", undefined, "sc-panel-stats");
         stats.append(stat(specialization ? "Вакансий по профессии" : "Вакансий", point.vacancies.replace(/\s\S+$/, "")));
-        if (point.typical) stats.append(stat("Обычная зарплата", point.typical));
+        stats.append(stat("Обычная зарплата", point.typical || 'Нет данных'));
+        const share=stat(specialization ? 'Доля сферы в вакансиях города' : 'Доля вакансий среди городов выборки', String(point.share).replace('.',',')+'%');
+        const track=el('div',undefined,'map-fact-track'),fill=el('i');fill.style.width=Math.max(0,Math.min(100,point.share))+'%';track.setAttribute('aria-hidden','true');track.append(fill);share.append(track);stats.append(share);
         panel.append(stats);
         panel.append(...factList("Чаще других ищут", point.famous.map((i) => [i.category, i.share + " вакансий города, в среднем " + i.average])));
         panel.append(...factList("Лучше всего платят", point.paid.map((i) => [i.category, "обычно " + i.salary + ", у лучших предложений от " + i.top])));
         const actions = el("div", undefined, "sc-panel-actions");
         const pick = el("a", "Подобрать город", "sc-btn-small");
         pick.href = "/navigator";
-        const compare = el("a", "Сравнить с другим городом", "sc-btn-small sc-btn-small-ghost");
-        compare.href = "/navigator?mode=overview&a=" + encodeURIComponent(point.city);
+        const compare = el("a", "Полный анализ города", "sc-btn-small sc-btn-small-ghost");
+        compare.href = "/analysis?view=city&a=" + encodeURIComponent(point.city);
         actions.append(pick, compare);
         panel.append(actions);
     }
@@ -78,29 +82,30 @@
     };
     const markers = [...points].sort((a, b) => b.count - a.count).map((point) => {
         const color = point.count ? colorFor(position(point)) : "#c5ccd3";
-        const marker = L.circleMarker(project(point.lon, point.lat), { radius: radius(point.count), weight: 2, color: "#ffffff", fillColor: color, fillOpacity: 0.92 })
+        const marker = L.circleMarker(project(point.lon, point.lat), { radius: radius(point.count), weight: 2, color: "#ffffff", fillColor: color, fillOpacity: 0.7 })
             .bindTooltip(point.city, { direction: "top", offset: [0, -4], className: "map-tooltip", opacity: 1 }).addTo(map);
         marker.on("click", () => select(marker, point));
+        const target=marker.getElement();if(target){target.setAttribute('role','button');target.setAttribute('tabindex','0');target.setAttribute('aria-label',point.city);target.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(marker,point);}});}
         return [marker, point];
     });
     const legend = L.control({ position: "bottomleft" });
     legend.onAdd = () => {
         const box = L.DomUtil.create("div", "map-legend");
-        box.append(el("b", specialization ? "Насколько чаще ищут эту профессию" : "Доля города на рынке труда"));
+        box.append(el("b", specialization ? "Цвет - специализация города" : "Цвет - доля вакансий в выборке"));
         const bar = el("div", undefined, "map-legend-bar");
         bar.style.background = "linear-gradient(to right," + COLORS.join(",") + ")";
         box.append(bar);
         const scale = el("div", undefined, "map-legend-scale");
         (specialization ? ["реже", "как везде", "чаще"] : ["меньше", "", "больше"]).forEach((t) => scale.append(el("span", t)));
-        box.append(scale, el("b", "Размер круга — число вакансий", "map-legend-title"));
-        return box;
+        box.append(scale, el("b", "Размер точки - количество вакансий", "map-legend-title"));
+        L.DomEvent.disableClickPropagation(box);return box;
     };
     legend.addTo(map);
     fetch(container.dataset.outline).then((r) => r.json()).then((outline) => {
         const shape = L.geoJSON(outline, { interactive: false, coordsToLatLng: (co) => project(co[0], co[1]),
             style: { className: "country", color: "#8595ae", weight: 1.2, fillColor: "#ced8e6", fillOpacity: 1 } }).addTo(map).bringToBack();
         // Географическая сетка в той же проекции, что и контур страны.
-        const grid = { interactive: false, color: "#887da1", opacity: 0.26, weight: 1, dashArray: "3 6" };
+        const grid = { interactive: false, color: "#706786", opacity: 0.33, weight: 1, dashArray: "3 6" };
         for (let lat = 40; lat <= 80; lat += 10) {
             const parallel = [];
             for (let lon = 10; lon <= 200; lon += 2) parallel.push(project(lon, lat));
@@ -111,5 +116,6 @@
         }
         map.fitBounds(shape.getBounds(), { padding: [12, 12], animate: false });
     });
-    if (markers.length) showCity(markers[0][1]);
+    if (markers.length) select(...markers[0]);
+    if (window.ResizeObserver) new ResizeObserver(()=>map.invalidateSize({pan:false})).observe(container);
 })();

@@ -1,13 +1,20 @@
 {% macro nav_label(text) -%}
 <span class="nav-label" aria-hidden="true"><span class="nav-initial">{{ text[0] }}</span>{{ text[1:] }}</span>
 {%- endmacro %}
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="{{ url_for('static',filename='img/workmetr-sign.svg') }}">
-<title>{% block title %}WorkMetr{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
-{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"></head>
-<body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
-<a class="navbar-brand brand" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><img src="{{ url_for('static',filename='img/workmetr-sign.svg') }}" alt="" class="workmetr-avatar" width="42" height="42"><span class="brand-text workmetr-name">ork<svg class="brand-m" aria-hidden="true" viewBox="4 3 48 34"><g transform="translate(56 40) rotate(180)"><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>etr</span></a>
+<!doctype html>
+
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="{{ url_for('static',filename='img/workmetr-sign.svg') }}">
+
+<title>{% block title %}WorkMetr{% endblock %}</title>
+
+<link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
+
+{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"></head>
+
+<body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
+
+<a class="navbar-brand brand" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><img src="{{ url_for('static',filename='img/workmetr-sign.svg') }}" alt="" class="workmetr-avatar" width="42" height="42"><span class="brand-text workmetr-name">ork<svg class="brand-m" aria-hidden="true" viewBox="4 3 48 34"><g transform="translate(56 40) rotate(180)"><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>etr</span></a>
+
 <div class="navlinks">
 <a class="nav-primary" aria-label="Главная" href="{{ url_for('showcase.panorama') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>{{ nav_label('Главная') }}</a>
 <a class="nav-primary" aria-label="Подбор города" href="{{ url_for('showcase.navigator_page') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>{{ nav_label('Подбор города') }}</a>
@@ -22,10 +29,17 @@
 <a href="{{ url_for('pages.contacts') }}">Контакты</a>
 {% if viewer and viewer.is_admin %}<a href="{{ url_for('admin.index') }}">Админка</a>{% endif %}
 </div></details>
-{% if viewer %}
-<form class="nav-account" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" title="Выйти из аккаунта {{ viewer.username }}">Выйти</button></form>
-{% else %}<a class="nav-account" href="{{ url_for('auth.login', next=login_next|default(request.full_path.rstrip('?'), true)) }}">Войти</a>{% endif %}</div></div></nav></header>
-<main class="container py-4">{% for message in get_flashed_messages() %}<div class="alert alert-info">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
-<footer class="container pb-4 text-muted">Учебный проект · <a href="{{ url_for('pages.help_page') }}">О методике и данных</a></footer>
-<script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
-<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}</body></html>
+{% if viewer %}
+
+<form class="nav-account" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" title="Выйти из аккаунта {{ viewer.username }}">Выйти</button></form>
+
+{% else %}<a class="nav-account" href="{{ url_for('auth.login', next=login_next|default(request.full_path.rstrip('?'), true)) }}">Войти</a>{% endif %}</div></div></nav></header>
+
+<main class="container py-4">{% for message in get_flashed_messages() %}<div class="alert alert-info">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+
+<footer class="container pb-4 text-muted">Учебный проект · <a href="{{ url_for('pages.help_page') }}">О методике и данных</a></footer>
+
+<script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
+
+<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}</body></html>
+
