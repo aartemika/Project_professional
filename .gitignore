@@ -3,3 +3,8 @@ __pycache__/
 .venv/
 .idea/
 
+# Локальные ключи API
+/Project_SemHaj_Web/private/hh.env
+/Project_SemHaj_Web/private/hh.token
+/Project_SemHaj_Web/private/superjob.key
+

@@ -329,3 +329,104 @@ box-shadow:0 20px 40px rgba(19,28,47,.2),inset 0 1px 0 rgba(255,255,255,.34),ins
 .sc-hero::before{content:'';display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:36px 36px;opacity:.1;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,transparent 85%);mask-image:radial-gradient(ellipse at center,#000 35%,transparent 85%)}
 /* Soft elevation for the city profile only. */
 .sc-hero .profile-slot .city-start{box-shadow:0 16px 36px rgba(8,18,38,.22),0 3px 8px rgba(8,18,38,.08)}
+
+/* Навигация с фрагментами страниц вместо пиктограмм. */
+header .navbar .nav-primary::before {
+    display: none;
+}
+header .navbar .nav-primary.is-previewing {
+    background: rgb(255 218 159 / 6%);
+}
+.wm-nav-preview {
+    position: fixed;
+    z-index: 1200;
+    width: 364px;
+    padding: 13px;
+    overflow: hidden;
+    border: 1px solid #dcd7e6;
+    border-radius: 18px;
+    background: #fff;
+    color: #182a47;
+    box-shadow: 0 18px 48px rgb(24 42 71 / 20%), 0 3px 8px rgb(24 42 71 / 6%);
+    animation: wm-preview-appear .2s ease-out both;
+}
+.wm-nav-preview[hidden] {
+    display: none;
+}
+.wm-preview-stage {
+    position: relative;
+    height: 208px;
+    overflow: hidden;
+    border: 1px solid #e6e2eb;
+    border-radius: 10px;
+    background: #f7f4ef;
+    isolation: isolate;
+}
+.wm-preview-stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 20px;
+    background: linear-gradient(transparent, #f7f4ef);
+    pointer-events: none;
+}
+.wm-preview-frame {
+    display: block;
+    width: 960px;
+    height: 600px;
+    border: 0;
+    transform: scale(.35);
+    transform-origin: top left;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .18s ease;
+}
+.wm-preview-frame[hidden] {
+    display: none;
+}
+.wm-preview-frame[data-ready="true"] {
+    opacity: 1;
+}
+.wm-preview-frame[data-fragment="jobs"] {
+    width: 672px;
+    height: 416px;
+    transform: scale(.5);
+}
+.wm-preview-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: .88rem;
+    color: #685c7d;
+}
+.wm-preview-status[hidden] {
+    display: none;
+}
+.wm-preview-caption {
+    padding: 14px 5px 3px;
+}
+.wm-preview-caption strong {
+    display: block;
+    color: #182a47;
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.4;
+}
+.wm-preview-caption p {
+    margin: 4px 0 0;
+    color: #665c74;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+@keyframes wm-preview-appear {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 800px), (max-height: 439px) {
+    .wm-nav-preview { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wm-nav-preview { animation: none; }
+    .wm-preview-frame { transition: none; }
+}

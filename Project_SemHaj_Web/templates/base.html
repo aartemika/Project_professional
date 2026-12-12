@@ -16,10 +16,10 @@
 <a class="navbar-brand brand" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><img src="{{ url_for('static',filename='img/workmetr-sign.svg') }}" alt="" class="workmetr-avatar" width="42" height="42"><span class="brand-text workmetr-name">ork<svg class="brand-m" aria-hidden="true" viewBox="4 3 48 34"><g transform="translate(56 40) rotate(180)"><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>etr</span></a>
 
 <div class="navlinks">
-<a class="nav-primary" aria-label="Главная" href="{{ url_for('showcase.panorama') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>{{ nav_label('Главная') }}</a>
-<a class="nav-primary" aria-label="Подбор города" href="{{ url_for('showcase.navigator_page') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>{{ nav_label('Подбор города') }}</a>
-<a class="nav-primary" aria-label="Анализ рынка труда" href="{{ url_for('showcase.analysis_page') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/></svg>{{ nav_label('Анализ рынка труда') }}</a>
-<a class="nav-primary" aria-label="Вакансии SuperJob" href="{{ url_for('superjob.search_page') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 7h18v14H3zM8 7V4h8v3M3 12q9 5 18 0"/></svg>{{ nav_label('Вакансии SuperJob') }}</a>
+<a class="nav-primary" aria-label="Главная" data-preview="home" data-preview-description="Карта России и показатели городов" href="{{ url_for('showcase.panorama') }}">{{ nav_label('Главная') }}</a>
+<a class="nav-primary" aria-label="Подбор города" data-preview="selection" data-preview-description="Рейтинг городов по вашим условиям" href="{{ url_for('showcase.navigator_page') }}">{{ nav_label('Подбор города') }}</a>
+<a class="nav-primary" aria-label="Анализ рынка труда" data-preview="analysis" data-preview-description="Зарплаты, профессии и сравнение городов" href="{{ url_for('showcase.analysis_page') }}">{{ nav_label('Анализ рынка труда') }}</a>
+<a class="nav-primary" aria-label="Актуальные вакансии" data-preview="jobs" data-preview-description="Поиск работы на hh.ru и SuperJob" href="{{ url_for('superjob.search_page') }}">{{ nav_label('Актуальные вакансии') }}</a>
 
 <details class="nav-more"><summary>Ещё</summary><div>
 <a href="{{ url_for('pages.help_page') }}">Справка</a>
@@ -41,5 +41,5 @@
 
 <script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
 
-<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}</body></html>
+<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/nav-preview.js') }}" defer></script></body></html>
 

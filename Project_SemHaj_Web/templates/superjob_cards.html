@@ -1,10 +1,13 @@
 {% for item in rows %}
-<article class="sj-card">
+<article class="sj-card" data-has-salary="{{ 'true' if item.has_salary else 'false' }}">
   <div class="sj-card-body">
-    <span class="sj-source">SuperJob</span>
+    <span class="sj-source">{{ source_name }}</span>
     <h2>{{ item.name }}</h2>
     <p class="sj-company">{{ item.company }}</p>
-    <div class="sj-meta"><span>{{ item.city or 'Город не указан' }}</span><strong>{{ item.salary }}</strong></div>
+    <div class="sj-meta">
+      <span>{{ item.city or 'Город не указан' }}{% if item.experience %}<small>{{ item.experience }}</small>{% endif %}</span>
+      <span class="sj-pay"><strong>{{ item.salary }}</strong>{% if item.salary_details %}<small>{{ item.salary_details }}</small>{% endif %}</span>
+    </div>
   </div>
   {% if item.link %}<a class="sj-open" href="{{ item.link }}" target="_blank" rel="noopener noreferrer">Посмотреть вакансию <span aria-hidden="true">↗</span></a>{% endif %}
 </article>

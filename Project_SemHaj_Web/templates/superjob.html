@@ -1,22 +1,51 @@
 {% extends 'base.html' %}
-{% block title %}Вакансии SuperJob · WorkMetr{% endblock %}
+{% block title %}Актуальные вакансии · WorkMetr{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/superjob.css') }}">{% endblock %}
 {% block content %}
-<section class="sj-header"><span class="sj-eyebrow">ПОИСК ПО ДАННЫМ SUPERJOB</span><h1>Актуальные вакансии</h1><p>Найдите предложения по профессии и городу. Каждую вакансию можно открыть на SuperJob.</p></section>
+<section class="sj-header">
+  <h1>Актуальные вакансии</h1>
+  <p>Выберите площадку и найдите предложения по профессии и городу.</p>
+</section>
 <form method="get" action="{{ url_for('superjob.search_page') }}" class="sj-search">
   <input type="hidden" name="search" value="1">
+  <fieldset class="sj-sources">
+    <legend>Источник вакансий</legend>
+    <div class="sj-source-options">
+    {% for value, name in sources.items() %}
+      <label>
+        <input type="radio" name="source" value="{{ value }}"{% if source == value %} checked{% endif %}>
+        <span>{{ name }}</span>
+      </label>
+    {% endfor %}
+    </div>
+  </fieldset>
   <div><label for="sj-keyword">Профессия или вакансия</label><input id="sj-keyword" class="form-control" name="keyword" value="{{ keyword }}" maxlength="100" placeholder="Например, сварщик"></div>
-  <div><label for="sj-town">Город</label><input id="sj-town" class="form-control" name="town" value="{{ town }}" maxlength="80" placeholder="Например, Москва"></div>
-  <button class="btn btn-primary" type="submit"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>Найти вакансии</button>
+  <div><label for="sj-town">Город</label><input id="sj-town" class="form-control" name="town" value="{{ town }}" maxlength="80" placeholder="Вся Россия"></div>
+  <button class="btn btn-primary" type="submit">Найти вакансии</button>
 </form>
 {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
 {% if submitted and not error %}
-<div class="sj-results-heading"><div><h2>Результаты поиска</h2><p id="sj-count" aria-live="polite">Найдено: {{ total }} · показано: {{ rows|length }}{% if total > 500 %} (SuperJob позволяет просмотреть не более 500){% endif %}</p></div><span class="sj-live">Данные SuperJob</span></div>
+<div class="sj-results-heading">
+  <div>
+    <h2>Результаты поиска</h2>
+    <p id="sj-count" aria-live="polite">Найдено: {{ total }} · показано: {{ rows|length }}{% if total > max_results %} ({{ source_name }} позволяет просмотреть до {{ max_results }}){% endif %}</p>
+    {% if received_at %}<p class="sj-updated">Данные получены <time datetime="{{ received_at.isoformat() }}">{{ received_at.strftime('%d.%m.%Y в %H:%M') }}</time></p>{% endif %}
+  </div>
+  <span class="sj-live">Вакансии {{ source_name }}</span>
+</div>
 {% if rows %}
 <div class="sj-grid" id="sj-results">{% include 'superjob_cards.html' %}</div>
-{% if has_more and next_count %}<div class="sj-more-wrap"><button class="btn btn-primary sj-more" id="sj-more" type="button" data-url="{{ url_for('superjob.more_vacancies') }}" data-keyword="{{ keyword }}" data-town="{{ town }}" data-page="1" data-shown="{{ rows|length }}" data-total="{{ total }}">Показать ещё {{ next_count }} {% if next_count % 10 == 1 and next_count % 100 != 11 %}вакансию{% elif next_count % 10 in [2, 3, 4] and next_count % 100 not in [12, 13, 14] %}вакансии{% else %}вакансий{% endif %}</button><p class="sj-more-error" id="sj-more-error" role="alert" hidden></p></div>{% endif %}
-{% else %}<div class="sj-empty">По этим условиям вакансий не найдено.{% if town and keyword %} <a href="{{ url_for('superjob.search_page',search=1,keyword=keyword) }}">Поискать «{{ keyword }}» во всех городах</a>.{% else %} Попробуйте изменить параметры поиска.{% endif %}</div>{% endif %}
+{% if has_more %}
+<div class="sj-more-wrap">
+  <button class="btn btn-primary sj-more" id="sj-more" type="button"
+          data-url="{{ url_for('superjob.more_vacancies') }}" data-source="{{ source }}"
+          data-source-name="{{ source_name }}" data-limit="{{ max_results }}"
+          data-page-size="{{ page_size }}" data-keyword="{{ keyword }}" data-town="{{ town }}"
+          data-page="1" data-shown="{{ rows|length }}" data-total="{{ total }}">Показать ещё {{ next_label }}</button>
+  <p class="sj-more-error" id="sj-more-error" role="alert" hidden></p>
+</div>
 {% endif %}
-<p class="sj-note">Поиск показывает актуальную выдачу SuperJob. Эти вакансии не входят в расчёты по учебной выборке.</p>
+{% else %}<div class="sj-empty">По этим условиям вакансий не найдено.{% if town and keyword %} <a href="{{ url_for('superjob.search_page', search=1, source=source, keyword=keyword) }}">Поискать «{{ keyword }}» во всех городах</a>.{% else %} Попробуйте изменить параметры поиска.{% endif %}</div>{% endif %}
+{% endif %}
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/superjob.js') }}" defer></script>{% endblock %}

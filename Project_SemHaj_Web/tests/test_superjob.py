@@ -13,10 +13,15 @@ def test_search_uses_server_key_and_shows_source(app, monkeypatch):
     monkeypatch.setenv("SUPERJOB_API_KEY", "test-secret")
     requests = []
 
-    def fake_urlopen(req, timeout):
+    def fake_urlopen(req, timeout, context):
         requests.append(req)
         assert timeout == 12
-        return BytesIO(b'{"total":1,"objects":[{"profession":"Programmer","firm_name":"Acme","town":{"title":"Kazan"},"payment_from":100000,"payment_to":150000,"currency":"rub","link":"https://kazan.superjob.ru/vakansii/123.html"}]}')
+        return BytesIO(
+            b'{"total":2,"objects":[{"profession":"UnpaidListing"},'
+            b'{"profession":"Programmer","firm_name":"Acme","town":{"title":"Kazan"},'
+            b'"payment_from":100000,"payment_to":150000,"currency":"rub",'
+            b'"link":"https://kazan.superjob.ru/vakansii/123.html"}]}'
+        )
 
     monkeypatch.setattr(superjob_api, "urlopen", fake_urlopen)
     client = app.test_client()
@@ -24,10 +29,14 @@ def test_search_uses_server_key_and_shows_source(app, monkeypatch):
     result = client.get("/superjob?search=1&keyword=Programmer&town=Kazan")
     assert result.status_code == 200
     assert "Programmer" in result.text
+    assert result.text.index("<h2>Programmer</h2>") < result.text.index("<h2>UnpaidListing</h2>")
     assert "https://kazan.superjob.ru/vakansii/123.html" in result.text
     assert "test-secret" not in result.text
     assert requests[0].get_header("X-api-app-id") == "test-secret"
-    assert parse_qs(urlparse(requests[0].full_url).query)["town"] == ["Kazan"]
+    params = parse_qs(urlparse(requests[0].full_url).query)
+    assert params["town"] == ["Kazan"]
+    assert params["order_field"] == ["payment"]
+    assert params["order_direction"] == ["desc"]
 
 
 def test_missing_key_does_not_call_superjob(app, monkeypatch):
@@ -57,7 +66,7 @@ def test_more_results_keeps_search_and_appends_next_page(app, monkeypatch):
     monkeypatch.setenv("SUPERJOB_API_KEY", "test-secret")
     requested_pages = []
 
-    def fake_urlopen(req, timeout):
+    def fake_urlopen(req, timeout, context):
         page = int(parse_qs(urlparse(req.full_url).query)["page"][0])
         requested_pages.append(page)
         assert parse_qs(urlparse(req.full_url).query)["keyword"] == ["Welder"]
@@ -83,7 +92,7 @@ def test_more_results_keeps_search_and_appends_next_page(app, monkeypatch):
 
 def test_more_button_shows_actual_remaining_count(app, monkeypatch):
     monkeypatch.setenv("SUPERJOB_API_KEY", "test-secret")
-    monkeypatch.setattr(superjob_api, "urlopen", lambda req, timeout: BytesIO(
+    monkeypatch.setattr(superjob_api, "urlopen", lambda req, timeout, context: BytesIO(
         b'{"total":25,"more":true,"objects":[' +
         b','.join(b'{"profession":"Welder"}' for _ in range(20)) + b']}'))
     client = app.test_client()

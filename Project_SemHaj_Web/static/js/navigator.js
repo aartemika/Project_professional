@@ -145,8 +145,8 @@
         const category = $("category").value;
         const params = new URLSearchParams({ search: "1", town: city });
         if (category) params.set("keyword", category);
-        const label = featured ? "Посмотреть актуальные вакансии" : "Вакансии SuperJob";
-        return '<a class="nv-live-link" href="/superjob?' + escapeHtml(params.toString()) +
+        const label = featured ? "Посмотреть актуальные вакансии" : "Актуальные вакансии";
+        return '<a class="nv-live-link" href="/live-vacancies?' + escapeHtml(params.toString()) +
             '" aria-label="' + escapeHtml(label + ' — ' + city) + '">' +
             label + ' <span aria-hidden="true">→</span></a>';
     }
@@ -172,7 +172,7 @@
             note = "<p class=\"nv-verdict-note\">Следом идёт " + escapeHtml(second.d.city) + " (" + Math.round(second.score) + " из 100)" + (gap < 5 ? ": города очень близки, сравните их подробнее." : ".") + "</p>";
         }
         const vacancies = state.mode === "seeker"
-            ? '<div class="nv-live-cta"><p><strong>Что есть на рынке сейчас</strong><small>Актуальные предложения SuperJob · ' +
+            ? '<div class="nv-live-cta"><p><strong>Что есть на рынке сейчас</strong><small>Актуальные предложения · ' +
                 escapeHtml(top.d.city) + '</small></p>' + vacancyLink(top.d.city, true) + '</div>'
             : "";
         box.innerHTML = "<div class=\"nv-verdict\"><div class=\"nv-verdict-main\"><div class=\"nv-ring\" style=\"--p:" + score + "\"><div><b>" + score + "</b><span>из 100</span></div></div>" +

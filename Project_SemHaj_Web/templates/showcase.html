@@ -5,7 +5,7 @@
 <div class="home-intro">
 <h1>Выберите город для работы<br class="workmetr-hero-break"> на ваших условиях</h1>
 <p class="workmetr-hero-description">Сопоставьте предлагаемые зарплаты и спрос на специалистов в городах России.</p>
-<div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}"><svg class="wm-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>Подобрать город</a><a class="sc-btn sc-btn-ghost" href="#map">Смотреть карту</a></div>
+<div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}">Подобрать город</a><a class="sc-btn sc-btn-ghost" href="#map">Смотреть карту</a></div>
 </div>
 {% if refs.cities %}
 <form class="city-start" method="get" action="{{ url_for('showcase.analysis_page') }}">
@@ -36,7 +36,7 @@
 <p class="sc-sub">Какие профессии занимают в городе большую долю вакансий, чем в среднем по всем городам.</p>
 <div class="sc-cities">{% for c in specialties %}<article class="sc-city"><h3>{{ c.city }}</h3>
 <ul>{% for i in c['items'] %}<li><span>{{ i.category }}</span><div class="sc-share here"><span>В этом городе</span><i style="width:100%"></i><b>{{ i.share }}</b></div><div class="sc-share"><span>В среднем</span><i style="width:{{ i.average_width }}%"></i><b>{{ i.average }}</b></div></li>{% else %}<li>В выборке нет выраженной специализации.</li>{% endfor %}</ul>
-<a class="city-jobs" href="{{ url_for('superjob.search_page', town=c.city, search=1) }}">Вакансии города на SuperJob →</a></article>{% endfor %}</div>
+<a class="city-jobs" href="{{ url_for('superjob.search_page', town=c.city, search=1) }}">Актуальные вакансии города →</a></article>{% endfor %}</div>
 </section>
 
 <section class="sc-section">

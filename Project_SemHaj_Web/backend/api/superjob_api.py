@@ -1,10 +1,11 @@
-"""Поиск открытых вакансий SuperJob без сохранения их в учебную базу."""
+"""Актуальные вакансии hh.ru и SuperJob."""
 
 import json
 import os
 import socket
 import ssl
 import sys
+from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
@@ -12,6 +13,8 @@ from urllib.request import Request, urlopen
 
 from flask import Blueprint, jsonify, render_template, request
 
+from .. import hh_client
+from ..showcase import plural
 from .auth_api import browsing_allowed
 
 bp = Blueprint("superjob", __name__)
@@ -19,6 +22,7 @@ KEY_FILE = Path(__file__).resolve().parents[2] / "private" / "superjob.key"
 API_URL = "https://api.superjob.ru/2.0/vacancies/"
 PAGE_SIZE = 20
 MAX_RESULTS = 500
+SOURCES = {"hh": "hh.ru", "superjob": "SuperJob"}
 
 
 def connection_error_message(error: Exception) -> str:
@@ -82,7 +86,7 @@ def superjob_tls_context() -> ssl.SSLContext:
 
 
 def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], int, bool]:
-    params = {"count": PAGE_SIZE, "page": page}
+    params = {"count": PAGE_SIZE, "page": page, "order_field": "payment", "order_direction": "desc"}
     if keyword:
         params["keyword"] = keyword
     if town:
@@ -101,6 +105,7 @@ def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], in
             "name": item.get("profession") or "Вакансия без названия",
             "company": item.get("firm_name") or "Работодатель не указан",
             "city": city.get("title", "") if isinstance(city, dict) else "",
+            "has_salary": bool(item.get("payment_from") or item.get("payment_to")),
             "salary": salary_label(item),
             "link": source_link(item),
         })
@@ -109,9 +114,38 @@ def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], in
     return rows, total, more and (page + 1) * PAGE_SIZE < MAX_RESULTS
 
 
+def selected_source() -> str:
+    default = "superjob" if request.path.startswith("/superjob") else "hh"
+    source = request.args.get("source", default)
+    return source if source in SOURCES else default
+
+
+def search_source(source: str, keyword: str, town: str, page: int) -> tuple[list[dict], int, bool, datetime | None]:
+    received_at = None
+    if source == "hh":
+        rows, total, has_more, received_at = hh_client.search_vacancies(keyword, town, page)
+    else:
+        rows, total, has_more = search_vacancies(keyword, town, page)
+    rows.sort(key=lambda row: not row["has_salary"])
+    return rows, total, has_more, received_at
+
+
+def superjob_error(exc: Exception) -> str:
+    if isinstance(exc, HTTPError):
+        if exc.code in {401, 403}:
+            return "SuperJob отклонил запрос. Проверьте ключ или повторите поиск позже."
+        return "SuperJob временно не отвечает. Повторите поиск позже."
+    if isinstance(exc, ValueError):
+        return "SuperJob прислал неожиданный ответ. Повторите поиск позже."
+    return connection_error_message(exc)
+
+
 @bp.get("/superjob")
+@bp.get("/live-vacancies")
 @browsing_allowed
 def search_page() -> str:
+    source = selected_source()
+    max_results = hh_client.MAX_RESULTS if source == "hh" else MAX_RESULTS
     keyword = request.args.get("keyword", "").strip()[:100]
     town = request.args.get("town", "").strip()[:80]
     submitted = "search" in request.args
@@ -119,50 +153,51 @@ def search_page() -> str:
     error = ""
     total = None
     has_more = False
-    configured = bool(secret_key())
+    received_at = None
 
-    if submitted and not configured:
+    if submitted and source == "superjob" and not secret_key():
         error = "Ключ SuperJob ещё не добавлен. Откройте private/superjob.key и вставьте туда Secret key."
     elif submitted and not (keyword or town):
         error = "Укажите профессию, название вакансии или город."
     elif submitted:
         try:
-            rows, total, has_more = search_vacancies(keyword, town, 0)
-        except HTTPError as exc:
-            error = "SuperJob отклонил запрос. Проверьте ключ или повторите поиск позже." if exc.code in {401, 403} else "SuperJob временно не отвечает. Повторите поиск позже."
-        except (URLError, TimeoutError, OSError) as exc:
-            error = connection_error_message(exc)
-        except ValueError:
-            error = "SuperJob прислал неожиданный ответ. Повторите поиск позже."
+            rows, total, has_more, received_at = search_source(source, keyword, town, 0)
+        except hh_client.HeadHunterError as exc:
+            error = str(exc)
+        except (OSError, ValueError) as exc:
+            error = superjob_error(exc)
 
-    next_count = min(PAGE_SIZE, max(0, min(total or 0, MAX_RESULTS) - len(rows)))
+    next_count = min(PAGE_SIZE, max(0, min(total or 0, max_results) - len(rows)))
     return render_template("superjob.html", keyword=keyword, town=town,
-                           submitted=submitted, configured=configured,
-                           rows=rows, total=total, has_more=has_more,
-                           next_count=next_count, error=error)
+                           submitted=submitted, sources=SOURCES, source=source,
+                           source_name=SOURCES[source], max_results=max_results,
+                           page_size=PAGE_SIZE, received_at=received_at,
+                           rows=rows, total=total, has_more=has_more and next_count > 0,
+                           next_label=plural(next_count, "вакансию", "вакансии", "вакансий").replace("\u00a0", " "),
+                           error=error)
 
 
 @bp.get("/superjob/more")
+@bp.get("/live-vacancies/more")
 @browsing_allowed
 def more_vacancies():
+    source = selected_source()
+    max_results = hh_client.MAX_RESULTS if source == "hh" else MAX_RESULTS
     keyword = request.args.get("keyword", "").strip()[:100]
     town = request.args.get("town", "").strip()[:80]
     try:
         page = int(request.args.get("page", "1"))
     except ValueError:
         page = -1
-    if not (keyword or town) or not 1 <= page < MAX_RESULTS // PAGE_SIZE:
+    if not (keyword or town) or not 1 <= page < max_results // PAGE_SIZE:
         return jsonify(error="Неверный запрос."), 400
-    if not secret_key():
+    if source == "superjob" and not secret_key():
         return jsonify(error="Ключ SuperJob не настроен."), 503
     try:
-        rows, total, has_more = search_vacancies(keyword, town, page)
-    except HTTPError as exc:
-        message = "SuperJob отклонил запрос. Проверьте ключ." if exc.code in {401, 403} else "SuperJob временно не отвечает. Повторите поиск позже."
-        return jsonify(error=message), 502
-    except (URLError, TimeoutError, OSError) as exc:
-        return jsonify(error=connection_error_message(exc)), 502
-    except ValueError:
-        return jsonify(error="SuperJob прислал неожиданный ответ. Повторите поиск позже."), 502
-    return jsonify(html=render_template("superjob_cards.html", rows=rows),
+        rows, total, has_more, _ = search_source(source, keyword, town, page)
+    except hh_client.HeadHunterError as exc:
+        return jsonify(error=str(exc)), 502
+    except (OSError, ValueError) as exc:
+        return jsonify(error=superjob_error(exc)), 502
+    return jsonify(html=render_template("superjob_cards.html", rows=rows, source_name=SOURCES[source]),
                    added=len(rows), total=total, has_more=has_more, next_page=page + 1)
