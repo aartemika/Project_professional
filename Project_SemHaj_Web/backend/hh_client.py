@@ -154,19 +154,38 @@ def vacancy_row(item: dict) -> dict:
     }
 
 
-def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], int, bool, datetime]:
+def vacancy_page(keyword: str, town: str, page: int, *, page_size: int = PAGE_SIZE,
+                 title_only: bool = False, roles: tuple[str, ...] = (),
+                 industries: tuple[str, ...] = (), experience: str = "") -> tuple[list[dict], int, bool, datetime]:
     token = application_token()
     if not token:
         raise HeadHunterError("Токен приложения hh.ru ещё не настроен.")
     try:
-        params = {"area": area_id(town, token), "page": page, "per_page": PAGE_SIZE, "order_by": "salary_desc"}
+        params = {"area": area_id(town, token), "page": page, "per_page": page_size,
+                  "order_by": "publication_time" if title_only else "salary_desc"}
+        if roles:
+            params["professional_role"] = roles
+        if industries:
+            params["industry"] = industries
+        if experience:
+            params["experience"] = experience
         if keyword:
             params["text"] = keyword
-        payload, received_at = cached_request("/vacancies?" + urlencode(params), token)
-        rows = [vacancy_row(item) for item in payload["items"]]
+            if title_only:
+                params["search_field"] = "name"
+        payload, received_at = cached_request("/vacancies?" + urlencode(params, doseq=True), token)
         total = int(payload["found"])
-        more = page + 1 < int(payload["pages"]) and (page + 1) * PAGE_SIZE < MAX_RESULTS
+        more = page + 1 < int(payload["pages"]) and (page + 1) * page_size < MAX_RESULTS
+        return payload["items"], total, more, received_at
     except (AttributeError, KeyError, TypeError, ValueError):
+        raise HeadHunterError("hh.ru прислал неожиданный ответ. Повторите поиск позже.") from None
+
+
+def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], int, bool, datetime]:
+    items, total, more, received_at = vacancy_page(keyword, town, page)
+    try:
+        rows = [vacancy_row(item) for item in items]
+    except (AttributeError, TypeError, ValueError):
         raise HeadHunterError("hh.ru прислал неожиданный ответ. Повторите поиск позже.") from None
     return rows, total, more, received_at
 

@@ -51,6 +51,20 @@
         compareOpen: false,
     };
 
+    const direction = $("direction-form");
+    const isSeeker = () => state.mode === "seeker";
+    const saved = {
+        seeker: { rows: [], experience: isSeeker() ? state.experience : "" },
+        business: { rows: data, experience: isSeeker() ? "" : state.experience }
+    };
+    if (isSeeker()) data = [];
+    let pendingDataset;
+    function effectiveWeights() {
+        const weights = state.weights[state.mode];
+        if (!isSeeker()) return weights;
+        return { count: weights.count, remote: data.some(d => d.remote != null) ? weights.remote : 0 };
+    }
+
     const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
     const number = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     const money = (n) => number(n) + " ₽";
@@ -94,11 +108,15 @@
         return (v) => v === null || v === undefined || high === low ? 0.5 : Math.min(Math.max((v - low) / (high - low), 0), 1);
     }
 
+    function useSalary() {
+        return Boolean(state.salary[state.mode]) && (!isSeeker() || data.some(d => d.distribution.length));
+    }
+
     function rating() {
-        const text = TEXT[state.mode], weights = state.weights[state.mode];
+        const text = TEXT[state.mode], weights = effectiveWeights();
         const scales = { count: scale("count"), competition: scale("competition"), remote: scale("remote") };
-        const useSalary = Boolean(state.salary[state.mode]);
-        const total = Object.values(weights).reduce((sum, w) => sum + w, 0) + (useSalary ? SALARY_WEIGHT : 0);
+        const includeSalary = useSalary();
+        const total = Object.values(weights).reduce((sum, w) => sum + w, 0) + (includeSalary ? SALARY_WEIGHT : 0);
         return data.map((d) => {
             const parts = {};
             let score = 0;
@@ -109,13 +127,15 @@
                 parts[key] = { v, points: total ? 100 * weights[key] * v / total : 0 };
             });
             const fit = salaryFit(d);
-            if (useSalary) {
+            if (includeSalary) {
                 const v = fit ? fit.value : 0;
                 score += SALARY_WEIGHT * v;
                 parts.salary = { v, points: total ? 100 * SALARY_WEIGHT * v / total : 0 };
             }
             return { d, fit, parts, score: total ? 100 * score / total : 0 };
-        }).sort((a, b) => Number(reliable(b.d)) - Number(reliable(a.d)) || b.score - a.score);
+        }).sort((a, b) => isSeeker()
+            ? b.score - a.score
+            : Number(reliable(b.d)) - Number(reliable(a.d)) || b.score - a.score);
     }
 
     function salarySentence(x) {
@@ -127,11 +147,11 @@
     }
 
     function reasons(x) {
-        const text = TEXT[state.mode], weights = state.weights[state.mode];
+        const text = TEXT[state.mode], weights = effectiveWeights();
         const keys = Object.keys(weights).filter((k) => weights[k] > 0);
         const pro = keys.filter((k) => x.parts[k].v >= 0.6).sort((a, b) => x.parts[b].points - x.parts[a].points).slice(0, 2).map((k) => text.good[k]);
         const con = keys.filter((k) => x.parts[k].v <= 0.35).sort((a, b) => weights[b] * (1 - x.parts[b].v) - weights[a] * (1 - x.parts[a].v)).slice(0, 2).map((k) => text.bad[k]);
-        if (state.salary[state.mode]) {
+        if (useSalary()) {
             const sentence = salarySentence(x);
             if (x.fit && x.fit.value >= 0.45) pro.unshift(sentence.good);
             else if (x.fit && x.fit.value < 0.3) con.unshift(sentence.bad);
@@ -141,25 +161,19 @@
         return { pro, con };
     }
 
-    function vacancyLink(city, featured = false) {
-        const category = $("category").value;
-        const params = new URLSearchParams({ search: "1", town: city });
-        if (category) params.set("keyword", category);
-        const label = featured ? "Посмотреть актуальные вакансии" : "Актуальные вакансии";
-        return '<a class="nv-live-link" href="/live-vacancies?' + escapeHtml(params.toString()) +
-            '" aria-label="' + escapeHtml(label + ' — ' + city) + '">' +
-            label + ' <span aria-hidden="true">→</span></a>';
-    }
-
+    function vacancyLink(city) {
+        return '<a class="nv-live-link" href="#openings-' + byCity()[city].anchor + '">Посмотреть вакансии →</a>';
+    }
+
     function renderVerdict(rows) {
         const box = $("verdict");
-        const weights = state.weights[state.mode];
-        const empty = !state.salary[state.mode] && Object.values(weights).every((w) => !w);
+        const weights = effectiveWeights();
+        const empty = !useSalary() && Object.values(weights).every((w) => !w);
         if (empty) {
             box.innerHTML = "<div class=\"nv-verdict nv-verdict-plain\"><b>Укажите зарплату или оцените хотя бы один пункт</b></div>";
             return;
         }
-        if (!rows.length || !reliable(rows[0].d)) {
+        if (!rows.length || (!isSeeker() && !reliable(rows[0].d))) {
             box.innerHTML = "<div class=\"nv-verdict nv-verdict-plain\"><b>По этим условиям мало вакансий</b><p class=\"nv-hint\">Выберите другую профессию или другой опыт: для вывода нужно хотя бы " + MIN_RELIABLE + " вакансий в городе.</p></div>";
             return;
         }
@@ -167,13 +181,17 @@
         const score = Math.round(top.score);
         const list = (title, items) => "<div><h4>" + title + "</h4>" + (items.length ? "<ul>" + items.map((t) => "<li>" + escapeHtml(t) + "</li>").join("") + "</ul>" : "<ul><li>ничего заметного</li></ul>") + "</div>";
         let note = "";
-        if (second && reliable(second.d)) {
+        if (second && (isSeeker() || reliable(second.d))) {
             const gap = top.score - second.score;
             note = "<p class=\"nv-verdict-note\">Следом идёт " + escapeHtml(second.d.city) + " (" + Math.round(second.score) + " из 100)" + (gap < 5 ? ": города очень близки, сравните их подробнее." : ".") + "</p>";
         }
-        const vacancies = state.mode === "seeker"
+        if (isSeeker() && !reliable(top.d)) {
+            note += '<p class="nv-verdict-note">Оценка лидера предварительная · ' +
+                plural(top.d.count, "вакансия", "вакансии", "вакансий") + ' в выборке.</p>';
+        }
+        const vacancies = state.mode === "seeker"
             ? '<div class="nv-live-cta"><p><strong>Что есть на рынке сейчас</strong><small>Актуальные предложения · ' +
-                escapeHtml(top.d.city) + '</small></p>' + vacancyLink(top.d.city, true) + '</div>'
+                escapeHtml(top.d.city) + '</small></p>' + vacancyLink(top.d.city) + '</div>'
             : "";
         box.innerHTML = "<div class=\"nv-verdict\"><div class=\"nv-verdict-main\"><div class=\"nv-ring\" style=\"--p:" + score + "\"><div><b>" + score + "</b><span>из 100</span></div></div>" +
             "<div class=\"nv-verdict-city\"><span>Лучше всего подходит</span><b>" + escapeHtml(top.d.city) + "</b></div></div>" +
@@ -181,9 +199,9 @@
     }
 
     function legend() {
-        const text = TEXT[state.mode], weights = state.weights[state.mode];
+        const text = TEXT[state.mode], weights = effectiveWeights();
         const items = [];
-        if (state.salary[state.mode]) items.push(["salary", "Зарплата"]);
+        if (useSalary()) items.push(["salary", "Зарплата"]);
         Object.keys(weights).filter((k) => weights[k] > 0).forEach((k) => items.push([k, text.labels[k]]));
         return "<div class=\"nv-legend\">" + items.map(([k, label]) => "<span><i style=\"background:" + COLORS[k] + "\"></i>" + label + "</span>").join("") + "</div>";
     }
@@ -203,15 +221,21 @@
             return;
         }
         const showVacancies = state.mode === "seeker";
-        const source = showVacancies ? '<p class="nv-hint nv-live-source">Рейтинг рассчитан по выборке hh.ru</p>' : "";
-        let html = source + legend() + "<ol class=\"rank\">";
+        const missingSalary = isSeeker() && state.salary.seeker && !useSalary();
+        const warning = missingSalary ? '<p class="nv-hint">По вашему запросу мало зарплат. Баллы рассчитаны по остальным показателям.</p>' : "";
+        const source = showVacancies ? '<p class="nv-hint nv-live-source">По проверенным вакансиям hh.ru и дополнениям SuperJob после сверки. Зарплаты и удалённая работа — по доступным данным hh.ru. Зарплата учитывается при наличии пяти и более сумм на руки в городе.</p>' : "";
+        let html = warning + source + legend() + "<ol class=\"rank\">";
         rows.forEach((x, i) => {
             const d = x.d;
             const stack = Object.keys(x.parts).filter((k) => x.parts[k].points > 0).sort().map((k) => "<i style=\"width:" + x.parts[k].points + "%;background:" + COLORS[k] + "\"></i>").join("");
-            const low = reliable(d) ? "" : "<small class=\"nv-low\">мало данных</small>";
+            const lowLabel = isSeeker() ? "предварительная оценка" : "мало данных";
+            const low = reliable(d) ? "" : '<small class="nv-low">' + lowLabel + '</small>';
             const salary = d.salary ? "обычно " + money(d.salary) : "зарплата неизвестна";
             html += "<li class=\"" + (i === 0 && reliable(d) ? "top" : "") + "\"><div class=\"rank-head\"><input type=\"checkbox\" aria-label=\"Сравнить\" data-city=\"" + escapeHtml(d.city) + "\"" + (state.checked[d.city] ? " checked" : "") + "><span class=\"place\">" + (i + 1) + "</span><b>" + escapeHtml(d.city) + "</b>" + low + "<span class=\"score\">" + Math.round(x.score) + " из 100</span></div>" +
-                "<div class=\"nv-stack\">" + stack + "</div><small>" + fitLine(x) + salary + " · " + plural(d.count, "вакансия", "вакансии", "вакансий") + " · ≈ " + plural(d.week || 0, "отклик", "отклика", "откликов") + " в неделю на вакансию · удалённо " + String(d.remote).replace(".", ",") + "%</small>";
+                "<div class=\"nv-stack\">" + stack + "</div><small>" + fitLine(x) + salary + " · " + plural(d.count, "вакансия", "вакансии", "вакансий") +
+                (isSeeker() ? "" : " · ≈ " + plural(d.week || 0, "отклик", "отклика", "откликов") + " в неделю на вакансию") +
+                (d.remote == null ? "" : " · удалённо " + decimal(d.remote) + "%") +
+                (d.partial ? " · неполная выдача" : "") + "</small>";
             if (showVacancies) html += '<div class="nv-live-row">' + vacancyLink(d.city) + '</div>';
             html += "</li>";
         });
@@ -239,7 +263,7 @@
     function winners(cities, rows) {
         const result = {};
         if (cities.length < 2 || !isRanking()) return result;
-        const info = byCity(), weights = state.weights[state.mode], direction = TEXT[state.mode].direction;
+        const info = byCity(), weights = effectiveWeights(), direction = TEXT[state.mode].direction;
         Object.keys(weights).filter((k) => weights[k] > 0).forEach((k) => {
             const values = cities.map((c) => info[c][k]);
             if (values.some((v) => v === null || v === undefined)) return;
@@ -261,14 +285,14 @@
         html += stat("salary", "Обычная зарплата", d.salary ? money(d.salary) : "нет данных");
         html += stat("competition", "Конкуренция за место", competitionWord(d.competition));
         html += stat("count", "Вакансий", number(d.count));
-        html += stat("remote", "Удалённо", String(d.remote).replace(".", ",") + "%");
+        html += stat("remote", "Удалённо", d.remote == null ? "нет данных" : decimal(d.remote) + "%");
         html += "</div>";
         if (!reliable(d)) html += "<p class=\"nv-low-note\">По этим условиям в городе меньше " + MIN_RELIABLE + " вакансий, цифры приблизительные.</p>";
         if (x) {
             if (x.fit) html += "<p class=\"nv-hint\">" + escapeHtml(fitLine(x).replace(" · ", "")) + "</p>";
             html += "<p class=\"nv-hint\">Подходит под ваши условия на <b>" + Math.round(x.score) + " из 100</b></p>";
         }
-        if (!$("category").value) {
+        if (!isSeeker() && !$("category").value) {
         html += "<h4>Чаще других ищут</h4><ul>" + (p.famous.length ? p.famous.map((i) => "<li><span>" + escapeHtml(i.category) + "</span><b>" + i.share + "<small>в среднем " + i.average + "</small></b></li>").join("") : "<li>ничего заметного</li>") + "</ul>";
         html += "<h4>Лучше всего платят</h4><ul>" + (p.paid.length ? p.paid.map((i) => "<li><span>" + escapeHtml(i.category) + "</span><b>обычно " + money(i.salary) + "<small>от " + money(i.top) + " у лучших</small></b></li>").join("") : "<li>нет данных</li>") + "</ul>";
         }
@@ -294,6 +318,12 @@
     function renderWeights() {
         const text = TEXT[state.mode], weights = state.weights[state.mode], box = $("weights-grid");
         box.innerHTML = Object.keys(weights).map((k) => "<div class=\"nv-weight\"><label for=\"w-" + k + "\">" + text.labels[k] + " <b id=\"v-" + k + "\">" + weights[k] + " из 10</b></label><input id=\"w-" + k + "\" type=\"range\" style=\"--fill:" + weights[k] * 10 + "%\" min=\"0\" max=\"10\" step=\"1\" value=\"" + weights[k] + "\" data-k=\"" + k + "\"><div class=\"nv-scale\"><span>Неважно</span><span>Очень важно</span></div></div>").join("");
+        if (isSeeker()) {
+            const slider = $("w-competition");
+            slider.disabled = true;
+            slider.closest(".nv-weight").querySelector(".nv-scale").textContent = "В свежей выдаче нет данных об откликах. В расчёт не входит.";
+            $("v-competition").textContent = "Нет данных";
+        }
         box.querySelectorAll("input").forEach((input) => input.addEventListener("input", () => {
             weights[input.dataset.k] = Number(input.value);
             input.style.setProperty("--fill", input.value * 10 + "%");
@@ -309,7 +339,13 @@
     }
 
     function renderInputs() {
-        const ranking = isRanking();
+        const ranking = isRanking();
+        if (direction) {
+            $("navigator-search").dataset.mode = state.mode;
+            direction.hidden = $("seeker-feedback").hidden = $("seeker-action").hidden = $("navigator-live-results").hidden = !isSeeker();
+            $("category-field").hidden = isSeeker();
+            $("rank-results").hidden = isSeeker() && !data.length;
+        }
         document.querySelectorAll("[data-rank-only]").forEach((el) => { el.hidden = !ranking; });
         if (!ranking) {
             $("inputs-title").textContent = "Выберите направление";
@@ -322,13 +358,27 @@
         
         $("experience-label").textContent = text.experienceLabel;
         if (state.salary[state.mode] === null) {
-            const typical = typicalSalary();
+            const typical = isSeeker() ? null : typicalSalary();
             state.salary[state.mode] = typical ? Math.round(typical / 5000) * 5000 : 0;
         }
-        $("salary").value = state.salary[state.mode] || "";
+        $("salary").value = state.salary[state.mode] || "";
+        $("salary").placeholder = isSeeker() ? "Любая" : "";
         $("range").value = String(state.range[state.mode]);
-        const medians = data.filter(reliable).map((d) => d.salary).filter(Boolean);
-        $("salary-hint").textContent = medians.length ? "Обычно в этих городах от " + money(Math.round(Math.min(...medians) / 1000) * 1000) + " до " + money(Math.round(Math.max(...medians) / 1000) * 1000) : "";
+        const citiesWithMedian = data.filter(d => reliable(d) && d.salary);
+        const medians = citiesWithMedian.map(d => d.salary);
+        const low = Math.round(Math.min(...medians) / 1000) * 1000;
+        const high = Math.round(Math.max(...medians) / 1000) * 1000;
+        let hint = medians.length ? "Обычно в этих городах от " + money(low) + " до " + money(high) : "";
+        if (isSeeker() && medians.length) {
+            if (medians.length === 1) {
+                const city = citiesWithMedian[0];
+                hint = "Медиана · " + city.city + " · " + money(city.salary);
+            } else {
+                hint = low === high ? "Медианы по городам около " + money(low)
+                    : "Медианы по городам от " + money(low) + " до " + money(high);
+            }
+        }
+        $("salary-hint").textContent = hint;
     }
 
     function fillCitySelects() {
@@ -501,7 +551,11 @@
         }
     }
 
-    function remember() {
+    function remember() {
+        if (direction && isSeeker()) {
+            history.replaceState(null, "", location.pathname);
+            return;
+        }
         const query = new URLSearchParams();
         if ($("category").value) query.set("category", $("category").value);
         query.set("mode", state.mode);
@@ -516,18 +570,26 @@
 
     /* Загрузить показатели городов под выбранные профессию и опыт, не теряя настройки. */
     async function reload() {
-        const query = new URLSearchParams();
-        if ($("category").value) query.set("category", $("category").value);
+        pendingDataset?.abort();
+        const controller = new AbortController();
+        pendingDataset = controller;
+        const query = new URLSearchParams();
+        if ($("category").value) query.set("category", $("category").value);
         if (isRanking() && state.experience) query.set("experience", state.experience);
         try {
-            const response = await fetch("/navigator/data?" + query.toString(), { headers: { Accept: "application/json" } });
+            const response = await fetch("/navigator/data?" + query.toString(), { signal: controller.signal, headers: { Accept: "application/json" } });
             if (!response.ok || response.redirected) throw new Error("Нет ответа");
-            data = await response.json();
+            const rows = await response.json();
+            if (controller.signal.aborted) return;
+            if (direction) saved.business.rows = rows;
+            if (!state.edited.business) state.salary.business = null;
+            if (isSeeker()) return;
+            data = rows;
         } catch (error) {
+            if (controller.signal.aborted || isSeeker()) return;
             location.reload();
             return;
         }
-        ["seeker", "business"].forEach((mode) => { if (!state.edited[mode]) state.salary[mode] = null; });
         render();
         remember();
     }
@@ -535,18 +597,16 @@
     $("modes").addEventListener("click", (e) => {
         const button = e.target.closest("button");
         if (!button || button.dataset.mode === state.mode) return;
-        const hadExperience = isRanking() && state.experience;
-        const wasOverview = !isRanking();
-        state.mode = button.dataset.mode;
-        state.compareOpen = false;
-        if (state.mode === "overview" && state.view === "city" && $("category").value) {
-            $("category").value = "";
-            reload();
-            return;
-        }
-        if ((hadExperience && !isRanking()) || (wasOverview && state.experience)) reload();
-        else { render(); remember(); }
-    });
+        saved[state.mode].experience = state.experience;
+        state.mode = button.dataset.mode;
+        state.compareOpen = false;
+        state.checked = {};
+        state.experience = saved[state.mode].experience;
+        $("experience").value = state.experience;
+        data = saved[state.mode].rows;
+        render();
+        remember();
+    });
     $("views").addEventListener("click", (e) => {
         const button = e.target.closest("button");
         if (!button) return;
@@ -559,8 +619,26 @@
             remember();
         }
     });
-    $("category").addEventListener("change", reload);
-    $("experience").addEventListener("change", () => { state.experience = $("experience").value; reload(); });
+    direction?.addEventListener("direction:reset", () => {
+        saved.seeker.rows = [];
+        if (!isSeeker()) return;
+        data = [];
+        state.checked = {};
+        state.compareOpen = false;
+        $("rank-results").hidden = true;
+        $("salary-hint").textContent = "";
+    });
+    direction?.addEventListener("direction:results", event => {
+        saved.seeker.rows = event.detail;
+        if (!isSeeker()) return;
+        data = event.detail;
+        render();
+    });
+    $("category").addEventListener("change", reload);
+    $("experience").addEventListener("change", () => {
+        state.experience = $("experience").value;
+        if (!isSeeker()) reload();
+    });
     $("salary").addEventListener("input", () => {
         state.edited[state.mode] = true;
         state.salary[state.mode] = Number($("salary").value) || 0;

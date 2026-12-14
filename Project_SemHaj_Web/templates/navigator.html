@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
-{% block content %}
+{% block content %}
 <h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
 <div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
 <button type="button" data-mode="seeker">Для соискателя<small>Где искать работу</small></button>
@@ -8,9 +8,10 @@
 </div>
 
 <div {% if not analysis %}hidden{% endif %}><div class="nv-views" id="views"><button type="button" data-view="city">По городу</button><button type="button" data-view="profession">По профессии</button></div></div>
-<section class="nv-panel"><h2 id="inputs-title"></h2>
+<section class="nv-panel"{% if not analysis %} id="navigator-search" data-mode="{{ 'business' if business else 'seeker' }}"{% endif %}><h2 id="inputs-title"></h2>
 <div class="nv-fields">
-<div class="nv-field"><label for="category">Профессия или сфера</label><select id="category"><option value="">{{ "Выберите сферу" if analysis else "Все профессии" }}</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+{% if not analysis %}{% include 'navigator_field.html' %}{% endif %}
+<div class="nv-field" id="category-field" {% if not analysis and not business %}hidden{% endif %}><label for="category">Профессия или сфера</label><select id="category"><option value="">{{ "Выберите сферу" if analysis else "Все профессии" }}</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
 <div class="nv-field" data-rank-only><label for="salary" id="salary-label"></label><input id="salary" type="number" min="0" step="5000" inputmode="numeric"><small id="salary-hint"></small></div>
 <div class="nv-field" data-rank-only><label for="range" id="range-label"></label><select id="range">{% for r in [5000, 10000, 20000, 30000, 50000] %}<option value="{{ r }}">± {{ '{:,}'.format(r).replace(',', ' ') }} ₽</option>{% endfor %}</select></div>
 <div class="nv-field" data-rank-only><label for="experience" id="experience-label"></label><select id="experience"><option value="">Любой</option>{% for e in experience_options %}<option {% if experience==e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
@@ -29,14 +30,36 @@
 
 <section id="rank-box" hidden>
 <div class="nv-panel"><h2>Насколько это важно</h2><div class="nv-weights" id="weights-grid"></div></div>
+{% if not analysis %}<div id="seeker-action" {% if business %}hidden{% endif %}>
+<button type="submit" form="direction-form" class="btn btn-primary">Подобрать город</button>
+</div>
+<div id="seeker-feedback" {% if business %}hidden{% endif %}>
+  <section id="seeker-loading" class="nv-panel seeker-loading" role="status" hidden>
+    <div class="seeker-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div><h2>Анализируем рынок труда</h2>
+      <p>Получаем вакансии hh.ru и SuperJob, сверяем объявления и собираем показатели городов.</p>
+      <div class="seeker-progress" aria-hidden="true"></div>
+    </div>
+  </section>
+  <p id="search-status" role="status" hidden></p>
+  <button type="button" class="btn btn-primary" id="seeker-retry" hidden>Повторить поиск</button>
+  <button type="button" class="seeker-undo" id="seeker-undo" hidden>Отменить рекомендацию</button>
+  <section id="seeker-recommendations" class="nv-panel" aria-labelledby="seeker-recommendations-title" hidden>
+    <h2 id="seeker-recommendations-title">Можно найти больше вакансий</h2>
+    <div id="seeker-suggestions"></div>
+    <small id="seeker-recommendations-note"></small>
+  </section>
+</div>{% endif %}
+<div id="rank-results" {% if not business %}hidden{% endif %}>
 <div id="verdict"></div>
 <div class="nv-rank-head"><h2 id="rank-title"></h2><button type="button" class="sc-btn-small" id="compare-btn" disabled></button></div>
 <p class="nv-hint">Отметьте два-три города галочками и нажмите «Сравнить». Цветная полоска показывает, из чего сложилась оценка.</p>
 <div id="ranking"></div>
 <details class="nv-how"><summary>Как считается оценка</summary><p id="how-text"></p></details>
-<div id="compare-box" hidden><h2>Сравнение</h2><div id="compare-verdict"></div><div class="wm-charts" id="compare-charts" hidden></div><div class="nv-cards" id="compare-cards"></div></div></section>
+<div id="compare-box" hidden><h2>Сравнение</h2><div id="compare-verdict"></div><div class="wm-charts" id="compare-charts" hidden></div><div class="nv-cards" id="compare-cards"></div></div></div></section>
 
+{% if not analysis %}<div id="navigator-live-results"></div>{% endif %}
 <script id="rating-data" data-section="{{ 'analysis' if analysis else 'selection' }}" type="application/json">{{ data|tojson }}</script>
 <script id="profiles-data" type="application/json">{{ profiles|tojson }}</script>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='js/navigator.js') }}"></script>{% endblock %}
+{% block scripts %}{% if not analysis %}<script src="{{ url_for('static',filename='js/navigator-field.js') }}"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}"></script>{% endblock %}

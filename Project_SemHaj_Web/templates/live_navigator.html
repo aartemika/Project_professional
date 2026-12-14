@@ -1,0 +1,57 @@
+{% if results %}
+<section class="live-city-results" aria-label="Результаты сравнения">
+  <h2>Вакансии по запросу «{{ keyword }}»</h2>
+  <p>В рейтинге учитываются проверенные объявления. При неполной выдаче показана только полученная часть.</p>
+  <div class="live-city-grid">
+    {% for result in results %}
+    <article class="live-city-card" id="openings-{{ loop.index0 }}">
+      <h3>{{ result.city }}</h3>
+      {% if result.hh_total is not none %}
+      <div class="live-city-metrics">
+        <div><strong>{{ '{:,}'.format(result.count).replace(',', ' ') }}</strong><span>учтено объявлений</span></div>
+        <div>
+          <strong>{{ ('{:,}'.format(result.salary).replace(',', ' ') ~ ' ₽') if result.salary is not none else '—' }}</strong>
+          <span>{% if result.salary is not none %}медиана в месяц на руки · hh.ru{% else %}мало данных для медианы{% endif %}</span>
+          <small>Подходящих зарплат в расчёте · {{ result.salary_count }}</small>
+        </div>
+      </div>
+      <ul class="live-city-sources">
+        <li><b>hh.ru</b> <span>{{ result.hh_count }} проверено{% if not result.hh_complete or result.hh_total != result.hh_count %} из {{ result.hh_total }} найденных API{% endif %}</span></li>
+        <li><b>SuperJob</b> <span>{% if result.sj_note and not result.extra %}{{ result.sj_note }}{% else %}+{{ result.extra }} после сверки{% endif %}</span></li>
+      </ul>
+      {% if result.duplicates or result.unchecked %}
+      <p class="live-city-note">{% if result.duplicates %}Вероятные повторы пропущены · {{ result.duplicates }}{% endif %}{% if result.unchecked %}{% if result.duplicates %} · {% endif %}Не удалось сверить · {{ result.unchecked }}{% endif %}</p>
+      {% endif %}
+      {% if result.hh_note %}<p class="live-city-note">{{ result.hh_note }}</p>{% endif %}
+      {% if result.sj_note and result.extra %}<p class="live-city-note">{{ result.sj_note }}</p>{% endif %}
+      {% if not result.count and result.hh_complete %}
+      <p class="live-city-note">{% if result.sj_note or result.unchecked %}В доступных данных нет подтверждённых вакансий.{% else %}По этому запросу в городе ничего не найдено.{% endif %}</p>
+      {% endif %}
+      {% if result.vacancies %}
+      <details class="live-city-openings">
+        <summary>Объявления · {{ result.count }}</summary>
+        <ul>
+        {% for vacancy in result.vacancies %}
+          <li>
+            {% if vacancy.link %}<a href="{{ vacancy.link }}" target="_blank" rel="noopener noreferrer">{{ vacancy.title }} ↗</a>{% else %}<b>{{ vacancy.title }}</b>{% endif %}
+            <small>{{ vacancy.source }}{% if vacancy.employer %} · {{ vacancy.employer }}{% endif %}</small>
+            <small>{{ vacancy.salary_label }}</small>
+          </li>
+        {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+      {% if result.received_at %}<small>Данные hh.ru получены <time datetime="{{ result.received_at.isoformat() }}">{{ result.received_at.strftime('%d.%m.%Y в %H:%M') }}</time></small>{% endif %}
+      {% else %}
+      <p class="live-city-note">{{ result.hh_note }}</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <details class="live-city-method">
+    <summary>Как сравниваем вакансии</summary>
+    <p>На hh.ru учитываем выбранные роль, отрасль работодателя и опыт. Для узких специальностей проверяем ещё и название вакансии. На SuperJob сверяем должность по названию, опыт по нижней границе стажа, а отрасль по данным компании. При выборе отрасли объявления без её подтверждения пропускаем. За один поиск проверяем до {{ hh_limit }} объявлений hh.ru и до {{ sj_limit }} объявлений SuperJob на город. Если выдача hh.ru получена целиком, сверяем объявления по городу, названию работодателя и должности. Вероятные повторы из SuperJob пропускаем. Совпадения могут остаться, если работодатель разместил объявление под другим именем.</p>
+    <p>Для медианы берём месячные зарплаты в рублях на руки с hh.ru. Если указаны две границы, берём середину диапазона. Медиану показываем от {{ min_salaries }} подходящих зарплат. Долю удалённой работы считаем по известным форматам hh.ru. Вакансии SuperJob учитываем в числе объявлений после сверки.</p>
+  </details>
+</section>
+{% endif %}

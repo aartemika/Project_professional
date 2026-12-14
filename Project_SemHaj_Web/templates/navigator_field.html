@@ -1,0 +1,26 @@
+<form id="direction-form" class="nv-field" method="post" action="{{ url_for('showcase.search_direction') }}"
+      data-recommend="{{ url_for('showcase.recommend_search') }}"
+      data-parse="{{ url_for('showcase.parse_direction') }}" {% if business %}hidden{% endif %}>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="direction-query">Кем и в какой отрасли вы хотите работать?</label>
+  <input id="direction-query" type="text" maxlength="320" autocomplete="off" value="{{ keyword }}"
+         placeholder="Например, юрист, строительство или программист в банке" aria-describedby="direction-help">
+  <small id="direction-help">Укажите профессию, отрасль или оба параметра.</small>
+  <div id="direction-status" role="status"></div>
+  <div id="direction-choices"></div>
+  <div id="direction-tags" hidden>
+    {% for kind, title in [('job', 'Профессия'), ('sector', 'Отрасль')] %}
+    <div class="direction-tag">
+      <button type="button" data-kind="{{ kind }}" aria-controls="direction-editor" aria-expanded="false">
+        {{ title }}: <strong>Любая</strong>
+      </button>
+      <button type="button" data-clear="{{ kind }}" aria-label="Убрать параметр «{{ title }}»" hidden>×</button>
+    </div>
+    {% endfor %}
+  </div>
+  <div id="direction-editor" hidden>
+    <input type="search" aria-label="Поиск по справочнику" placeholder="Найти в справочнике" autocomplete="off">
+    <div class="nv-category-options"></div>
+  </div>
+  <script type="application/json" id="directions">{{ directions|tojson }}</script>
+</form>
