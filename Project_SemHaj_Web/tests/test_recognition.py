@@ -36,7 +36,7 @@ CONTROL = [
     ("Тестировщик в нефтяной компании", "124", "47"), ("Банк, бухгалтер", "18", "43.647"),
 ]
 
-UNCERTAIN = ["", "   ", "Хочу найти работу", "IT-юрист", "айти юрист", "менеджер", "врач или водитель",
+UNCERTAIN = ["", "   ", "Хочу найти работу", "IT-юрист", "айти юрист", "врач или водитель",
              "не юрист", "директор чего-нибудь", "юрист в неизвестной компании", "123", "банк или стройка"]
 
 
@@ -58,7 +58,8 @@ def test_catalogues():
 
 @pytest.mark.parametrize("text", ["строитель", "нефтяник", "банкир", "машинистка"])
 def test_known_words_are_not_typos(text):
-    assert recognize(text).get("message")
+    # Поиск возможен, но профессию не заменяем похожим названием отрасли.
+    assert recognize(text) == {"job": "", "job_text": text, "sector": ""}
 
 
 def test_catalogue_display_names_round_trip():
@@ -103,7 +104,7 @@ HOLDOUT = [
     ("Покажите вакансии инженера КИПиА", "177", ""),
     ("Работать системным админом", "113", ""),
     ("Я бы хотел стать специалистом по кадрам", "117", ""),
-    ("Ищу работу в должности кассира", "51", ""),
+    ("Ищу работу в должности кассира", "cashier", ""),
     ("Ищу вакансию переводчика", "93", ""),
     ("Планирую работать в нефтяной компании", "", "47"),
     ("Меня интересует сфера банковской деятельности", "", "43.647"),
@@ -137,3 +138,67 @@ def test_holdout():
             exact += 1
         print("Совпадения", start, exact, len(group))
         assert exact >= 5
+
+
+@pytest.mark.parametrize("text,job,sector", [
+    ("кассир сельсское хозяйство", "cashier", "29"),
+    ("сельское хозяйство касссир", "cashier", "29"),
+    ("бухгалетр, туризм", "18", "49.412"),
+    ("маркетолог логистика", "68", "5"),
+    ("авиаконструктор авиастроение", "aircraft-designer", "33.428"),
+    ("инженер-конструктор авиационной техники", "aircraft-designer", ""),
+    ("Рекрутер в компании из сферы энергетики", "118", "46"),
+    ("Вакансии для шофёра", "21", ""),
+])
+def test_free_form_job_and_industry(text, job, sector):
+    assert recognize(text) == {"job": job, "sector": sector}
+
+
+def test_partial_match_requires_confirmation():
+    result = recognize("учитель математики в неизвестной компании")
+    assert result["partial"] == {"job": "math", "sector": ""}
+    assert result["message"] and "job" not in result
+
+
+@pytest.mark.parametrize("text,job_text,sector", [
+    ("аэродинамик", "аэродинамик", ""),
+    ("Хочу работать аэродинамиком в авиастроении", "аэродинамиком", "33.428"),
+    ("Авиастроение, аэродинамик", "аэродинамик", "33.428"),
+    ("рентгенолаборант медицинская отрасль", "рентгенолаборант", "medicine"),
+    ("сфера нефтегаз · инженер по разработке микрофлюидных устройств",
+     "инженер по разработке микрофлюидных устройств", "47"),
+    ("C++ разработчик", "C++ разработчик", ""),
+    ("C# разработчик в банке", "C# разработчик", "43.647"),
+    (".NET разработчик, сельсское хозяйство", ".NET разработчик", "29"),
+    ("Промышленное оборудование, техника, станки и комплектующие · аэродинамик", "аэродинамик", "388"),
+    ("аэродинамик · Строительство, недвижимость, эксплуатация, проектирование", "аэродинамик", "13"),
+    ("В банковской сфере нужен риск-методолог", "риск-методолог", "43.647"),
+    ("мехатроник в пищевой промышленности", "мехатроник", "27"),
+    ("менеджер", "менеджер", ""),
+])
+def test_search_titles_absent_from_catalogue(text, job_text, sector):
+    assert recognize(text) == {"job": "", "job_text": job_text, "sector": sector}
+
+
+@pytest.mark.parametrize("text", [
+    "Дизайнер в банке, образование", "сельское хозяйство банк",
+    "врач, водитель", "отрасль: неизвестная",
+])
+def test_unresolved_industry_is_not_sent_as_a_job(text):
+    result = recognize(text)
+    assert result.get("message") and not result.get("job_text")
+
+
+def test_unknown_job_can_be_kept_when_industry_needs_clarification():
+    result = recognize("аэродинамик в сфере, которой нет в справочнике")
+    assert result["partial"] == {"job": "", "job_text": "аэродинамик", "sector": ""}
+    assert "job_text" not in result
+
+
+def test_unknown_title_combines_with_full_industry_catalogue():
+    title = "аэродинамик"
+    for sector, entry in sectors.items():
+        expected = {"job": "", "job_text": title, "sector": sector}
+        for separator in (" ", ", ", " · "):
+            assert recognize(f"{title}{separator}{entry.label}") == expected
+            assert recognize(f"{entry.label}{separator}{title}") == expected

@@ -3,9 +3,9 @@
       data-parse="{{ url_for('showcase.parse_direction') }}" {% if business %}hidden{% endif %}>
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <label for="direction-query">Кем и в какой отрасли вы хотите работать?</label>
-  <input id="direction-query" type="text" maxlength="320" autocomplete="off" value="{{ keyword }}"
+  <input id="direction-query" type="text" maxlength="{{ direction_length }}" autocomplete="off" value="{{ keyword }}"
          placeholder="Например, юрист, строительство или программист в банке" aria-describedby="direction-help">
-  <small id="direction-help">Укажите профессию, отрасль или оба параметра.</small>
+  <small id="direction-help">Введите название профессии. При желании добавьте отрасль, например «аэродинамик, авиастроение».</small>
   <div id="direction-status" role="status"></div>
   <div id="direction-choices"></div>
   <div id="direction-tags" hidden>
@@ -19,7 +19,7 @@
     {% endfor %}
   </div>
   <div id="direction-editor" hidden>
-    <input type="search" aria-label="Поиск по справочнику" placeholder="Найти в справочнике" autocomplete="off">
+    <input type="search" aria-label="Поиск по справочнику" placeholder="Найти в справочнике" autocomplete="off" maxlength="{{ direction_length }}">
     <div class="nv-category-options"></div>
   </div>
   <script type="application/json" id="directions">{{ directions|tojson }}</script>

@@ -11,10 +11,12 @@
     const list = editor.querySelector("div");
     const submit = byId("seeker-action").querySelector("button");
     const resultStatus = byId("search-status");
-    let values = { job: "", sector: "" };
+    const emptyChoice = { job: "", job_text: "", sector: "" };
+    let values = emptyChoice;
     let activeKind;
     let timer;
     let parsing;
+    let recognitionTask;
     let searching;
     let ready = false;
     let completed = "";
@@ -33,6 +35,14 @@
     const ranking = byId("rank-results");
     const number = new Intl.NumberFormat("ru");
     const rubles = value => number.format(value) + " ₽";
+
+    function professionLabel(choice) {
+        return options.job[choice.job] || choice.job_text;
+    }
+
+    function choiceLabel(choice) {
+        return [professionLabel(choice), options.sector[choice.sector]].filter(Boolean).join(" · ");
+    }
 
     function showStatus(message) {
         resultStatus.textContent = message;
@@ -98,7 +108,7 @@
         });
         if (items.length > 1) container.append(alternatives);
         byId("seeker-recommendations-note").textContent =
-            (salary.valueAsNumber > 0 ? "Считаем объявления с известной месячной зарплатой на руки в рублях от нижней границы допуска. " : "") +
+            (salary.valueAsNumber > 0 ? "Считаем объявления с доходом на руки в рублях за календарный месяц от нижней границы допуска. Вахты с известным циклом пересчитываем. " : "") +
             (limited ? "Расчёт по доступной части выдачи. " : "Расчёт по проверенной выдаче. ") +
             "Совпадения между площадками исключаются по признакам объявления, возможны остаточные повторы.";
     }
@@ -121,7 +131,7 @@
             const items = await loadItems();
             if (controller.signal.aborted) return;
             renderSuggestions(items, limited);
-            if (values.job && values.sector) {
+            if (professionLabel(values) && values.sector) {
                 body.set("industry", "1");
                 const alternative = await loadItems();
                 if (!controller.signal.aborted) renderSuggestions([...items, ...alternative], limited);
@@ -183,22 +193,30 @@
     }
 
     function updateTags() {
-        for (const kind of ["job", "sector"]) {
-            tags.querySelector("[data-kind=" + kind + "] strong").textContent = options[kind][values[kind]] || "Любая";
-            tags.querySelector("[data-clear=" + kind + "]").hidden = !values[kind];
+        const labels = { job: professionLabel(values), sector: options.sector[values.sector] };
+        for (const [kind, label] of Object.entries(labels)) {
+            tags.querySelector("[data-kind=" + kind + "] strong").textContent = label || "Любая";
+            tags.querySelector("[data-clear=" + kind + "]").hidden = !label;
         }
     }
 
-    function applyChoice(choice) {
+    function stopRecognition() {
         clearTimeout(timer);
         parsing?.abort();
         parsing = null;
+        recognitionTask = null;
+    }
+
+    function applyChoice(choice) {
+        stopRecognition();
         invalidate();
-        values = { job: choice.job, sector: choice.sector };
-        query.value = [options.job[values.job], options.sector[values.sector]].filter(Boolean).join(" · ");
+        values = { ...emptyChoice, ...choice };
+        const label = choiceLabel(values);
+        query.value = label.length <= query.maxLength ? label : professionLabel(values) || label;
         ready = Boolean(query.value);
         choices.replaceChildren();
-        status.textContent = ready ? "" : "Укажите профессию, отрасль деятельности или оба параметра";
+        status.textContent = values.job_text ? "Поиск по названию вакансии."
+            : ready ? "" : "Укажите профессию, отрасль деятельности или оба параметра";
         updateTags();
         closeEditor();
     }
@@ -214,8 +232,22 @@
             button.textContent = name;
             button.setAttribute("aria-pressed", String(key === values[activeKind]));
             button.onclick = () => {
-                applyChoice({ ...values, [activeKind]: key });
+                const choice = { ...values, [activeKind]: key };
+                if (activeKind === "job") choice.job_text = "";
+                applyChoice(choice);
                 tags.querySelector("[data-kind=" + activeKind + "]").focus();
+            };
+            list.append(button);
+        }
+        const title = filter.value.trim();
+        if (activeKind === "job" && /\p{L}/u.test(title)) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Искать по названию «" + title + "»";
+            button.setAttribute("aria-pressed", String(title === values.job_text));
+            button.onclick = () => {
+                applyChoice({ ...values, job: "", job_text: title });
+                tags.querySelector("[data-kind=job]").focus();
             };
             list.append(button);
         }
@@ -226,13 +258,16 @@
         const button = event.target.closest("button");
         if (!button) return;
         const { kind, clear } = button.dataset;
-        if (clear) return applyChoice({ ...values, [clear]: "" });
+        if (clear) {
+            applyChoice(clear === "job" ? { ...values, job: "", job_text: "" } : { ...values, sector: "" });
+            return;
+        }
         if (kind === activeKind && !editor.hidden) return closeEditor();
         closeEditor();
         activeKind = kind;
         button.setAttribute("aria-expanded", "true");
         editor.hidden = false;
-        filter.value = "";
+        filter.value = kind === "job" ? values.job_text : "";
         showOptions();
         filter.focus();
     });
@@ -270,19 +305,23 @@
                 { signal: controller.signal });
             const result = await response.json();
             if (controller.signal.aborted) return;
-            ready = Boolean(result.job || result.sector);
-            values = { job: result.job || "", sector: result.sector || "" };
-            status.textContent = result.message || "";
-            for (const choice of result.choices || []) {
+            const recognized = result.partial || result;
+            values = { ...emptyChoice, job: recognized.job || "", job_text: recognized.job_text || "",
+                sector: recognized.sector || "" };
+            ready = Boolean(!result.partial && (professionLabel(values) || values.sector));
+            status.textContent = result.message || (values.job_text ? "Поиск по названию вакансии." : "");
+            const suggestions = result.partial ? [result.partial] : (result.choices || []);
+            for (const choice of suggestions) {
                 const button = document.createElement("button");
                 button.type = "button";
-                button.textContent = [options.job[choice.job], options.sector[choice.sector]].filter(Boolean).join(" · ");
+                const label = choiceLabel(choice);
+                button.textContent = result.partial ? "Искать по распознанному · " + label : label;
                 button.onclick = () => applyChoice(choice);
                 choices.append(button);
             }
         } catch {
             if (controller.signal.aborted) return;
-            status.textContent = "Распознавание недоступно. Выберите параметры вручную.";
+            status.textContent = "Распознавание недоступно. Задайте название и отрасль через плашки.";
         } finally {
             if (!controller.signal.aborted) {
                 parsing = null;
@@ -292,18 +331,28 @@
         }
     }
 
-    function scheduleRecognition() {
+    function requestRecognition() {
         clearTimeout(timer);
-        parsing?.abort();
-        parsing = null;
+        if (!recognitionTask) {
+            const task = recognize();
+            recognitionTask = task;
+            task.finally(() => {
+                if (recognitionTask === task) recognitionTask = null;
+            });
+        }
+        return recognitionTask;
+    }
+
+    function scheduleRecognition() {
+        stopRecognition();
         invalidate();
         closeEditor();
         ready = false;
-        values = { job: "", sector: "" };
+        values = emptyChoice;
         status.textContent = "";
         tags.hidden = true;
         choices.replaceChildren();
-        timer = setTimeout(recognize, 350);
+        timer = setTimeout(requestRecognition, 350);
     }
 
     query.addEventListener("input", scheduleRecognition);
@@ -311,13 +360,14 @@
         if (!form.hidden) invalidate();
     });
     async function search({ reuse = "", force = false } = {}) {
-        if (form.hidden || searching || parsing) return;
-        if (!ready) {
-            if (!status.textContent) await recognize();
-            return;
-        }
+        if (form.hidden || searching) return;
+        const originalQuery = query.value;
+        if (recognitionTask) await recognitionTask;
+        else if (!ready && !status.textContent) await requestRecognition();
+        if (!ready || form.hidden || searching || query.value !== originalQuery) return;
         const body = new FormData(form);
         body.set("job", values.job);
+        body.set("job_text", values.job_text);
         body.set("sector", values.sector);
         body.set("experience", byId("experience").value);
         const key = JSON.stringify([values, body.get("experience")]);

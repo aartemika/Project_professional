@@ -141,7 +141,11 @@ def vacancy_row(item: dict) -> dict:
     salary = item.get("salary_range") or item.get("salary") or {}
     gross = salary.get("gross")
     salary_basis = "до вычета налогов" if gross is True else "на руки" if gross is False else ""
-    mode = (salary.get("mode") or {}).get("name", "")
+    mode_info = salary.get("mode") or {}
+    mode = {
+        "MONTH": "за месяц", "FLY_IN_FLY_OUT": "за вахту", "SHIFT": "за смену",
+        "HOUR": "за час", "SERVICE": "за услугу",
+    }.get(mode_info.get("id"), mode_info.get("name", ""))
     return {
         "name": item.get("name") or "Вакансия без названия",
         "company": (item.get("employer") or {}).get("name") or "Работодатель не указан",
@@ -152,6 +156,16 @@ def vacancy_row(item: dict) -> dict:
         "salary_details": " · ".join(part for part in (mode, salary_basis) if part),
         "link": link,
     }
+
+
+def vacancy_details(identifier: str) -> dict:
+    if not identifier.isascii() or not identifier.isdecimal():
+        raise HeadHunterError("Некорректный номер вакансии hh.ru.")
+    token = application_token()
+    if not token:
+        raise HeadHunterError("Токен приложения hh.ru ещё не настроен.")
+    payload, _ = cached_request(f"/vacancies/{identifier}", token)
+    return payload
 
 
 def vacancy_page(keyword: str, town: str, page: int, *, page_size: int = PAGE_SIZE,

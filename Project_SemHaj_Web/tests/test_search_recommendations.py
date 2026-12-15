@@ -104,3 +104,15 @@ def test_missing_api_data_is_distinguished_from_empty_result(app, monkeypatch):
         response = client.post("/navigator/search", data=payload).json
         assert response["unavailable"] is unavailable and response["limited"] is limited
         assert bool(response["rows"]) is bool(result.vacancies)
+
+
+def test_industry_recommendation_keeps_free_title_and_experience():
+    filters = Filters(sector="47", experience="1-3 года", job_text="инженер по аэродинамике")
+    snapshot = SearchSnapshot(filters, [city("Москва", [])])
+
+    def search(actual, cities):
+        assert actual == Filters(experience="1-3 года", job_text=filters.job_text)
+        assert cities == ["Москва"]
+        return [city("Москва", [100000] * 4)]
+
+    assert industry_option(snapshot, 0, 5000, search)["gain"] == 4

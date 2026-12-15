@@ -5,6 +5,7 @@ from datetime import datetime
 from backend.api import live_city_search, showcase_api, superjob_api
 from backend import hh_client
 from backend.directions import Filters
+from backend.rotation_salary import rotation_monthly_salary
 from test_system import app, browser_login
 
 
@@ -146,3 +147,80 @@ def test_swim_search_accepts_other_role_and_rechecks_titles(monkeypatch):
     result = live_city_search.compare_city(Filters("swimming"), "Казань", True)
     assert result.hh_complete and result.hh_count == 1
     assert (result.extra, result.duplicates, result.unchecked) == (1, 1, 1)
+
+
+def test_unknown_title_passes_through_to_source_filters(app, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+
+    calls = []
+    seen_by_superjob = []
+    monkeypatch.setattr(hh_client, "application_token", lambda: "test")
+    monkeypatch.setattr(hh_client, "area_id", lambda city, token: city)
+    monkeypatch.setattr(superjob_api, "secret_key", lambda: "test")
+
+    def hh_response(path, token):
+        params = parse_qs(urlsplit(path).query)
+        calls.append(params)
+        city = params["area"][0]
+        item = {**hh_item("1"), "name": "Ведущий инженер (по аэродинамике)",
+                "professional_roles": [{"id": "40"}], "area": {"name": city},
+                "experience": {"id": "between1And3"}}
+        return {"found": 1, "pages": 1, "items": [item]}, datetime.now().astimezone()
+
+    def sj_response(keyword, city, page, **params):
+        seen_by_superjob.append((keyword, city, params["experience"]))
+        item = {**sj_item(1, "Авиапром", "Аэродинамик"), "town": {"title": city},
+                "client": {"industry": [{"title": "Авиационная, вертолетная, аэрокосмическая промышленность"}]},
+                "experience": {"id": 2}}
+        return [item, {**item, "id": 2, "client": {}}], 2, False
+
+    monkeypatch.setattr(hh_client, "cached_request", hh_response)
+    monkeypatch.setattr(superjob_api, "vacancy_page", sj_response)
+    with app.test_client() as client:
+        client.get("/navigator")
+        with client.session_transaction() as session:
+            csrf = session["csrf"]
+        parsed = client.get("/navigator/recognize", query_string={"q": "аэродинамик авиастроение"}).json
+        assert parsed == {"job": "", "job_text": "аэродинамик", "sector": "33.428"}
+        response = client.post("/navigator/search", data={**parsed, "experience": "1-3 года", "csrf_token": csrf})
+        assert response.status_code == 200 and all(row["count"] == 2 for row in response.json["rows"])
+        assert calls and len(calls) == len(seen_by_superjob)
+        for params in calls:
+            assert params["text"] == ['"аэродинамик"']
+            assert params["search_field"] == ["name"] and "professional_role" not in params
+            assert params["industry"] == ["33.428"] and params["experience"] == ["between1And3"]
+        assert all(keyword == "аэродинамик" and experience == 2 for keyword, _, experience in seen_by_superjob)
+        assert client.post("/navigator/search", data={**parsed, "job": "48", "csrf_token": csrf}).status_code == 400
+
+
+def test_rotation_pay_uses_full_cycle_and_keeps_source_salary(app, monkeypatch):
+    salary = {"from": 841500, "to": None, "currency": "RUR", "gross": False,
+              "mode": {"id": "FLY_IN_FLY_OUT"}, "frequency": {"id": "TWICE_PER_MONTH"}}
+    rotation = {**hh_item("1"), "salary_range": salary,
+                "fly_in_fly_out_duration": [{"id": "DAYS_90"}, {"id": "DAYS_120"}]}
+    full = {**rotation, "description": "<p>Вахта <strong>90/30</strong></p><p>График 9/1</p>"}
+    assert round(rotation_monthly_salary(full)) == 213443
+    for data in [
+        rotation,
+        {**full, "description": "Вахта 60/30"},
+        {**full, "description": "Вахта 90/30 или вахта 120/60"},
+        {**full, "salary_range": {**salary, "gross": True}},
+        {**full, "salary_range": {**salary, "mode": {"id": "SHIFT"}}},
+    ]:
+        assert rotation_monthly_salary(data) is None
+
+    items = [rotation, {**rotation, "id": "2"}]
+    items.extend({**hh_item(str(index)), "salary_range": {**salary, "from": 200000, "mode": {"id": "MONTH"}}}
+                 for index in range(3, 7))
+    monkeypatch.setattr(hh_client, "vacancy_page", lambda *args, **kwargs: (
+        items, len(items), False, datetime.now().astimezone()
+    ))
+    monkeypatch.setattr(hh_client, "vacancy_details", lambda key: full if key == "1" else rotation)
+    result = live_city_search.compare_city(Filters("swimming"), "Казань", False)
+    assert result.count == 6 and result.salary_count == 5 and result.salary == 200000
+    assert round(max(live_city_search.rating_rows([result])[0]["distribution"])) == 213443
+
+    from flask import render_template
+    with app.test_request_context():
+        html = render_template("live_navigator.html", keyword="Тренер", results=[result])
+    assert "841 500 ₽ · за вахту · на руки" in html and "213 443 ₽" in html

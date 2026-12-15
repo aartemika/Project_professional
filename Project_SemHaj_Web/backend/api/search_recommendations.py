@@ -93,7 +93,8 @@ def lookup(owner, token):
 
 def industry_option(snapshot, salary, tolerance, search):
     filters, results = snapshot.filters, snapshot.results
-    if not (filters.job and filters.sector and results and all(city.hh_complete and not city.sj_note for city in results)):
+    if not ((filters.job or filters.job_text) and filters.sector and results
+            and all(city.hh_complete and not city.sj_note for city in results)):
         return None
     floor = max(0, salary - tolerance)
 

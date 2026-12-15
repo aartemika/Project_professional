@@ -2,9 +2,9 @@
 from typing import Any
 from dataclasses import replace
 from secrets import token_urlsafe
-from flask import Blueprint, render_template, request, jsonify, abort, redirect, url_for, session
+from flask import Blueprint, current_app, render_template, request, jsonify, abort, redirect, url_for, session
 from .auth_api import browsing_allowed
-from ..directions import Filters, jobs, sectors
+from ..directions import Filters, MAX_DIRECTION_LENGTH, jobs, sectors
 from ..recognition import recognize
 from .live_city_search import compare_cities, rating_rows, HH_PAGES, SUPERJOB_PAGES, PAGE_SIZE, MIN_SALARIES
 from . import search_recommendations as recommendations
@@ -74,7 +74,8 @@ def navigator_page() -> str:
     return render_template("navigator.html", data=rating_data(category, experience if business else ""),
         profiles=city_profiles(), category=category, experience=experience, experience_options=EXPERIENCE,
         refs=references(), analysis=False, business=business, directions=choices,
-        keyword=request.args.get("keyword", "")[:320] if not business else "")
+        keyword=request.args.get("keyword", "")[:MAX_DIRECTION_LENGTH] if not business else "",
+        direction_length=MAX_DIRECTION_LENGTH)
 
 
 @bp.get("/navigator/recognize")
@@ -83,16 +84,17 @@ def parse_direction():
     try:
         return jsonify(recognize(request.args.get("q", "")))
     except Exception:
-        # Ручная корректировка и поиск не требуют установленной модели.
-        return jsonify(message="Распознавание недоступно. Выберите параметры вручную."), 503
+        current_app.logger.exception("Ошибка разбора запроса подбора города")
+        # Ручной поиск по названию доступен и без установленной модели.
+        return jsonify(message="Распознавание недоступно. Задайте название и отрасль через плашки."), 503
 
 
 @bp.post("/navigator/search")
 @browsing_allowed
 def search_direction():
     try:
-        filters = Filters(request.form.get("job", ""), request.form.get("sector", ""),
-                          request.form.get("experience", ""))
+        filters = Filters(job=request.form.get("job", ""), sector=request.form.get("sector", ""),
+                          experience=request.form.get("experience", ""), job_text=request.form.get("job_text", ""))
     except ValueError:
         abort(400, description="Уточните профессию или отрасль")
     if filters.experience and filters.experience not in EXPERIENCE:
@@ -105,7 +107,7 @@ def search_direction():
         results = previous.alternative
     else:
         results = compare_cities(filters, references()["cities"])
-    details = render_template("live_navigator.html", keyword=filters.label, results=results,
+    details = render_template("live_navigator.html", keyword=filters.label, by_title=bool(filters.job_text), results=results,
                               hh_limit=HH_PAGES * PAGE_SIZE, sj_limit=SUPERJOB_PAGES * PAGE_SIZE,
                               min_salaries=MIN_SALARIES)
     token = (request.form["snapshot"] if previous and filters == previous.filters
