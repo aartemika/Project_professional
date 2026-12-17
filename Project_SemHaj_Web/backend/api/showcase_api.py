@@ -1,7 +1,13 @@
 """Главная страница с картой и раздел «Подбор города»."""
 from typing import Any
-from flask import Blueprint, render_template, request, jsonify, abort, redirect, url_for
+from dataclasses import replace
+from secrets import token_urlsafe
+from flask import Blueprint, current_app, render_template, request, jsonify, abort, redirect, url_for, session
 from .auth_api import browsing_allowed
+from ..directions import Filters, MAX_DIRECTION_LENGTH, jobs, sectors
+from ..recognition import recognize
+from .live_city_search import compare_cities, rating_rows, HH_PAGES, SUPERJOB_PAGES, PAGE_SIZE, MIN_SALARIES
+from . import search_recommendations as recommendations
 from .pages_api import selection, map_points
 from ..services import references
 from ..showcase import showcase_data, rating_data, city_profiles, city_notes, cached_summary, money, plural, EXPERIENCE
@@ -62,8 +68,71 @@ def navigator_page() -> str:
         return redirect(url_for("showcase.analysis_page", **request.args.to_dict()))
     category, _ = selection()
     experience = chosen_experience()
-    return render_template("navigator.html", data=rating_data(category, experience), profiles=city_profiles(),
-        category=category, experience=experience, experience_options=EXPERIENCE, refs=references(), analysis=False)
+    business = request.args.get("mode") == "business"
+    choices = {"job": {key: item.label for key, item in jobs.items()},
+               "sector": {key: item.label for key, item in sectors.items()}}
+    return render_template("navigator.html", data=rating_data(category, experience if business else ""),
+        profiles=city_profiles(), category=category, experience=experience, experience_options=EXPERIENCE,
+        refs=references(), analysis=False, business=business, directions=choices,
+        keyword=request.args.get("keyword", "")[:MAX_DIRECTION_LENGTH] if not business else "",
+        direction_length=MAX_DIRECTION_LENGTH)
+
+
+@bp.get("/navigator/recognize")
+@browsing_allowed
+def parse_direction():
+    try:
+        return jsonify(recognize(request.args.get("q", "")))
+    except Exception:
+        current_app.logger.exception("Ошибка разбора запроса подбора города")
+        # Ручной поиск по названию доступен и без установленной модели.
+        return jsonify(message="Распознавание недоступно. Задайте название и отрасль через плашки."), 503
+
+
+@bp.post("/navigator/search")
+@browsing_allowed
+def search_direction():
+    try:
+        filters = Filters(job=request.form.get("job", ""), sector=request.form.get("sector", ""),
+                          experience=request.form.get("experience", ""), job_text=request.form.get("job_text", ""))
+    except ValueError:
+        abort(400, description="Уточните профессию или отрасль")
+    if filters.experience and filters.experience not in EXPERIENCE:
+        abort(400, description="Неизвестный опыт работы")
+    owner = session.setdefault("navigator_owner", token_urlsafe(24))
+    previous = recommendations.lookup(owner, request.form.get("snapshot", ""))
+    if previous and filters == previous.filters:
+        results = previous.results
+    elif previous and previous.alternative is not None and filters == replace(previous.filters, sector=""):
+        results = previous.alternative
+    else:
+        results = compare_cities(filters, references()["cities"])
+    details = render_template("live_navigator.html", keyword=filters.label, by_title=bool(filters.job_text), results=results,
+                              hh_limit=HH_PAGES * PAGE_SIZE, sj_limit=SUPERJOB_PAGES * PAGE_SIZE,
+                              min_salaries=MIN_SALARIES)
+    token = (request.form["snapshot"] if previous and filters == previous.filters
+             else recommendations.remember(owner, recommendations.SearchSnapshot(filters, results)))
+    return jsonify(rows=rating_rows(results), details=details, snapshot=token,
+                   unavailable=bool(results) and all(city.hh_total is None for city in results),
+                   limited=any(not city.hh_complete or city.sj_note or city.unchecked for city in results))
+
+
+@bp.post("/navigator/recommendations")
+@browsing_allowed
+def recommend_search():
+    snapshot = recommendations.lookup(session.get("navigator_owner"), request.form.get("snapshot", ""))
+    if snapshot is None:
+        return jsonify(items=[]), 404
+    salary = request.form.get("salary", type=int)
+    tolerance = request.form.get("tolerance", type=int)
+    if salary is None or not 0 <= salary <= 10**9 or tolerance not in recommendations.TOLERANCES:
+        abort(400, description="Проверьте зарплату и допуск")
+    items = recommendations.salary_options(snapshot.results, salary, tolerance)
+    if request.form.get("industry") == "1":
+        broader = recommendations.industry_option(snapshot, salary, tolerance, compare_cities)
+        items = [broader] if broader else []
+    return jsonify(items=items)
+
 
 @bp.get("/navigator/data")
 @browsing_allowed

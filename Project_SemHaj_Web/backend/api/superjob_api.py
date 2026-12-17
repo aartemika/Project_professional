@@ -85,10 +85,17 @@ def superjob_tls_context() -> ssl.SSLContext:
     return ssl.create_default_context()
 
 
-def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], int, bool]:
-    params = {"count": PAGE_SIZE, "page": page, "order_field": "payment", "order_direction": "desc"}
+def vacancy_page(keyword: str, town: str, page: int, *, page_size: int = PAGE_SIZE,
+                 title_only: bool = False, experience: int = 0) -> tuple[list[dict], int, bool]:
+    params = {"count": page_size, "page": page, "order_field": "date" if title_only else "payment",
+              "order_direction": "desc"}
+    if experience:
+        params["experience"] = experience
     if keyword:
-        params["keyword"] = keyword
+        if title_only:
+            params.update({"keywords[0][srws]": 1, "keywords[0][skwc]": "and", "keywords[0][keys]": keyword})
+        else:
+            params["keyword"] = keyword
     if town:
         params["town"] = town
     api_request = Request(API_URL + "?" + urlencode(params), headers={
@@ -98,8 +105,15 @@ def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], in
         payload = json.load(response)
     if not isinstance(payload, dict) or payload.get("error"):
         raise ValueError("Unexpected SuperJob response")
+    total = int(payload.get("total", 0))
+    more = bool(payload.get("more", total > (page + 1) * page_size))
+    return payload.get("objects", []), total, more and (page + 1) * page_size < MAX_RESULTS
+
+
+def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], int, bool]:
+    items, total, more = vacancy_page(keyword, town, page)
     rows = []
-    for item in payload.get("objects", []):
+    for item in items:
         city = item.get("town") or {}
         rows.append({
             "name": item.get("profession") or "Вакансия без названия",
@@ -109,9 +123,7 @@ def search_vacancies(keyword: str, town: str, page: int) -> tuple[list[dict], in
             "salary": salary_label(item),
             "link": source_link(item),
         })
-    total = payload.get("total", 0)
-    more = bool(payload.get("more", total > (page + 1) * PAGE_SIZE))
-    return rows, total, more and (page + 1) * PAGE_SIZE < MAX_RESULTS
+    return rows, total, more
 
 
 def selected_source() -> str:
