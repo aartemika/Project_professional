@@ -33,19 +33,38 @@ def test_superjob_checks_against_every_received_hh_page(monkeypatch):
     assert result.count == 3
 
 
-def test_incomplete_hh_results_never_get_unverified_superjob_additions(monkeypatch):
+def test_partial_hh_still_checked_against_superjob(monkeypatch):
     monkeypatch.setattr(live_city_search, "HH_PAGES", 1)
     monkeypatch.setattr(hh_client, "vacancy_page", lambda *args, **kwargs: (
         [hh_item("1")], 300, True, datetime.now().astimezone()
     ))
-
-    def unexpected_request(*args, **kwargs):
-        raise AssertionError("SuperJob must wait for a complete hh.ru result")
-
-    monkeypatch.setattr(superjob_api, "vacancy_page", unexpected_request)
+    monkeypatch.setattr(superjob_api, "vacancy_page", lambda *args, **kwargs: (
+        [sj_item(1, "Аква Клуб"), sj_item(2, "Речной центр")], 2, False))
     result = live_city_search.compare_city(Filters("swimming"), "Казань", True)
     assert not result.hh_complete and result.hh_total == 300
-    assert result.extra == 0 and result.count == 1
+    assert (result.extra, result.count, result.duplicates) == (1, 2, 1)
+
+
+def test_sj_only_city_with_preferences(monkeypatch):
+    from backend.preferences import Preferences
+    monkeypatch.setattr(hh_client, "vacancy_page", lambda *a, **k: ([], 0, False, datetime.now()))
+    remote = dict(sj_item(1, "Клуб"), place_of_work={"title": "Удалённо"})
+    monkeypatch.setattr(superjob_api, "vacancy_page", lambda *a, **k: (
+        [remote, sj_item(2, "Центр"), dict(sj_item(3, "Закрыта"), is_closed=True)], 3, False))
+    f = Filters("swimming", preferences=Preferences(formats=("REMOTE",)))
+    r = live_city_search.market_and_matches(f, "Казань", True)
+    assert r.market.count == 2 and r.count == r.extra == 1 and not r.hh_count
+    row = live_city_search.rating_rows([r])[0]
+    assert row["count"] == 2 and row["preference_count"] == 1
+
+
+def test_sj_when_hh_unavailable(monkeypatch):
+    def offline(*a, **k):
+        raise hh_client.HeadHunterError("offline")
+    monkeypatch.setattr(hh_client, "vacancy_page", offline)
+    monkeypatch.setattr(superjob_api, "vacancy_page", lambda *a, **k: ([sj_item(1, "Клуб")], 1, False))
+    r = live_city_search.compare_city(Filters("swimming"), "Казань", True)
+    assert r.hh_total is None and r.count == 1 and live_city_search.rating_rows([r])[0]["partial"]
 
 
 def test_navigator_does_not_search_while_typing_or_in_business(app, monkeypatch):

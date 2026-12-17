@@ -22,7 +22,7 @@ def test_query_codes(monkeypatch):
     monkeypatch.setattr(hh_client, "area_id", lambda *args: "1")
     p = Preferences(("ON_SITE", "HYBRID"), ("FULL", "PART", "PROJECT", "FLY_IN_FLY_OUT", "internship"),
                     ("2–4 часа",), "master")
-    live.compare_city(Filters("96", preferences=p), "Москва", True)
+    live.compare_city(Filters("96", preferences=p), "Москва", False)
     a, b = queries
     assert a["employment_form"] == ["FULL", "PART", "PROJECT", "FLY_IN_FLY_OUT"]
     assert b["label"] == ["internship"] and "employment_form" not in b
@@ -51,7 +51,7 @@ def test_unique_and_skills(monkeypatch):
     monkeypatch.setattr(hh_client, "vacancy_page", page)
     monkeypatch.setattr(hh_client, "vacancy_details", detail)
     p = Preferences(("REMOTE","ON_SITE"), ("FULL","internship"), skills=("excel",))
-    r = live.compare_city(Filters("96", preferences=p), "Москва", True)
+    r = live.compare_city(Filters("96", preferences=p), "Москва", False)
     row = live.rating_rows([r])[0]
     assert r.hh_complete and r.count == 12 and len(calls) == 8
     assert row["skill_percent"] == 50 and row["skill_sample"] == 6 and row["exclude_remote"] == 12

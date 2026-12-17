@@ -7,7 +7,7 @@
     {% set result = matches.market or matches %}
     <article class="live-city-card" id="openings-{{ loop.index0 }}">
       <h3>{{ result.city }}</h3>
-      {% if result.hh_total is not none %}
+      {% if result.hh_total is not none or result.sj_received %}
       <div class="live-city-metrics">
         <div><strong data-visible-count>{{ '{:,}'.format(result.count).replace(',', ' ') }}</strong><span data-count-title>учтено объявлений</span></div>
         <div>
@@ -17,8 +17,8 @@
         </div>
       </div>
       <ul class="live-city-sources">
-        <li><b>hh.ru</b> <span>{{ result.hh_count }} проверено{% if not result.hh_complete or result.hh_total != result.hh_count %} из {{ result.hh_total }} найденных API{% endif %}</span></li>
-        {% if not hh_only %}<li><b>SuperJob</b> <span>{% if result.sj_note and not result.extra %}{{ result.sj_note }}{% else %}+{{ result.extra }} после сверки{% endif %}</span></li>{% endif %}
+        <li><b>hh.ru</b> <span>{% if result.hh_total is none %}нет данных{% else %}{{ result.hh_count }} проверено{% if not result.hh_complete or result.hh_total != result.hh_count %} из {{ result.hh_total }} найденных API{% endif %}{% endif %}</span></li>
+        <li><b>SuperJob</b> <span>{% if result.sj_note and not result.extra %}{{ result.sj_note }}{% else %}+{{ result.extra }} после сверки{% endif %}</span></li>
       </ul>
       {% if result.duplicates or result.unchecked %}
       <p class="live-city-note">{% if result.duplicates %}Вероятные повторы пропущены · {{ result.duplicates }}{% endif %}{% if result.unchecked %}{% if result.duplicates %} · {% endif %}Не удалось сверить · {{ result.unchecked }}{% endif %}</p>
@@ -50,15 +50,15 @@
       {% endif %}
       {% if result.received_at %}<small>Данные hh.ru получены <time datetime="{{ result.received_at.isoformat() }}">{{ result.received_at.strftime('%d.%m.%Y в %H:%M') }}</time></small>{% endif %}
       {% else %}
-      <p class="live-city-note">{{ result.hh_note }}</p>
+      <p class="live-city-note">{{ result.hh_note }} {{ result.sj_note }}</p>
       {% endif %}
     </article>
     {% endfor %}
   </div>
   <details class="live-city-method">
     <summary>Как сравниваем вакансии</summary>
-    <p>{% if by_title %}На hh.ru ищем введённую профессию по названиям вакансий. Отрасль работодателя, опыт и город передаём отдельными фильтрами.{% else %}На hh.ru учитываем выбранные роль, отрасль работодателя и опыт. Для узких специальностей проверяем ещё и название вакансии.{% endif %} {% if not hh_only %}На SuperJob ищем должность по названию, опыт по нижней границе стажа, а отрасль по данным компании. При выборе отрасли объявления без её подтверждения пропускаем. За один поиск проверяем до {{ hh_limit }} объявлений hh.ru и до {{ sj_limit }} объявлений SuperJob на город. Если выдача hh.ru получена целиком, сверяем объявления по городу, названию работодателя и должности. Вероятные повторы из SuperJob пропускаем. Совпадения могут остаться, если работодатель разместил объявление под другим именем.{% else %}Дополнительные условия проверяются по данным hh.ru. Повторы стажировок исключаются по номеру вакансии.{% endif %}</p>
-    <p>Для медианы берём доход за месяц в рублях на руки с hh.ru. Если указаны две границы, берём середину диапазона. Для вахты с известным циклом делим оплату на дни работы и отдыха, затем пересчитываем на средний календарный месяц. Суммы с неясным периодом, в том числе вахты с неполным графиком, остаются в объявлениях. Медиану показываем от {{ min_salaries }} подходящих зарплат. Долю удалённой работы считаем по известным форматам hh.ru. {% if not hh_only %}Вакансии SuperJob учитываем в числе объявлений после сверки.{% endif %}</p>
+    <p>{% if by_title %}На hh.ru ищем введённую профессию по названиям вакансий. Отрасль работодателя, опыт и город передаём отдельными фильтрами.{% else %}На hh.ru учитываем выбранные роль, отрасль работодателя и опыт. Для узких специальностей проверяем ещё и название вакансии.{% endif %} Сравниваем полученные вакансии hh.ru и SuperJob по городу, работодателю и должности. При совпадении оставляем объявление hh.ru. Если названия сильно различаются, повторы могут остаться. На город проверяем до {{ hh_limit }} объявлений hh.ru за запрос и до {{ sj_limit }} объявлений SuperJob на каждый вариант названия. Неизвестные условия не считаем подтверждёнными совпадениями.</p>
+    <p>Для медианы берём доход за месяц в рублях на руки с hh.ru. Если указаны две границы, берём середину диапазона. Для вахты с известным циклом делим оплату на дни работы и отдыха, затем пересчитываем на средний календарный месяц. Суммы с неясным периодом, в том числе вахты с неполным графиком, остаются в объявлениях. Медиану показываем от {{ min_salaries }} подходящих зарплат. Долю удалённой работы считаем по известным форматам hh.ru. Вакансии SuperJob учитываем в числе объявлений после сверки.</p>
   </details>
 </section>
 {% endif %}

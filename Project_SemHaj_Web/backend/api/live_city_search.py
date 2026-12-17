@@ -26,10 +26,12 @@ SJ_EXPERIENCE = dict(zip(EXPERIENCE, (1, 2, 3, 4)))
 LEGAL_FORMS = {"ооо", "оао", "зао", "пао", "ао", "ип", "нко"}
 
 
+@lru_cache(maxsize=16384)
 def words(text: str) -> list[str]:
     return re.findall(r"[^\W_]+", text.casefold().replace("ё", "е"))
 
 
+@lru_cache(maxsize=8192)
 def employer_key(text: str) -> str:
     return " ".join(word for word in words(text) if word not in LEGAL_FORMS)
 
@@ -73,6 +75,7 @@ class CityResult:
     remote_only: int = 0
     market: "CityResult | None" = None
     fit_rate: float | None = None
+    sj_received: bool = False
 
     @property
     def count(self) -> int:
@@ -90,16 +93,16 @@ def same_opening(first: Vacancy, second: Vacancy) -> bool:
     if not first_title or not second_title:
         return False
     employer_matches = first_employer.replace(" ", "") == second_employer.replace(" ", "")
-    similar_employers = min(len(first_employer), len(second_employer)) >= 5 and (
-        SequenceMatcher(None, first_employer, second_employer).ratio() >= .85
-        or first_employer in second_employer or second_employer in first_employer
-    )
     overlap = len(first_title & second_title) / len(first_title | second_title)
+    if not employer_matches:
+        return overlap >= .8 and min(len(first_employer), len(second_employer)) >= 5 and (
+            first_employer in second_employer or second_employer in first_employer
+            or SequenceMatcher(None, first_employer, second_employer).ratio() >= .85
+        )
     shorter, longer = sorted((first_title, second_title), key=len)
-    titles_match = overlap >= .6 or shorter <= longer or SequenceMatcher(
+    return overlap >= .6 or shorter <= longer or SequenceMatcher(
         None, " ".join(sorted(first_title)), " ".join(sorted(second_title))
     ).ratio() >= .85
-    return (employer_matches and titles_match) or (similar_employers and overlap >= .8)
 
 
 def monthly_salary(item: dict) -> float | None:
@@ -309,22 +312,28 @@ def search_terms(filters):
     return terms
 
 
+def sj_attributes(item):
+    """Только явные условия. Полный день сам по себе не означает работу в офисе."""
+    place = ((item.get("place_of_work") or {}).get("title") or "").strip().casefold()
+    schedule = ((item.get("type_of_work") or {}).get("title") or "").strip().casefold()
+    fmt = {"на территории работодателя": "ON_SITE", "на дому": "REMOTE",
+           "разъездного характера": "FIELD_WORK"}.get(place)
+    if "гибрид" in schedule:
+        fmt = "HYBRID"
+    elif "удал" in schedule or "удал" in place:
+        fmt = "REMOTE"
+    form = {"полный рабочий день": "FULL", "неполный рабочий день": "PART",
+            "частичная занятость": "PART", "вахтовым методом": "FLY_IN_FLY_OUT",
+            "вахта": "FLY_IN_FLY_OUT", "подработка": "PROJECT"}.get(schedule)
+    return ((fmt,) if fmt else (), form, True if "стажиров" in schedule else None, ())
+
+
 def add_superjob(filters: Filters, city: str, result: CityResult, configured: bool) -> None:
     if not configured:
         result.sj_note = "Ключ SuperJob не настроен."
         return
-    if result.hh_total is None:
-        return
-    if not result.hh_complete:
-        result.sj_note = "Для сверки добавлений нужна полная выдача hh.ru."
-        return
-
     experience = SJ_EXPERIENCE.get(filters.experience, 0)
     seen = set()
-    # При отсутствии имени работодателя в hh.ru сверка всех дополнений невозможна.
-    missing_hh_details = any(
-        not employer_key(row.employer) or row.title == "Вакансия без названия" for row in result.vacancies
-    )
     for keyword in search_terms(filters):
         for page in range(SUPERJOB_PAGES):
             try:
@@ -334,9 +343,10 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
             except (URLError, OSError, ValueError) as error:
                 result.sj_note = superjob_api.superjob_error(error)
                 return
+            result.sj_received = True
             for item in items:
                 identifier = item.get("id")
-                if not identifier or identifier in seen:
+                if not identifier or identifier in seen or item.get("is_closed"):
                     continue
                 seen.add(identifier)
                 town = (item.get("town") or {}).get("title") or ""
@@ -346,9 +356,10 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
                         or (experience and (item.get("experience") or {}).get("id") != experience)):
                     result.unchecked += 1
                     continue
-                row = Vacancy("SuperJob", item.get("profession") or "", item.get("firm_name") or "",
-                              town, superjob_api.source_link(item), superjob_api.salary_label(item), identifier=str(identifier))
-                if missing_hh_details or not words(row.title) or not employer_key(row.employer):
+                row = Vacancy("SuperJob", item.get("profession") or "", item.get("firm_name") or (item.get("client") or {}).get("title") or "",
+                              town, superjob_api.source_link(item), superjob_api.salary_label(item),
+                              identifier=str(identifier), attributes=sj_attributes(item))
+                if not words(row.title) or not employer_key(row.employer):
                     result.unchecked += 1
                 elif any(same_opening(row, existing) for existing in result.vacancies):
                     result.duplicates += 1
@@ -364,8 +375,7 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
 def compare_city(filters: Filters, city: str, use_superjob: bool) -> CityResult:
     result = CityResult(city, [])
     load_hh(filters, city, result)
-    if filters.preferences == Preferences():
-        add_superjob(filters, city, result, use_superjob)
+    add_superjob(filters, city, result, use_superjob)
     return result
 
 
@@ -386,20 +396,21 @@ def market_and_matches(filters, city, use_superjob):
     market = CityResult(city, [])
     load_hh(replace(filters, preferences=Preferences(skills=p.skills)), city, market)
     market.preferences = p
-    if market.hh_total is None or market.hh_total == 0:
-        return market
     # Для обычных условий достаточно полей кратких объявлений. Первая страница
     # фильтра уточняет пропуски. Образование доступно только через фильтр HH.
     exact = CityResult(city, [])
-    load_hh(replace(filters, preferences=replace(p, skills=())), city, exact,
-            preview=not p.education)
-    confirmed = {v.identifier for v in exact.vacancies}
+    if market.hh_count:
+        load_hh(replace(filters, preferences=replace(p, skills=())), city, exact,
+                preview=not p.education)
+    add_superjob(filters, city, market, use_superjob)
+    confirmed = {(v.source, v.identifier) for v in exact.vacancies}
     selected, others, ratios = [], [], []
     hours = set(next(p.queries()).get("working_hours", ()))
     unknown = 0
     # Не подмешиваем в общий знаменатель объявления из целевой выдачи:
     # при лимите страниц это искусственно повышало долю совпадений.
     for v in market.vacancies:
+        verified = (v.source, v.identifier) in confirmed
         formats, form, internship, durations = v.attributes
         checks = []
         if p.formats:
@@ -413,14 +424,14 @@ def market_and_matches(filters, city, use_superjob):
             checks.append(True if any(options) else None if None in options else False)
         if hours:
             checks.append(bool(hours.intersection(durations)) if durations else None)
-        if v.identifier in confirmed:
+        if verified:
             checks = [True] * len(checks)
         if p.education and False not in checks:
-            checks.append(True if v.identifier in confirmed else False if exact.hh_complete else None)
+            checks.append(True if verified else False if v.source == "hh.ru" and exact.hh_complete else None)
         scored = [c for c in checks if c is not None]
         if scored:
             ratios.append(sum(scored) / len(scored))
-        if all(checks) or v.identifier in confirmed:
+        if all(checks) or verified:
             selected.append(v)
         else:
             others.append(v)
@@ -431,17 +442,19 @@ def market_and_matches(filters, city, use_superjob):
     if unknown:
         market.hh_complete = False
         market.hh_note += f" Не все условия удалось проверить у {unknown} объявлений."
-    if exact.hh_total is None or (p.education and not exact.hh_complete):
+    if market.hh_count and (exact.hh_total is None or (p.education and not exact.hh_complete)):
         market.hh_complete = False
         market.hh_note += " Часть условий hh.ru не удалось подтвердить."
-    return replace(market, vacancies=selected, hh_count=len(selected), market=market)
+    hh_selected = sum(v.source == "hh.ru" for v in selected)
+    return replace(market, vacancies=selected, hh_count=hh_selected,
+                   extra=len(selected) - hh_selected, market=market)
 
 
 def compare_cities(filters: Filters, cities: list[str]) -> list[CityResult]:
     use_superjob = bool(superjob_api.secret_key())
     with ThreadPoolExecutor(max_workers=4) as executor:
         results = list(executor.map(lambda city: market_and_matches(filters, city, use_superjob), cities))
-    return sorted(results, key=lambda city: (city.hh_total is None, -city.count, city.city))
+    return sorted(results, key=lambda city: (not (city.market or city).count, -city.count, city.city))
 
 
 def rating_rows(results: list[CityResult]) -> list[dict]:
@@ -463,8 +476,8 @@ def rating_rows(results: list[CityResult]) -> list[dict]:
             "distribution": salaries if len(salaries) >= MIN_SALARIES else [],
             "competition": None, "week": None,
             "remote": round(100 * sum(remote) / len(remote), 1) if remote else None,
-            "partial": not result.hh_complete, "anchor": index,
-            **({"hh_only": True, "format_filtered": bool(result.preferences.formats),
+            "partial": not result.hh_complete or bool(result.sj_note), "anchor": index,
+            **({"format_filtered": bool(result.preferences.formats),
                 "remote_only": result.remote_only,
                 "remote_search": result.preferences.formats == ("REMOTE",),
                 "exclude_remote": result.remote_only if "REMOTE" in result.preferences.formats

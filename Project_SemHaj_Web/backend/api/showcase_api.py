@@ -110,11 +110,11 @@ def search_direction():
         results = compare_cities(filters, references()["cities"])
     details = render_template("live_navigator.html", keyword=filters.label, by_title=bool(filters.job_text), results=results,
                               hh_limit=HH_PAGES * PAGE_SIZE, sj_limit=SUPERJOB_PAGES * PAGE_SIZE,
-                              min_salaries=MIN_SALARIES, hh_only=filters.preferences != prefs.Preferences())
+                              min_salaries=MIN_SALARIES)
     token = (request.form["snapshot"] if previous and filters == previous.filters
              else recommendations.remember(owner, recommendations.SearchSnapshot(filters, results)))
     return jsonify(rows=rating_rows(results), details=details, snapshot=token,
-                   unavailable=bool(results) and all(city.hh_total is None for city in results),
+                   unavailable=bool(results) and all(city.hh_total is None and not city.sj_received for city in results),
                    limited=any(not city.hh_complete or city.sj_note or city.unchecked for city in results))
 
 

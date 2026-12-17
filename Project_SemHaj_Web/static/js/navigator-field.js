@@ -406,7 +406,7 @@
             }
             form.dispatchEvent(new CustomEvent("direction:results", { detail: result.rows }));
             retry.hidden = !result.unavailable && !result.limited;
-            showStatus(result.unavailable ? "Не удалось получить данные hh.ru. Повторите поиск."
+            showStatus(result.unavailable ? "Не удалось получить данные hh.ru и SuperJob. Повторите поиск."
                 : result.limited ? "Доступна часть данных. Подробности по источникам указаны под рейтингом."
                 : result.rows.length ? "" : "По этим условиям вакансий не найдено.");
             snapshot = result.unavailable ? "" : result.snapshot;

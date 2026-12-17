@@ -98,6 +98,7 @@ def test_missing_api_data_is_distinguished_from_empty_result(app, monkeypatch):
     for result, unavailable, limited in [
         (CityResult("Москва", [], hh_note="Не удалось связаться"), True, True),
         (city("Москва", []), False, False),
+        (CityResult("Москва", [], hh_note="offline", sj_received=True), False, True),
         (city("Москва", [95000], note="SuperJob не отвечает"), False, True),
     ]:
         monkeypatch.setattr(showcase_api, "compare_cities", lambda *args: [result])

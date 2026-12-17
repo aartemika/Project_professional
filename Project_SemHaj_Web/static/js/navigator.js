@@ -267,7 +267,7 @@
         const showVacancies = state.mode === "seeker";
         const missingSalary = isSeeker() && state.salary.seeker && !useSalary();
         const warning = missingSalary ? '<p class="nv-hint">По вашему запросу мало зарплат. Баллы рассчитаны по остальным показателям.</p>' : "";
-        const source = showVacancies && data[0]?.hh_only ? '<p class="nv-hint nv-live-source">По выбранным условиям проверяем только hh.ru. Для расчёта зарплаты нужно минимум 5 сумм на руки. Полностью удалённые вакансии могут не требовать переезда. За совпадение условий работы можно получить до 25 баллов, за навыки — до 5. Без достаточных данных вес показателя остаётся у основных критериев.</p>' : showVacancies ? '<p class="nv-hint nv-live-source">По проверенным вакансиям hh.ru и дополнениям SuperJob после сверки. Зарплаты и удалённая работа — по доступным данным hh.ru. Зарплата учитывается при наличии пяти и более сумм на руки в городе.</p>' : "";
+        const source = showVacancies ? '<p class="nv-hint nv-live-source">Ищем на hh.ru и SuperJob. Вероятные повторы учитываем один раз. Зарплата и доля удалённой работы рассчитаны по данным hh.ru. Для медианы нужно минимум 5 зарплат на руки. Условия работы проверяем по доступным данным обеих площадок.</p>'  : "";
         let html = warning + source + legend() + "<ol class=\"rank\">";
         rows.forEach((x, i) => {
             const d = x.d;
@@ -518,7 +518,7 @@
                     width + '%"><i></i></div></li>';
             }).join("");
             return '<figure class="wm-chart wm-chart-' + metric.key + '"><figcaption>' +
-                metric.title + '</figcaption><p class="wm-chart-note">Источник · ' + (target === "compare-charts" && isSeeker() && !cities[0]?.hh_only && metric.key === "count" ? "hh.ru и SuperJob" : "hh.ru") + ' · по текущим фильтрам</p>' +
+                metric.title + '</figcaption><p class="wm-chart-note">Источник · ' + (target === "compare-charts" && isSeeker() && metric.key === "count" ? "hh.ru и SuperJob" : "hh.ru") + ' · по текущим фильтрам</p>' +
                 '<ul class="wm-chart-list">' + bars + '</ul></figure>';
         }).join("") : "";
     }
