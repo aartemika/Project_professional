@@ -4,21 +4,11 @@
 <section class="sc-hero">
 <div class="home-intro">
 <h1>Где лучше работать<br>по вашей профессии?</h1>
-<p class="workmetr-hero-description">Сравните зарплаты и спрос на специалистов в городах России. Подберите город для работы и переезда.</p>
-<div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}">Подобрать город</a><a class="sc-btn sc-btn-ghost" href="{{ url_for('showcase.analysis_page') }}">Анализ рынка труда</a></div>
-</div>
-{% if refs.cities %}
-<form class="city-start" method="get" action="{{ url_for('showcase.analysis_page') }}">
-  <h2>Профиль города</h2>
-  
-  <input type="hidden" name="view" value="city">
-  <label for="profile-city">Выбор города</label>
-  <select id="profile-city" name="a">{% for city in refs.cities %}<option>{{ city }}</option>{% endfor %}</select>
-  <button type="button" id="profile-toggle" aria-expanded="false" aria-controls="profile-details">Показать показатели</button>
-  <div id="profile-details" hidden><div id="city-brief" class="profile-facts" aria-live="polite"></div>
-  <button type="submit">Перейти к полному анализу</button></div>
-</form>
-{% endif %}
+<p class="workmetr-hero-description">Узнайте, в каких городах России выше спрос на вашу профессию и сколько предлагают работодатели.</p>
+<div class="wm-paths">
+<a href="{{ url_for('showcase.navigator_page') }}"><strong>Подобрать город</strong><span>Найдите города, где вакансии подходят вам по зарплате, опыту и условиям работы.</span></a>
+<a href="{{ url_for('showcase.analysis_page') }}"><strong>Анализ рынка труда</strong><span>Сравните число вакансий и медианные зарплаты по городам и профессиям.</span></a>
+</div></div>
 </section>
 
 
@@ -26,9 +16,11 @@
 <div class="sc-head"><div><h2 class="sc-display">Рынок труда по городам</h2>
 <p>Сравните число вакансий и медианные зарплаты{% if category %} сферы «{{ category }}»{% endif %}.</p></div>
 <form method="get" class="sc-select"><label for="category">Профессия</label><select id="category" name="category" onchange="this.form.submit()"><option value="">Все профессии</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></form></div>
-<div class="map-insights" aria-label="Главное по выбранной выборке">{% for insight in map_insights %}<article><h3>{{ insight.title }}</h3>{% if insight.city %}<span class="insight-city">{{ insight.city }}</span>{% endif %}<strong>{{ insight.value }}</strong></article>{% endfor %}</div>
-<div class="market-switch"><button type="button" aria-pressed="true">Сравнение</button><button type="button" aria-pressed="false">Карта России</button></div>
-<div class="sc-mapwrap"><div class="market-plot"><h3>Вакансии и медианная зарплата</h3>
+<div class="map-tools">
+<div class="market-switch"><button type="button" aria-pressed="false">Диаграмма</button><button type="button" aria-pressed="true">Карта России</button></div>
+<div class="map-metrics" role="group" aria-label="Показатель карты"><button type="button" aria-pressed="true">Вакансии</button><button type="button" aria-pressed="false">Медианная зарплата</button></div>
+</div>
+<div class="sc-mapwrap"><div class="market-plot" hidden><h3>Вакансии и медианная зарплата</h3>
 <p>Зарплата, ₽ в месяц</p><div id="salary-plot"></div>
 <p class="axis-name">Количество вакансий</p><div id="city-index"></div>
 <small>Источник · hh.ru · {{ points|sum(attribute='count') }} вакансий. На графике показаны города с данными о зарплате.</small></div><div id="city-map" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
@@ -50,4 +42,4 @@
 </div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='vendor/leaflet/leaflet.js') }}"></script><script src="{{ url_for('static',filename='js/home_map.js') }}"></script><script src="{{ url_for('static',filename='js/city-brief.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='vendor/leaflet/leaflet.js') }}"></script><script src="{{ url_for('static',filename='js/home_map.js') }}?v=4"></script>{% endblock %}

@@ -6,12 +6,8 @@
     const panel = document.getElementById("city-panel");
     const specialization = container.dataset.mode === "specialization";
     const SCALE = 1000;
-    const SHARE_COLORS = ["#87cef5","#58bef5","#349ce0","#187dc9","#145ca2","#112d46"];
-    const COEFFICIENT_COLORS = ["#667c90","#88a7bf","#aac6dc","#d6eafa","#63c5fb","#167dc6","#123e68"];
-    const COLORS = specialization ? COEFFICIENT_COLORS : SHARE_COLORS;
-    const maxShare = Math.max(...points.map((p) => p.share), 1);
-    const maxCount = Math.max(...points.map((p) => p.count), 1);
-    const radius = (count) => 9 + 6 * Math.sqrt(count / maxCount);
+    const COLORS = ["#54bafa","#2386dc","#105ba8","#0b345f"];
+    const maxCount = Math.max(1, ...points.map(point => point.count));
     const rad = Math.PI / 180;
     const [lat1, lat2, lat0, lon0] = [52 * rad, 64 * rad, 60 * rad, 100 * rad];
     const n = (Math.sin(lat1) + Math.sin(lat2)) / 2;
@@ -22,7 +18,6 @@
         const r = rho(lat * rad);
         return L.latLng((rho(lat0) - r * Math.cos(theta)) * SCALE, r * Math.sin(theta) * SCALE);
     }
-    const position = (p) => specialization ? (Math.log2(Math.max(p.coefficient, 0.5)) + 1) / 2 : p.share / maxShare;
     function colorFor(pos) {
         const place = Math.min(Math.max(pos, 0), 1) * (COLORS.length - 1);
         const low = Math.floor(place), high = Math.min(low + 1, COLORS.length - 1);
@@ -78,6 +73,7 @@
     const select = (marker, point) => {
         if (selected) selected.setStyle({ weight: 2, color: "#ffffff" });
         selected = marker;
+        marker.bringToFront();
         marker.setStyle({ weight: 4, color: "#203344" });
         showCity(point);
         document.querySelectorAll("[data-plot-city]").forEach(button => {
@@ -85,8 +81,8 @@
         });
     };
     const markers = [...points].sort((a, b) => b.count - a.count).map((point) => {
-        const color = point.count ? colorFor(position(point)) : "#c5ccd3";
-        const marker = L.circleMarker(project(point.lon, point.lat), { radius: radius(point.count), weight: 2, color: "#ffffff", fillColor: color, fillOpacity: 0.7 })
+
+        const marker = L.circleMarker(project(point.lon, point.lat), { radius: 8, weight: 2, color: "#ffffff", fillColor: COLORS[0], fillOpacity: 0.7 })
             .bindTooltip(point.city, { direction: "top", offset: [0, -4], className: "map-tooltip", opacity: 1 }).addTo(map);
         marker.on("click", () => select(marker, point));
         const target=marker.getElement();if(target){target.setAttribute('role','button');target.setAttribute('tabindex','0');target.setAttribute('aria-label',point.city);target.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(marker,point);}});}
@@ -95,16 +91,43 @@
     const legend = L.control({ position: "bottomleft" });
     legend.onAdd = () => {
         const box = L.DomUtil.create("div", "map-legend");
-        box.append(el("b", specialization ? "Цвет - специализация города" : "Цвет - доля вакансий в выборке"));
-        const bar = el("div", undefined, "map-legend-bar");
-        bar.style.background = "linear-gradient(to right," + COLORS.join(",") + ")";
-        box.append(bar);
-        const scale = el("div", undefined, "map-legend-scale");
-        (specialization ? ["реже", "как везде", "чаще"] : ["меньше", "", "больше"]).forEach((t) => scale.append(el("span", t)));
-        box.append(scale, el("b", "Размер точки - количество вакансий", "map-legend-title"));
+        box.setAttribute("aria-live","polite");
         L.DomEvent.disableClickPropagation(box);return box;
     };
     legend.addTo(map);
+    const metrics = document.querySelector(".map-metrics");
+    const metricButtons = metrics.querySelectorAll("button");
+    function setMetric(pay) {
+        const value = p => pay ? p.median : p.count;
+        const values = points.map(value).filter(v => v > 0);
+        const min = Math.min(...values), max = Math.max(...values);
+        const label = v => v.toLocaleString("ru-RU") + (pay ? " ₽" : "");
+        for (const [marker,p] of markers) {
+            const v = value(p);
+            const fraction = !v ? 0 : max === min ? 1 : (v-min)/(max-min);
+            marker.setRadius(v ? 7 + 10*Math.sqrt(fraction) : 5);
+            marker.setStyle({fillColor:v ? colorFor(fraction) : "#8294a4",fillOpacity:.9});
+            const tip = p.city + " · " + (pay ? p.typical || "Нет зарплат" : p.vacancies);
+            marker.setTooltipContent(el("span",tip));
+            marker.getElement()?.setAttribute("aria-label",tip);
+        }
+        const box = legend.getContainer();
+        const scale = el("div",undefined,"map-legend-scale");
+        if (values.length) scale.append(el("span",label(min)),el("span",label(max)));
+        const bar = el("div",undefined,"map-legend-bar");
+        bar.style.background = "linear-gradient(90deg,"+COLORS.join(",")+")";
+        box.replaceChildren(el("b",pay ? "Медиана, ₽ в месяц" : "Число вакансий"));
+        if (values.length) box.append(bar,scale);
+        else box.append(el("span","Нет данных"));
+        box.append(el("small","Источник · hh.ru"));
+        metricButtons[0].setAttribute("aria-pressed",!pay);
+        metricButtons[1].setAttribute("aria-pressed",pay);
+        if (selected) selected.bringToFront();
+    }
+    metricButtons[0].onclick = () => setMetric(false);
+    metricButtons[1].onclick = () => setMetric(true);
+    setMetric(false);
+
     fetch(container.dataset.outline).then((r) => r.json()).then((outline) => {
         const shape = L.geoJSON(outline, { interactive: false, coordsToLatLng: (co) => project(co[0], co[1]),
             style: { className: "country", color: "#8595ae", weight: 1.2, fillColor: "#ced8e6", fillOpacity: 1 } }).addTo(map).bringToBack();
@@ -162,6 +185,7 @@
     } else plot.textContent = "Нет сопоставимых зарплат";
     function switchView(useMap) {
         graph.hidden = useMap;
+        metrics.hidden = !useMap;
         container.hidden = !useMap;
         tabs[0].setAttribute("aria-pressed",!useMap);
         tabs[1].setAttribute("aria-pressed",useMap);
@@ -172,7 +196,7 @@
     }
     tabs[0].onclick = () => switchView(false);
     tabs[1].onclick = () => switchView(true);
-    switchView(!paid.length);
+    switchView(true);
     if (markers.length) select(...markers[0]);
     if (window.ResizeObserver) new ResizeObserver(()=>map.invalidateSize({pan:false})).observe(container);
 })();
