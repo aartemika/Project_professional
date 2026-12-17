@@ -6,8 +6,8 @@
     const panel = document.getElementById("city-panel");
     const specialization = container.dataset.mode === "specialization";
     const SCALE = 1000;
-    const SHARE_COLORS = ["#ab98ce", "#9381bd", "#7863a4", "#614888", "#443364", "#182a47"];
-    const COEFFICIENT_COLORS = ["#98551d", "#d49959", "#ffda9f", "#f7f4ed", "#b9a6d8", "#7761a5", "#402c68"];
+    const SHARE_COLORS = ["#87cef5","#58bef5","#349ce0","#187dc9","#145ca2","#112d46"];
+    const COEFFICIENT_COLORS = ["#667c90","#88a7bf","#aac6dc","#d6eafa","#63c5fb","#167dc6","#123e68"];
     const COLORS = specialization ? COEFFICIENT_COLORS : SHARE_COLORS;
     const maxShare = Math.max(...points.map((p) => p.share), 1);
     const maxCount = Math.max(...points.map((p) => p.count), 1);
@@ -71,6 +71,7 @@
         panel.append(actions);
     }
 
+    let countryLayer;
     const map = L.map(container, { crs: L.CRS.Simple, minZoom: -4, maxZoom: 3, zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: false });
     map.fitBounds(L.latLngBounds(points.map((p) => project(p.lon, p.lat))).pad(0.4));
     let selected = null;
@@ -79,6 +80,9 @@
         selected = marker;
         marker.setStyle({ weight: 4, color: "#203344" });
         showCity(point);
+        document.querySelectorAll("[data-plot-city]").forEach(button => {
+            button.setAttribute("aria-pressed", button.dataset.plotCity === point.city);
+        });
     };
     const markers = [...points].sort((a, b) => b.count - a.count).map((point) => {
         const color = point.count ? colorFor(position(point)) : "#c5ccd3";
@@ -114,8 +118,61 @@
         for (let lon = 20; lon <= 200; lon += 20) {
             L.polyline([project(lon, 35), project(lon, 83)], grid).addTo(map).bringToBack();
         }
-        map.fitBounds(shape.getBounds(), { padding: [12, 12], animate: false });
+        countryLayer = shape;
+        if (!container.hidden) map.fitBounds(shape.getBounds(), { padding: [12, 12], animate: false });
     });
+    const plot = document.getElementById("salary-plot");
+    const graph = plot.parentElement;
+    const tabs = document.querySelectorAll(".market-switch button");
+    const bounds = shapeBounds => map.fitBounds(shapeBounds, {padding:[12,12], animate:false});
+    const paid = markers.filter(([,p]) => p.count && p.median > 0);
+    const fmt = n => n.toLocaleString("ru-RU");
+    if (paid.length) {
+        const salaries = paid.map(([,p]) => p.median);
+        const low = Math.max(0, Math.floor(Math.min(...salaries)/10000)*10000 - 10000);
+        const step = Math.ceil((Math.max(...salaries)-low+1)/20000)*5000;
+        const unit = 10 ** Math.max(0, Math.floor(Math.log10(maxCount/4)));
+        const max = Math.ceil(maxCount/(4*unit))*4*unit;
+        for (let i=0; i<=4; i++) {
+            const y = el("span",fmt(low+i*step),"plot-y");
+            const x = el("span",fmt(max*i/4),"plot-x");
+            y.style.bottom = x.style.left = i*25+"%";
+            plot.append(x,y);
+        }
+        for (const [marker,p] of paid) {
+            const dot = el("button","","plot-dot");
+            dot.classList.toggle("near-left",p.count < max/2);
+            dot.classList.toggle("near-top",p.median > low+3.4*step);
+            dot.style.left = 100*p.count/max+"%";
+            dot.style.bottom = 100*(p.median-low)/(4*step)+"%";
+            const key = el("button",p.city,"plot-key");
+            const tip = p.city+" · "+p.vacancies+" · "+p.typical;
+            for (const button of [dot,key]) {
+                button.type = "button";
+                button.dataset.plotCity = p.city;
+                button.title = tip;
+                button.setAttribute("aria-label",tip);
+                button.onclick = () => select(marker,p);
+                button.onfocus = button.onmouseenter = () => dot.classList.add("emphasis");
+                button.onblur = button.onmouseleave = () => dot.classList.remove("emphasis");
+            }
+            plot.append(dot);
+            document.getElementById("city-index").append(key);
+        }
+    } else plot.textContent = "Нет сопоставимых зарплат";
+    function switchView(useMap) {
+        graph.hidden = useMap;
+        container.hidden = !useMap;
+        tabs[0].setAttribute("aria-pressed",!useMap);
+        tabs[1].setAttribute("aria-pressed",useMap);
+        if (useMap) {
+            map.invalidateSize();
+            if (countryLayer) bounds(countryLayer.getBounds());
+        }
+    }
+    tabs[0].onclick = () => switchView(false);
+    tabs[1].onclick = () => switchView(true);
+    switchView(!paid.length);
     if (markers.length) select(...markers[0]);
     if (window.ResizeObserver) new ResizeObserver(()=>map.invalidateSize({pan:false})).observe(container);
 })();

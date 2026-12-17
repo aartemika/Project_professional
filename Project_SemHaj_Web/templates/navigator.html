@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
+{% block styles %}{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/preferences.css') }}?v=preferences3">{% endif %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
 <h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
 <div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
@@ -28,8 +28,9 @@
 <div class="nv-pick"><div class="nv-field"><label for="city-a">Город</label><select id="city-a"></select></div><div class="nv-field"><label for="city-b">Сравнить с</label><select id="city-b"></select></div></div></div>
 <div class="wm-charts" id="overview-charts" hidden></div><div class="nv-cards" id="overview-cards"></div></section></section>
 
-<section id="rank-box" hidden>
-<div class="nv-panel"><h2>Насколько это важно</h2><div class="nv-weights" id="weights-grid"></div></div>
+<section id="rank-box" hidden>
+{% if not analysis %}{% include 'preferences.html' %}{% endif %}
+<div class="nv-panel" {% if not analysis and not business %}hidden{% endif %}><h2>Насколько это важно</h2><div class="nv-weights" id="weights-grid"></div></div>
 {% if not analysis %}<div id="seeker-action" {% if business %}hidden{% endif %}>
 <button type="submit" form="direction-form" class="btn btn-primary">Подобрать город</button>
 </div>
@@ -62,4 +63,4 @@
 <script id="rating-data" data-section="{{ 'analysis' if analysis else 'selection' }}" type="application/json">{{ data|tojson }}</script>
 <script id="profiles-data" type="application/json">{{ profiles|tojson }}</script>
 {% endblock %}
-{% block scripts %}{% if not analysis %}<script src="{{ url_for('static',filename='js/navigator-field.js') }}"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}"></script>{% endblock %}
+{% block scripts %}{% if not analysis %}<script src="{{ url_for('static',filename='js/preferences.js') }}?v=preferences3"></script><script src="{{ url_for('static',filename='js/navigator-field.js') }}?v=preferences3"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}?v=preferences4"></script>{% endblock %}

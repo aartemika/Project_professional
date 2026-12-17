@@ -67,6 +67,7 @@ class SearchSnapshot:
     results: list[CityResult]
     alternative: list[CityResult] | None = None
     lock: Lock = field(default_factory=Lock)
+    extensions: dict = field(default_factory=dict)
 
 
 _snapshots = OrderedDict()
@@ -125,3 +126,47 @@ def industry_option(snapshot, salary, tolerance, search):
     if meaningful(len(before), len(after), len(results), len(after)):
         return recommendation("sector", filters.sector, "", len(before), len(after))
     return None
+
+def work_options(snapshot, salary, tolerance, search):
+    """Проверяем только добавляемый вариант. Не суммируем пересекающиеся выдачи."""
+    prefs = snapshot.filters.preferences
+    if not snapshot.results or any(not r.hh_complete for r in snapshot.results):
+        return []
+    floor = max(0, salary - tolerance)
+
+    def keys(rows):
+        return {(r.city, v.identifier) for r in rows for v in r.vacancies
+                if v.source == "hh.ru" and v.identifier and
+                (not salary or v.monthly_net is not None and v.monthly_net >= floor)}
+
+    before = keys(snapshot.results)
+    if len(before) >= 12 * len(snapshot.results):
+        return []
+    choices = [
+        ("formats", "work_format", "ON_SITE", "Рассмотреть также работу на месте работодателя"),
+        ("employment", "employment_form", "FULL", "Добавить полную занятость"),
+        ("hours", "hours", "8 часов", "Рассмотреть также рабочий день 8 часов"),
+    ]
+    items = []
+    for field_name, kind, value, caption in choices:
+        current = getattr(prefs, field_name)
+        if not current or value in current:
+            continue
+        with snapshot.lock:
+            if kind not in snapshot.extensions:
+                if not _alternative_slots.acquire(blocking=False):
+                    break
+                try:
+                    only_new = replace(prefs, **{field_name: (value,)})
+                    snapshot.extensions[kind] = search(replace(snapshot.filters, preferences=only_new),
+                                                       [r.city for r in snapshot.results])
+                finally:
+                    _alternative_slots.release()
+        rows = snapshot.extensions[kind]
+        if {r.city for r in rows} != {r.city for r in snapshot.results} or any(not r.hh_complete for r in rows):
+            continue
+        after = before | keys(rows)
+        if len(after) > len(before):
+            item = recommendation(kind, current, current + (value,), len(before), len(after))
+            items.append(dict(item, preference=True, caption=caption))
+    return sorted(items, key=lambda x: -x["gain"])

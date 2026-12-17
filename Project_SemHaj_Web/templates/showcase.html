@@ -3,9 +3,9 @@
 {% block content %}
 <section class="sc-hero">
 <div class="home-intro">
-<h1>Выберите город для работы<br class="workmetr-hero-break"> на ваших условиях</h1>
-<p class="workmetr-hero-description">Сопоставьте предлагаемые зарплаты и спрос на специалистов в городах России.</p>
-<div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}">Подобрать город</a><a class="sc-btn sc-btn-ghost" href="#map">Смотреть карту</a></div>
+<h1>Где лучше работать<br>по вашей профессии?</h1>
+<p class="workmetr-hero-description">Сравните зарплаты и спрос на специалистов в городах России. Подберите город для работы и переезда.</p>
+<div class="sc-hero-actions"><a class="sc-btn" href="{{ url_for('showcase.navigator_page') }}">Подобрать город</a><a class="sc-btn sc-btn-ghost" href="{{ url_for('showcase.analysis_page') }}">Анализ рынка труда</a></div>
 </div>
 {% if refs.cities %}
 <form class="city-start" method="get" action="{{ url_for('showcase.analysis_page') }}">
@@ -23,16 +23,20 @@
 
 
 <section class="sc-section" id="map">
-<div class="sc-head"><div><h2 class="sc-display">Карта рынка труда</h2>
-<p>Выберите город на карте, чтобы изучить показатели{% if category %} сферы «{{ category }}»{% endif %}.</p></div>
+<div class="sc-head"><div><h2 class="sc-display">Рынок труда по городам</h2>
+<p>Сравните число вакансий и медианные зарплаты{% if category %} сферы «{{ category }}»{% endif %}.</p></div>
 <form method="get" class="sc-select"><label for="category">Профессия</label><select id="category" name="category" onchange="this.form.submit()"><option value="">Все профессии</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></form></div>
 <div class="map-insights" aria-label="Главное по выбранной выборке">{% for insight in map_insights %}<article><h3>{{ insight.title }}</h3>{% if insight.city %}<span class="insight-city">{{ insight.city }}</span>{% endif %}<strong>{{ insight.value }}</strong></article>{% endfor %}</div>
-<div class="sc-mapwrap"><div id="city-map" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
+<div class="market-switch"><button type="button" aria-pressed="true">Сравнение</button><button type="button" aria-pressed="false">Карта России</button></div>
+<div class="sc-mapwrap"><div class="market-plot"><h3>Вакансии и медианная зарплата</h3>
+<p>Зарплата, ₽ в месяц</p><div id="salary-plot"></div>
+<p class="axis-name">Количество вакансий</p><div id="city-index"></div>
+<small>Источник · hh.ru · {{ points|sum(attribute='count') }} вакансий. На графике показаны города с данными о зарплате.</small></div><div id="city-map" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
 <script id="map-data" type="application/json">{{ points|tojson }}</script>
 </section>
 
 <section class="sc-section">
-<h2 class="sc-display">Чем славится каждый город</h2>
+<h2 class="sc-display">Специализация городов</h2>
 <p class="sc-sub">Какие профессии занимают в городе большую долю вакансий, чем в среднем по всем городам.</p>
 <div class="sc-cities">{% for c in specialties %}<article class="sc-city"><h3>{{ c.city }}</h3>
 <ul>{% for i in c['items'] %}<li><span>{{ i.category }}</span><div class="sc-share here"><span>В этом городе</span><i style="width:100%"></i><b>{{ i.share }}</b></div><div class="sc-share"><span>В среднем</span><i style="width:{{ i.average_width }}%"></i><b>{{ i.average }}</b></div></li>{% else %}<li>В выборке нет выраженной специализации.</li>{% endfor %}</ul>
@@ -41,7 +45,7 @@
 
 <section class="sc-section">
 <div class="sc-cta">
-<a href="{{ url_for('showcase.navigator_page', category=category) }}" class="sc-cta-main"><b>Подобрать город под себя</b><span>Укажите зарплату и опыт, настройте, что для вас важнее, и сравните города.</span></a>
+<a href="{{ url_for('showcase.navigator_page', category=category) }}" class="sc-cta-main"><b>Подобрать город под себя</b><span>Укажите зарплату и опыт, выберите условия работы, и сравните города.</span></a>
 <a href="{{ url_for('pages.index', category=category) }}"><b>Подробная аналитика</b><span>Таблицы, графики и PDF-отчёт.</span></a>
 </div>
 </section>

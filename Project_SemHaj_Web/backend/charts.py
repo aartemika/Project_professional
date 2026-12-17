@@ -4,7 +4,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
 matplotlib.rcParams["font.sans-serif"] = ["Segoe UI", "DejaVu Sans"]
-INK, MUTED, ACCENT, PALE = "#203344", "#647483", "#176b83", "#c9d6df"
+INK, MUTED, ACCENT, PALE = "#112d46", "#415d75", "#1866b4", "#9fd8fa"
 
 COORDINATES = {"Владивосток": (131.89, 43.12), "Москва": (37.62, 55.75), "Санкт-Петербург": (30.32, 59.94),
                "Казань": (49.11, 55.8), "Нижний Новгород": (44.0, 56.3),

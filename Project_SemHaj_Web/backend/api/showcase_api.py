@@ -4,9 +4,10 @@ from dataclasses import replace
 from secrets import token_urlsafe
 from flask import Blueprint, current_app, render_template, request, jsonify, abort, redirect, url_for, session
 from .auth_api import browsing_allowed
+from .. import preferences as prefs
 from ..directions import Filters, MAX_DIRECTION_LENGTH, jobs, sectors
 from ..recognition import recognize
-from .live_city_search import compare_cities, rating_rows, HH_PAGES, SUPERJOB_PAGES, PAGE_SIZE, MIN_SALARIES
+from .live_city_search import compare_cities, preview_cities, rating_rows, HH_PAGES, SUPERJOB_PAGES, PAGE_SIZE, MIN_SALARIES
 from . import search_recommendations as recommendations
 from .pages_api import selection, map_points
 from ..services import references
@@ -36,7 +37,7 @@ def panorama() -> str:
         value = salary.get(point["city"])
         points.append({**point, **notes.get(point["city"], {"badge": "", "famous": [], "paid": []}),
             "vacancies": plural(point["count"], "вакансия", "вакансии", "вакансий"),
-            "typical": money(value) if value else ""})
+            "median": value, "typical": money(value) if value else ""})
     insights = []
     total = sum(r['count'] for r in rows)
     if total:
@@ -75,7 +76,7 @@ def navigator_page() -> str:
         profiles=city_profiles(), category=category, experience=experience, experience_options=EXPERIENCE,
         refs=references(), analysis=False, business=business, directions=choices,
         keyword=request.args.get("keyword", "")[:MAX_DIRECTION_LENGTH] if not business else "",
-        direction_length=MAX_DIRECTION_LENGTH)
+        prefs=prefs, direction_length=MAX_DIRECTION_LENGTH)
 
 
 @bp.get("/navigator/recognize")
@@ -93,7 +94,7 @@ def parse_direction():
 @browsing_allowed
 def search_direction():
     try:
-        filters = Filters(job=request.form.get("job", ""), sector=request.form.get("sector", ""),
+        filters = Filters(preferences=prefs.Preferences.parse(request.form), job=request.form.get("job", ""), sector=request.form.get("sector", ""),
                           experience=request.form.get("experience", ""), job_text=request.form.get("job_text", ""))
     except ValueError:
         abort(400, description="Уточните профессию или отрасль")
@@ -109,7 +110,7 @@ def search_direction():
         results = compare_cities(filters, references()["cities"])
     details = render_template("live_navigator.html", keyword=filters.label, by_title=bool(filters.job_text), results=results,
                               hh_limit=HH_PAGES * PAGE_SIZE, sj_limit=SUPERJOB_PAGES * PAGE_SIZE,
-                              min_salaries=MIN_SALARIES)
+                              min_salaries=MIN_SALARIES, hh_only=filters.preferences != prefs.Preferences())
     token = (request.form["snapshot"] if previous and filters == previous.filters
              else recommendations.remember(owner, recommendations.SearchSnapshot(filters, results)))
     return jsonify(rows=rating_rows(results), details=details, snapshot=token,
@@ -130,7 +131,9 @@ def recommend_search():
     items = recommendations.salary_options(snapshot.results, salary, tolerance)
     if request.form.get("industry") == "1":
         broader = recommendations.industry_option(snapshot, salary, tolerance, compare_cities)
-        items = [broader] if broader else []
+        items = recommendations.work_options(snapshot, salary, tolerance, preview_cities)
+        if broader:
+            items.append(broader)
     return jsonify(items=items)
 
 

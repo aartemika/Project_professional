@@ -80,7 +80,7 @@ def test_filters_and_ranking_inputs(app, monkeypatch):
         return items, len(items), False, datetime.now().astimezone()
 
     def sj_page(keyword, city, page, **args):
-        assert keyword == "Юрист" and args["experience"] == 2
+        assert keyword in ("Юрист", "юрисконсульт") and args["experience"] == 2
         items = [{"id": i, "profession": title, "firm_name": firm, "town": {"title": city},
                   "client": {"industry": [{"title": industry}] if industry else []},
                   "catalogues": [{"title": "Банк"}], "experience": {"id": exp}}
@@ -103,7 +103,7 @@ def test_filters_and_ranking_inputs(app, monkeypatch):
         assert response.status_code == 200 and "+1 после сверки" in response.json["details"]
         assert len(calls) == 2
         for args in calls:
-            assert args["roles"] == ("146",) and args["industries"] == ("43.647",)
+            assert args["roles"] == ("146", "145") and args["industries"] == ("43.647",)
             assert args["experience"] == "between1And3"
         for row in response.json["rows"]:
             assert row["count"] == 6 and row["salary"] == 80000 and row["remote"] == 40
@@ -122,7 +122,7 @@ def test_hh_parameters(monkeypatch):
     monkeypatch.setattr(hh_client, "cached_request", capture)
     for filters in [Filters("146"), Filters(sector="43.647"), Filters("18", "construction"), Filters("web", "11.459")]:
         live_city_search.compare_city(filters, "Москва", False)
-    assert requests[0]["professional_role"] == ["146"] and "industry" not in requests[0]
+    assert requests[0]["professional_role"] == ["146", "145"] and "industry" not in requests[0]
     assert requests[1]["industry"] == ["43.647"] and "professional_role" not in requests[1]
     assert requests[2]["professional_role"] == ["18"] and len(requests[2]["industry"]) == 8
     assert requests[3]["search_field"] == ["name"] and requests[3]["industry"] == ["11.459"]
@@ -224,3 +224,26 @@ def test_rotation_pay_uses_full_cycle_and_keeps_source_salary(app, monkeypatch):
     with app.test_request_context():
         html = render_template("live_navigator.html", keyword="Тренер", results=[result])
     assert "841 500 ₽ · за вахту · на руки" in html and "213 443 ₽" in html
+
+def test_extended_jobs_and_specializations():
+    from backend.directions import jobs
+    for key, job in jobs.items():
+        assert live_city_search.search_terms(Filters(key))
+        assert live_city_search.confirmed_job({"profession": job.label}, key), key
+    for key, title in [("96", "Backend-разработчик"), ("96", "Backend developer"), ("146", "Юрисконсульт"),
+                       ("builder", "Каменщик"), ("engineer", "Инженер-механик"),
+                       ("124", "QA engineer"), ("64-0", "Медсестра")]:
+        assert live_city_search.confirmed_job({"profession": title}, key)
+    assert not live_city_search.confirmed_job({"profession": "Java-разработчик"}, "python")
+    assert not live_city_search.confirmed_job({"profession": "Помощник юриста"}, "146")
+
+
+def test_city_search_checks_all_1758_hh_matches(monkeypatch):
+    def page(keyword, city, page, **args):
+        assert not keyword and args["roles"] == ("96",)
+        rows = [dict(hh_item(str(i)), name="Backend-разработчик", professional_roles=[{"id": "96"}])
+                for i in range(page * 100, min(1758, (page + 1) * 100))]
+        return rows, 1758, page < 17, datetime.now().astimezone()
+    monkeypatch.setattr(hh_client, "vacancy_page", page)
+    result = live_city_search.compare_city(Filters("96"), "Казань", False)
+    assert result.hh_complete and result.count == 1758

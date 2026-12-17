@@ -2,7 +2,7 @@
 
 import re
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -10,13 +10,14 @@ from statistics import median
 from urllib.error import URLError
 
 from .. import hh_client
-from ..directions import Filters, jobs, sectors, INDUSTRIES, SECTOR_NAMES, JOB_NAMES
+from ..preferences import Preferences, skill_match, matches_conditions, condition_text
+from ..directions import Filters, jobs, sectors, INDUSTRIES, SECTOR_NAMES, job_phrases
 from ..rotation_salary import rotation_monthly_salary
 from ..showcase import EXPERIENCE
 from . import superjob_api
 
 PAGE_SIZE = 100
-HH_PAGES = 5
+HH_PAGES = hh_client.MAX_RESULTS // PAGE_SIZE
 SUPERJOB_PAGES = 2
 MIN_SALARIES = 5
 ROTATION_DETAIL_LIMIT = 4
@@ -46,6 +47,9 @@ class Vacancy:
     identifier: str = ""
     salary_details: str = ""
     salary_estimated: bool = False
+    terms: str = ""
+    only_remote: bool = False
+    attributes: tuple = ()
 
 
 @dataclass
@@ -63,6 +67,12 @@ class CityResult:
     received_at: datetime | None = None
     hh_note: str = ""
     sj_note: str = ""
+    preferences: Preferences = Preferences()
+    skill_sample: int = 0
+    skill_hits: int = 0
+    remote_only: int = 0
+    market: "CityResult | None" = None
+    fit_rate: float | None = None
 
     @property
     def count(self) -> int:
@@ -138,7 +148,7 @@ def aircraft_designer_title(title: str) -> bool:
 TITLE_MATCHERS = {"swimming": swimming_title, "aircraft-designer": aircraft_designer_title}
 
 
-def load_hh(filters: Filters, city: str, result: CityResult) -> None:
+def load_hh(filters: Filters, city: str, result: CityResult, *, preview=False) -> None:
     job = jobs.get(filters.job)
     sector = sectors.get(filters.sector)
     keyword = job.title if job else filters.job_text
@@ -155,58 +165,94 @@ def load_hh(filters: Filters, city: str, result: CityResult) -> None:
     experience = HH_EXPERIENCE.get(filters.experience, "")
     seen = set()
     more = False
-    totals = set()
     rotation_details_left = ROTATION_DETAIL_LIMIT
-    for page in range(HH_PAGES):
-        try:
-            items, total, more, timestamp = hh_client.vacancy_page(
-                keyword, city, page, page_size=PAGE_SIZE, title_only=True,
-                roles=roles, industries=sector.ids if sector else (), experience=experience
-            )
-        except hh_client.HeadHunterError as error:
-            result.hh_note = str(error)
+    prefs = result.preferences = filters.preferences
+    detail_budget = 8 if prefs.skills and not preview else 0
+    # Для сочетания стажировок с другими типами нужны два независимых запроса.
+    branches = list(prefs.queries())
+    complete = True
+    for conditions in branches:
+        branch_ids = set()
+        totals = set()
+        branch_complete = False
+        for page in range(1 if preview else HH_PAGES):
+            try:
+                items, total, more, timestamp = hh_client.vacancy_page(
+                    keyword, city, page, page_size=PAGE_SIZE, title_only=True,
+                    roles=roles, industries=sector.ids if sector else (), experience=experience,
+                    **({"conditions": conditions} if conditions else {})
+                )
+            except hh_client.HeadHunterError as error:
+                result.hh_note = str(error)
+                break
+            totals.add(total)
+            result.hh_total = total
+            result.received_at = min(result.received_at, timestamp) if result.received_at else timestamp
+            for item in items:
+                identifier = item.get("id")
+                if identifier:
+                    branch_ids.add(identifier)
+                if not identifier or identifier in seen:
+                    continue
+                if not matches_conditions(item, conditions):
+                    continue
+                seen.add(identifier)
+                if title_matcher and not title_matcher(item.get("name") or ""):
+                    continue
+                if roles and not any(str(role.get("id")) in roles for role in item.get("professional_roles") or []):
+                    continue
+                if experience and (item.get("experience") or {}).get("id") != experience:
+                    continue
+                row = hh_client.vacancy_row(item)
+                if words(row["city"]) != words(city):
+                    continue
+                amount = monthly_salary(item)
+                estimated = False
+                detailed = None
+                if rotation_candidate(item):
+                    amount = rotation_monthly_salary(item)
+                    if amount is None and rotation_details_left and not item.get("description"):
+                        rotation_details_left -= 1
+                        try:
+                            detailed = hh_client.vacancy_details(str(identifier))
+                        except hh_client.HeadHunterError:
+                            rotation_details_left = 0
+                        else:
+                            original, updated = item["salary_range"], detailed.get("salary_range") or {}
+                            if all(original.get(key) == updated.get(key) for key in ("from", "to", "currency", "gross")):
+                                amount = rotation_monthly_salary(detailed)
+                    estimated = amount is not None
+                only_remote = {x.get("id") for x in item.get("work_format") or []} == {"REMOTE"}
+                if only_remote:
+                    result.remote_only += 1
+                if prefs.skills:
+                    if detailed is None and not item.get("key_skills") and detail_budget:
+                        detail_budget -= 1
+                        try:
+                            detailed = hh_client.vacancy_details(str(identifier))
+                        except hh_client.HeadHunterError:
+                            detail_budget = 0
+                    match = skill_match(detailed or item, prefs.skills)
+                    if match is not None:
+                        result.skill_sample += 1
+                        result.skill_hits += int(match)
+                result.vacancies.append(Vacancy(
+                    "hh.ru", row["name"], (item.get("employer") or {}).get("name") or "",
+                    row["city"], row["link"], row["salary"], amount, work_format(item), str(identifier),
+                    row["salary_details"], estimated, condition_text(item), only_remote,
+                    (tuple(x["id"] for x in item.get("work_format") or [] if x.get("id")),
+                     (item.get("employment_form") or {}).get("id"), item.get("internship"),
+                     tuple(x["id"] for x in item.get("working_hours") or [] if x.get("id"))),
+                ))
+            if not more:
+                branch_complete = len(totals) == 1 and len(branch_ids) == total
+                break
+        complete &= branch_complete
+        if result.hh_note:
             break
-        totals.add(total)
-        result.hh_total = total
-        result.received_at = min(result.received_at, timestamp) if result.received_at else timestamp
-        for item in items:
-            identifier = item.get("id")
-            if not identifier or identifier in seen:
-                continue
-            seen.add(identifier)
-            if title_matcher and not title_matcher(item.get("name") or ""):
-                continue
-            if roles and not any(str(role.get("id")) in roles for role in item.get("professional_roles") or []):
-                continue
-            if experience and (item.get("experience") or {}).get("id") != experience:
-                continue
-            row = hh_client.vacancy_row(item)
-            if words(row["city"]) != words(city):
-                continue
-            amount = monthly_salary(item)
-            estimated = False
-            if rotation_candidate(item):
-                amount = rotation_monthly_salary(item)
-                if amount is None and rotation_details_left and not item.get("description"):
-                    rotation_details_left -= 1
-                    try:
-                        detailed = hh_client.vacancy_details(str(identifier))
-                    except hh_client.HeadHunterError:
-                        rotation_details_left = 0
-                    else:
-                        original, updated = item["salary_range"], detailed.get("salary_range") or {}
-                        if all(original.get(key) == updated.get(key) for key in ("from", "to", "currency", "gross")):
-                            amount = rotation_monthly_salary(detailed)
-                estimated = amount is not None
-            result.vacancies.append(Vacancy(
-                "hh.ru", row["name"], (item.get("employer") or {}).get("name") or "",
-                row["city"], row["link"], row["salary"], amount, work_format(item), str(identifier),
-                row["salary_details"], estimated,
-            ))
-        if not more:
-            result.hh_complete = len(totals) == 1 and len(seen) == total
-            break
-
+    result.hh_complete = complete
+    if len(branches) > 1 and result.hh_total is not None:
+        result.hh_total = len(seen)
     result.hh_count = len(result.vacancies)
     amounts = [vacancy.monthly_net for vacancy in result.vacancies if vacancy.monthly_net is not None]
     result.salary_count = len(amounts)
@@ -239,12 +285,28 @@ def confirmed_job(item, job):
     if not job:
         return True
     title = set(words(item.get("profession") or ""))
-    if title.intersection({"помощник", "ассистент"}) and job not in {"110", "15", "184"}:
+    if title.intersection({"помощник", "ассистент"}) and job not in {"110", "15", "184"} and not any(
+            words(jobs[job].label)[0] == token for token in ("ассистент", "помощник")):
         return False
-    phrases = jobs[job].label.split(", ") + JOB_NAMES.get(job, "").split("|")
+    phrases = job_phrases(job)
     if job in TITLE_MATCHERS:
         return TITLE_MATCHERS[job](item.get("profession") or "")
     return any(set(words(phrase)) <= title for phrase in phrases if phrase)
+
+
+def search_terms(filters):
+    if not filters.job:
+        return [filters.job_text]
+    if filters.job in TITLE_MATCHERS:
+        return ["плаванию" if filters.job == "swimming" else "конструктор"]
+    primary = jobs[filters.job].label.split(", ")[0]
+    terms = [primary]
+    for phrase in job_phrases(filters.job):
+        if not any(set(words(term)) <= set(words(phrase)) for term in terms):
+            terms.append(phrase)
+        if len(terms) == 3:
+            break
+    return terms
 
 
 def add_superjob(filters: Filters, city: str, result: CityResult, configured: bool) -> None:
@@ -257,69 +319,136 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
         result.sj_note = "Для сверки добавлений нужна полная выдача hh.ru."
         return
 
-    keyword = jobs[filters.job].label.split(", ")[0] if filters.job else filters.job_text
-    if filters.job == "swimming":
-        keyword = "плаванию"
-    if filters.job == "aircraft-designer":
-        keyword = "конструктор"
     experience = SJ_EXPERIENCE.get(filters.experience, 0)
     seen = set()
     # При отсутствии имени работодателя в hh.ru сверка всех дополнений невозможна.
     missing_hh_details = any(
         not employer_key(row.employer) or row.title == "Вакансия без названия" for row in result.vacancies
     )
-    for page in range(SUPERJOB_PAGES):
-        try:
-            items, _, more = superjob_api.vacancy_page(
-                keyword, city, page, page_size=PAGE_SIZE, title_only=True, experience=experience
-            )
-        except (URLError, OSError, ValueError) as error:
-            result.sj_note = superjob_api.superjob_error(error)
-            return
-        for item in items:
-            identifier = item.get("id")
-            if not identifier or identifier in seen:
-                continue
-            seen.add(identifier)
-            town = (item.get("town") or {}).get("title") or ""
-            if words(town) != words(city):
-                continue
-            if (not confirmed_industry(item, filters.sector) or not confirmed_job(item, filters.job)
-                    or (experience and (item.get("experience") or {}).get("id") != experience)):
-                result.unchecked += 1
-                continue
-            row = Vacancy("SuperJob", item.get("profession") or "", item.get("firm_name") or "",
-                          town, superjob_api.source_link(item), superjob_api.salary_label(item), identifier=str(identifier))
-            if missing_hh_details or not words(row.title) or not employer_key(row.employer):
-                result.unchecked += 1
-            elif any(same_opening(row, existing) for existing in result.vacancies):
-                result.duplicates += 1
-            else:
-                result.vacancies.append(row)
-                result.extra += 1
-        if not more:
-            return
-    result.sj_note = "Проверена часть выдачи SuperJob."
+    for keyword in search_terms(filters):
+        for page in range(SUPERJOB_PAGES):
+            try:
+                items, _, more = superjob_api.vacancy_page(
+                    keyword, city, page, page_size=PAGE_SIZE, title_only=True, experience=experience
+                )
+            except (URLError, OSError, ValueError) as error:
+                result.sj_note = superjob_api.superjob_error(error)
+                return
+            for item in items:
+                identifier = item.get("id")
+                if not identifier or identifier in seen:
+                    continue
+                seen.add(identifier)
+                town = (item.get("town") or {}).get("title") or ""
+                if words(town) != words(city):
+                    continue
+                if (not confirmed_industry(item, filters.sector) or not confirmed_job(item, filters.job)
+                        or (experience and (item.get("experience") or {}).get("id") != experience)):
+                    result.unchecked += 1
+                    continue
+                row = Vacancy("SuperJob", item.get("profession") or "", item.get("firm_name") or "",
+                              town, superjob_api.source_link(item), superjob_api.salary_label(item), identifier=str(identifier))
+                if missing_hh_details or not words(row.title) or not employer_key(row.employer):
+                    result.unchecked += 1
+                elif any(same_opening(row, existing) for existing in result.vacancies):
+                    result.duplicates += 1
+                else:
+                    result.vacancies.append(row)
+                    result.extra += 1
+            if not more:
+                break
+        else:
+            result.sj_note = "Проверена часть выдачи SuperJob."
 
 
 def compare_city(filters: Filters, city: str, use_superjob: bool) -> CityResult:
     result = CityResult(city, [])
     load_hh(filters, city, result)
-    add_superjob(filters, city, result, use_superjob)
+    if filters.preferences == Preferences():
+        add_superjob(filters, city, result, use_superjob)
     return result
+
+
+def preview_cities(filters, cities):
+    def check(city):
+        result = CityResult(city, [])
+        load_hh(filters, city, result, preview=True)
+        return result
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        return list(pool.map(check, cities))
+
+
+def market_and_matches(filters, city, use_superjob):
+    """Сохраняем точную выдачу для рекомендаций и общую для рейтинга."""
+    p = filters.preferences
+    if not (p.formats or p.employment or p.hours or p.education):
+        return compare_city(filters, city, use_superjob)
+    market = CityResult(city, [])
+    load_hh(replace(filters, preferences=Preferences(skills=p.skills)), city, market)
+    market.preferences = p
+    if market.hh_total is None or market.hh_total == 0:
+        return market
+    # Для обычных условий достаточно полей кратких объявлений. Первая страница
+    # фильтра уточняет пропуски. Образование доступно только через фильтр HH.
+    exact = CityResult(city, [])
+    load_hh(replace(filters, preferences=replace(p, skills=())), city, exact,
+            preview=not p.education)
+    confirmed = {v.identifier for v in exact.vacancies}
+    selected, others, ratios = [], [], []
+    hours = set(next(p.queries()).get("working_hours", ()))
+    unknown = 0
+    # Не подмешиваем в общий знаменатель объявления из целевой выдачи:
+    # при лимите страниц это искусственно повышало долю совпадений.
+    for v in market.vacancies:
+        formats, form, internship, durations = v.attributes
+        checks = []
+        if p.formats:
+            checks.append(bool(set(formats).intersection(p.formats)) if formats else None)
+        if p.employment:
+            options = []
+            if "internship" in p.employment:
+                options.append(internship)
+            if set(p.employment) - {"internship"}:
+                options.append(("PROJECT" if form == "SIDE_JOB" else form) in p.employment if form else None)
+            checks.append(True if any(options) else None if None in options else False)
+        if hours:
+            checks.append(bool(hours.intersection(durations)) if durations else None)
+        if v.identifier in confirmed:
+            checks = [True] * len(checks)
+        if p.education and False not in checks:
+            checks.append(True if v.identifier in confirmed else False if exact.hh_complete else None)
+        scored = [c for c in checks if c is not None]
+        if scored:
+            ratios.append(sum(scored) / len(scored))
+        if all(checks) or v.identifier in confirmed:
+            selected.append(v)
+        else:
+            others.append(v)
+            if False not in checks:
+                unknown += 1
+    market.vacancies = selected + others
+    market.fit_rate = sum(ratios) / len(ratios) if ratios else None
+    if unknown:
+        market.hh_complete = False
+        market.hh_note += f" Не все условия удалось проверить у {unknown} объявлений."
+    if exact.hh_total is None or (p.education and not exact.hh_complete):
+        market.hh_complete = False
+        market.hh_note += " Часть условий hh.ru не удалось подтвердить."
+    return replace(market, vacancies=selected, hh_count=len(selected), market=market)
 
 
 def compare_cities(filters: Filters, cities: list[str]) -> list[CityResult]:
     use_superjob = bool(superjob_api.secret_key())
     with ThreadPoolExecutor(max_workers=4) as executor:
-        results = list(executor.map(lambda city: compare_city(filters, city, use_superjob), cities))
+        results = list(executor.map(lambda city: market_and_matches(filters, city, use_superjob), cities))
     return sorted(results, key=lambda city: (city.hh_total is None, -city.count, city.city))
 
 
 def rating_rows(results: list[CityResult]) -> list[dict]:
     """Тот же формат, что у rating_data. Неизвестные значения остаются пустыми."""
     rows = []
-    for index, result in enumerate(results):
+    for index, matches in enumerate(results):
+        result = matches.market or matches
         if not result.count:
             continue
         salaries = [v.monthly_net for v in result.vacancies if v.monthly_net is not None]
@@ -327,9 +456,21 @@ def rating_rows(results: list[CityResult]) -> list[dict]:
         rows.append({
             "city": result.city, "count": result.count, "salary": result.salary,
             "salary_count": result.salary_count,
+            "preference_count": matches.count if matches.market else None,
+            "preference_rate": result.fit_rate,
+            "preferred_pay": [v.monthly_net for v in matches.vacancies if v.monthly_net is not None]
+                             if matches.market else [],
             "distribution": salaries if len(salaries) >= MIN_SALARIES else [],
             "competition": None, "week": None,
             "remote": round(100 * sum(remote) / len(remote), 1) if remote else None,
             "partial": not result.hh_complete, "anchor": index,
+            **({"hh_only": True, "format_filtered": bool(result.preferences.formats),
+                "remote_only": result.remote_only,
+                "remote_search": result.preferences.formats == ("REMOTE",),
+                "exclude_remote": result.remote_only if "REMOTE" in result.preferences.formats
+                and len(result.preferences.formats) > 1 else 0, "skill_sample": result.skill_sample,
+                "skills_requested": bool(result.preferences.skills),
+                "skill_percent": round(100 * result.skill_hits / result.skill_sample)
+                if result.skill_sample >= 5 else None} if result.preferences != Preferences() else {}),
         })
     return rows

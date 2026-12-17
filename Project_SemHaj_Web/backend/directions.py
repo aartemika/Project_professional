@@ -1,6 +1,8 @@
 """Поисковые направления на основе снимка /professional_roles и /industries hh.ru."""
 import json
+from .preferences import Preferences
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -32,10 +34,13 @@ class Direction:
 jobs = {key: Direction(name, (key,)) for key, name in ROLES.items() if key != "40"}
 sectors = {key: Direction(name, (key,)) for key, name in INDUSTRIES.items() if key != "36.403"}
 jobs.update({
+    "146": Direction("Юрист", ("146", "145")),
+    "builder": Direction("Строитель", ("175", "59", "100")),
+    "backend": Direction("Backend-разработчик", ("96",), "backend OR бэкенд OR бекенд OR back-end"),
     "96": Direction("Программист", ("96",)),
     "21": Direction("Водитель", ("21",), "водитель"),
     "web": Direction("Веб-разработчик", ("96",), "веб OR web OR frontend OR фронтенд OR сайтов"),
-    "engineer": Direction("Инженер", tuple(k for k, v in ROLES.items() if "инженер" in v.lower()), "инженер"),
+    "engineer": Direction("Инженер", tuple(k for k, v in ROLES.items() if "инженер" in v.lower() and k != "80")),
     "swimming": Direction("Тренер по плаванию", ("138",), "плаванию"),
     "cashier": Direction("Кассир", ("51", "97"), "кассир"),
     "aircraft-designer": Direction("Авиаконструктор", ("48",),
@@ -77,7 +82,8 @@ for role, titles in {
         jobs[f"{role}-{index}"] = Direction(title, (role,), title.lower())
 
 JOB_NAMES = {
-    "96": "разработчик|девелопер ПО|кодер|программер|программист разработчик|software developer",
+    "backend": "бэкенд разработчик|бекенд разработчик|backend developer|бэкенд программист|backend",
+    "96": "разработчик|software developer|software engineer|девелопер ПО|кодер|программер|программист разработчик",
     "web": "web разработчик|разработчик сайтов|разработчик веб сайтов|веб программист|web developer|веб разработчик",
     "python": "программист на python|python developer|разработчик python|программист на питоне|python программист",
     "frontend": "фронтенд разработчик|frontend developer|фронтендер", "crane": "крановщик",
@@ -98,6 +104,40 @@ JOB_NAMES = {
     "26": "CEO|гендиректор|генеральный директор", "135": "CFO", "125": "CTO",
     "2": "пиар менеджер", "36": "CIO", "37": "CMO", "110": "секретарь|помощник руководителя",
 }
+
+# Самостоятельные должности внутри составных ролей получают узкий поиск.
+# Явные варианты и синонимы имеют приоритет над автоматическими.
+_known = {entry.label.casefold() for entry in jobs.values()}
+_known.update(alias.casefold() for names in JOB_NAMES.values() for alias in names.split("|"))
+for role, name in ROLES.items():
+    if role not in jobs or role == "162" or ", " not in name:
+        continue
+    for index, title in enumerate(name.split(", ")):
+        if title.casefold().replace("-", " ") not in _known and title.casefold() not in _known:
+            jobs[f"role-{role}-{index}"] = Direction(title[0].upper() + title[1:], (role,), title.lower())
+            _known.add(title.casefold())
+
+
+@lru_cache(maxsize=512)
+def job_phrases(key):
+    """Формы названия для поиска и проверки на площадках без кодов hh."""
+    job = jobs[key]
+    phrases = job.label.split(", ")
+    if not job.title:
+        for role in job.ids:
+            if role != "162":
+                phrases.extend(ROLES[role].split(", "))
+            phrases.extend(JOB_NAMES.get(role, "").split("|"))
+        # Дочерние специальности подходят для общего запроса, обратное неверно.
+        for child, entry in jobs.items():
+            if entry.title and len(entry.ids) == 1 and entry.ids[0] in job.ids:
+                phrases.append(entry.label)
+                phrases.extend(JOB_NAMES.get(child, "").split("|"))
+    phrases.extend(JOB_NAMES.get(key, "").split("|"))
+    return tuple(dict.fromkeys(p.casefold() for p in phrases if p))
+
+
+
 SECTOR_NAMES = {
     "43.647": "банк|банковская сфера|банковский сектор|банковское дело|банковская отрасль",
     "11.459": "маркетинг|реклама|рекламное агентство|маркетинговое агентство|рекламная компания|маркетинговая компания",
@@ -129,6 +169,7 @@ class Filters:
     sector: str = ""
     experience: str = ""
     job_text: str = ""
+    preferences: Preferences = Preferences()
 
     def __post_init__(self):
         if self.job_text:

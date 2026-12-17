@@ -1,0 +1,125 @@
+@font-face{font-family:Golos;src:url(../fonts/GolosText.ttf);font-weight:400 900;font-display:swap}
+:root{
+ --wm-paper:#f5f8fb;--wm-ink:#112d46;--wm-line:#d8e4ed;--wm-purple:#1866b4;--wm-gold:#72cfff;
+ --ink:#112d46;--teal:#165e9b;--muted:#415d75;--display:Onest,Arial,sans-serif;
+ --wm-shadow:0 4px 14px #143d6108;--wm-radius:12px;--blue:#125d9f;--sky:#58bef5
+}
+html body{font-family:Golos,Arial,sans-serif;background:var(--wm-paper);color:var(--ink);font-variant-numeric:tabular-nums}
+body main :is(h1,h2,h3,h4,.sc-display,.btn,.sc-btn,.nv-modes button,.nv-stat b,dd,figcaption,.score,.nv-verdict-city b){font-family:var(--display)!important;letter-spacing:-.028em}
+body main :is(h1,h2,h3){font-weight:660;line-height:1.16}
+body header .navbar.bg-dark{background:#102e49!important;box-shadow:none;padding-block:15px}
+body header .navbar .navlinks .nav-initial,body header .brand-m{color:#8edbff!important}
+body header .navbar .navlinks a.nav-primary:hover,body header .navbar .navlinks a.nav-primary[aria-current=page]{background:#224866;border-radius:7px}
+body header .navbar:before,body header .navbar:after{display:none}
+body main :is(button,input,select,a):focus-visible{outline:3px solid #2283cd!important;outline-offset:3px}
+body main :is(button,a.btn,.sc-btn):active{transform:translateY(1px)}
+body main a:not([class]),main .city-jobs,main .nv-live-link{color:#115e9c}
+body main :is(.nv-field label,.sc-select label,.pref-row strong,.day-heading strong,.filter-panel label,.sj-search label),#job-prefs #pref-body label:not(#extra-hours),#job-prefs .pref-row strong{color:#1b527e!important;font-weight:650;font-size:1rem}
+body main :is(.nv-hint,.wm-chart-note,.nv-field small,.sc-sub,.profession-source,.nv-scale,small),#job-prefs small,#job-prefs p{color:#425d73;font-size:.9rem}
+body main :is(input:not([type=range]):not([type=checkbox]),select),#job-prefs #pref-body :is(select,input:not([type=checkbox])){background-color:white;border:1px solid #b9cfde;border-radius:8px;color:#102e49}
+body main input::placeholder{color:#556c80;opacity:1}
+body main :is(.btn-primary,.sc-btn-small:not(.sc-btn-small-ghost),.nv-views button.active),#seeker-action .btn-primary,#job-prefs .pref-chips button[aria-pressed=true]{background:#155fa7;color:white;border-color:#155fa7;box-shadow:none;border-radius:8px}
+body main .btn-primary:hover,#seeker-action .btn-primary:hover,#job-prefs .pref-chips button[aria-pressed=true]:hover{background:#0d477e}
+body main .sc-hero{position:relative;isolation:isolate;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;margin:-24px 0 36px;padding:clamp(44px,5vw,85px) 0;display:grid;grid-template-columns:1.58fr 1fr;gap:5%;align-items:center;color:var(--ink)}
+body:has(.sc-hero){overflow-x:clip}
+body main .sc-hero:before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:linear-gradient(111deg,#fff 5%,#e8f6ff 55%,#a6dfff);opacity:1;mask:none;-webkit-mask:none}
+body main .sc-hero:after{display:none}
+body main .sc-hero h1{font-size:clamp(38px,4.35vw,78px);letter-spacing:-.05em;line-height:1.07;color:#102e49;max-width:none;text-shadow:none}
+body main .sc-hero .workmetr-hero-description{color:#315571;font-size:clamp(16px,1.22vw,21px);line-height:1.52;max-width:51ch;margin:22px 0 28px}
+body main .sc-hero .sc-hero-actions .sc-btn{border-radius:8px;font-size:1rem;font-weight:650;padding:15px 23px;min-height:50px}
+body main .sc-hero .sc-hero-actions .sc-btn:not(.sc-btn-ghost){background:#125ea7;color:white;border-color:#125ea7}
+body main .sc-hero .sc-hero-actions .sc-btn-ghost{background:#fff;color:#104b82;border-color:#619acc}
+body main .sc-hero .sc-hero-actions .sc-btn:hover{background:#10395f;color:white}
+body main .sc-hero .profile-slot{height:auto!important;min-width:0}
+body main .sc-hero .profile-slot .city-start{position:relative;inset:auto;width:100%;margin:0;background:#fff;border:0;border-top:4px solid #319fdf;border-radius:4px 4px 12px 12px;padding:clamp(20px,2.1vw,36px);box-shadow:0 12px 32px #18496d13}
+body main .sc-hero .city-start label{color:#245b85;font-size:.98rem}
+body main .sc-hero .city-start #profile-toggle{background:#113957;color:white}
+body main .sc-hero .city-start #profile-toggle:hover{background:#185888}
+body main #map .map-insights{gap:0;background:white;border-block:1px solid var(--wm-line);margin:18px 0;border-radius:0}
+body main #map .map-insights article:nth-child(n){background:none;border:0;border-left:3px solid #58bef5;box-shadow:none;border-radius:0;padding:16px 22px}
+body main #map .map-insights h3{border:0;color:#245b85;padding:0;font:550 1rem Golos}
+body main #map .map-insights strong{font:670 clamp(23px,2vw,32px) Onest;color:var(--ink)}
+.market-switch{display:flex;gap:18px;margin:20px 0 12px}
+.market-switch button,.plot-key{border:0;background:none;color:#315875;font-weight:550;padding:8px 0;border-bottom:3px solid transparent}
+.market-switch button[aria-pressed=true],.plot-key[aria-pressed=true],.plot-key:hover{color:#105b9f;border-color:#3ba7ea}
+.market-plot{background:white;padding:clamp(16px,2.3vw,34px);min-width:0;border-radius:12px}
+.market-plot p{color:#395875;font-size:.9rem}
+#salary-plot{position:relative;margin:28px 25px 32px 68px;height:clamp(230px,23vw,370px);background:linear-gradient(#dae7f0 1px,transparent 1px),linear-gradient(90deg,#dae7f0 1px,transparent 1px);background-size:25% 25%;border-right:1px solid #dae7f0;border-bottom:1px solid #dae7f0}
+.plot-x,.plot-y{position:absolute;font-size:.8rem;color:#355975;white-space:nowrap}
+.plot-x{top:calc(100% + 6px);transform:translateX(-50%)}
+.plot-y{right:calc(100% + 8px);transform:translateY(50%)}
+.plot-dot{position:absolute;transform:translate(-50%,50%);width:17px;height:17px;padding:0;border-radius:50%;border:2px solid white;background:#299cde;box-shadow:0 0 0 1px #1675b7}
+#salary-plot .plot-dot:is(:hover,.emphasis,[aria-pressed=true],:active){background:#0d477e;box-shadow:0 0 0 6px #58bef54a;z-index:2;transform:translate(-50%,50%) scale(1.15)}
+.axis-name{text-align:center}
+#city-index{display:flex;flex-wrap:wrap;gap:3px 15px;margin-bottom:14px}
+.plot-key{font-size:.9rem;padding:5px 0}
+#map [hidden]{display:none!important}
+#map .sc-panel h4,#map .sc-panel .map-panel-eyebrow,main .wm-chart-label strong{color:#185684}
+main .nv-modes button[data-mode].active{background:#135f9f;border-color:transparent;box-shadow:none;color:white}
+main .nv-modes button[data-mode=business].active{background:linear-gradient(112deg,#102f51,#126db3)}
+main .nv-modes button.active small{color:white}
+main .nv-modes button:not(.active):hover,#job-prefs .pref-chips button:hover{background:#e2f3ff;border-color:#74b7e5;color:#114775}
+body main :is(.nv-panel,.city-report,.sj-card,.sc-city,.wm-chart,.profession-results,.sc-panel,.live-city-card),#job-prefs .nv-panel{border:0;border-radius:10px;background:white;box-shadow:var(--wm-shadow)}
+body main.city-selection-page #navigator-search,body main.city-selection-page #job-prefs>.nv-panel:first-child{margin-bottom:0;border-bottom:1px solid #d8e4ed;border-radius:0}
+#job-prefs #more-prefs{border-radius:0 0 10px 10px;background:#e8f4fc}
+#pref-toggle svg{background:none;color:#165e9b}
+#job-prefs #pref-reset,#job-prefs #skill-tags button{color:#10558d}
+body main .nv-verdict{background:#e6f4ff;color:var(--ink);border-left:4px solid #299cde;border-radius:8px}
+.leader-data{display:flex;flex-wrap:wrap;gap:12px 32px;color:#245b85;margin:14px 0}
+.leader-data b{display:block;color:#112d46;font:650 1.4rem Onest}
+main .rank li{border:0;border-bottom:1px solid #dae6ee;border-radius:0;margin:0;padding:20px}
+main .rank li.top{background:#edf7ff}
+body main table thead :is(th,td){background:#e6f3fc!important;color:#163f61!important}
+body main table tbody tr:hover,main .wm-chart-row:hover{background:#eef8ff!important}
+body main table td,body main table th{border-color:#dae6ee;font-variant-numeric:tabular-nums}
+main .wm-chart-track>i,main .map-fact-track i{background:#1875bd}
+main .wm-chart-salary .wm-chart-track>i{background:#43b2ec}
+main .wm-chart-track{background:#e5eff6}
+main .seeker-progress:before{background:linear-gradient(90deg,transparent,#1476be,#58bef5,transparent)}
+@media(max-width:900px){
+ body main .sc-hero{grid-template-columns:1fr;gap:26px;padding:36px 0}
+ body main .sc-hero h1{font-size:clamp(30px,7vw,50px)}
+ body main .sc-hero .profile-slot{width:100%;max-width:none}
+ #map .sc-mapwrap{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:580px){
+ body main .sc-hero .sc-hero-actions .sc-btn{width:100%;justify-content:center}
+ body main #map .map-insights{grid-template-columns:1fr}
+ body main #map .map-insights article:nth-child(n){padding:12px 15px}
+ #salary-plot{margin-inline:53px 18px}
+ .plot-x,.plot-y{font-size:.68rem}
+ .plot-x:nth-of-type(4n+3){display:none}
+}
+
+.sky-menu{display:none}
+@media(max-width:900px){
+ header .navbar .sky-menu:not([hidden]){display:block;color:white;background:#204969;border:1px solid #7295af;border-radius:7px;padding:8px 15px}
+ header .navbar .sky-menu[aria-expanded=false]:not([hidden])+#site-links{display:none}
+ header .navbar #site-links{width:100%;display:flex;align-items:flex-start;flex-direction:column;gap:4px;padding-block:12px}
+ header .navbar #site-links .nav-more>div{left:0;right:auto}
+}
+#prof-box .city-highlight,#prof-box .city-highlight>*{background-color:#dff2ff!important}
+#prof-box .city-highlight .wm-chart-track i{background:#104c82}
+body main .city-report-section{border:0;border-top:1px solid #d5e5ef;border-radius:0;padding-inline:0;box-shadow:none}
+body main .city-report-metrics>div{background:#eaf5fd;border:0;border-radius:7px}
+body main .city-report-metrics dt{color:#24547e;font-weight:600}
+#views button.active,#modes button.active{transition:none;color:white}
+#modes button.active small{color:white}
+main .sc-hero .city-start button:focus:not(:focus-visible){outline:none}
+main .market-plot,main #city-map{min-width:0}
+main .market-plot h3{margin-top:0}
+main .sc-mapwrap{align-items:start}
+main .sc-mapwrap .sc-panel{margin:0}
+main .map-insights+.market-switch{margin-top:0}
+main .plot-key{padding:9px 0}
+
+body main .sj-header{background:#113957;border-radius:10px}
+body main .sj-header :is(h1,p){color:white}
+body main :is(.text-muted,table small,table tbody td,table tbody th,table tbody b){color:#294961!important}
+body main table tbody :is(td,th){background-color:white}
+body main table tbody tr:is(:hover,.city-highlight) :is(td,th){background-color:#e1f3ff}
+body main .btn-outline-primary{color:#145994;border-color:#2075b3}
+body main .btn-outline-primary:hover{color:white;background:#145994}
+#salary-plot .plot-dot[aria-pressed=true]:after{content:attr(data-plot-city);position:absolute;bottom:22px;right:-8px;background:#113957;color:white;padding:4px 8px;font:500 12px Golos;white-space:nowrap;border-radius:5px}
+#salary-plot .plot-dot.near-left:after{left:-8px;right:auto}
+#salary-plot .plot-dot.near-top:after{bottom:auto;top:22px}

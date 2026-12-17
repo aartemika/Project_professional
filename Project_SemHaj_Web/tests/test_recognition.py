@@ -4,7 +4,7 @@ from backend.recognition import recognize
 from backend.directions import INDUSTRIES, ROLES, jobs, sectors
 
 EXAMPLES = [
-    ("Юрист", "146", ""), ("Програмист", "96", ""),
+    ("Строитель", "builder", ""), ("Юрист", "146", ""), ("Програмист", "96", ""),
     ("Хочу работать юристом в банке", "146", "43.647"),
     ("Бухгалтер в строительной компании", "18", "construction"),
     ("Хочу работать в нефтянке", "", "47"),
@@ -56,7 +56,7 @@ def test_catalogues():
     assert all(set(entry.ids) <= INDUSTRIES.keys() for entry in sectors.values())
     assert len(recognize("IT-юрист")["choices"]) == 2
 
-@pytest.mark.parametrize("text", ["строитель", "нефтяник", "банкир", "машинистка"])
+@pytest.mark.parametrize("text", ["нефтяник", "банкир", "машинистка"])
 def test_known_words_are_not_typos(text):
     # Поиск возможен, но профессию не заменяем похожим названием отрасли.
     assert recognize(text) == {"job": "", "job_text": text, "sector": ""}

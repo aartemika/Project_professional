@@ -30,6 +30,8 @@
     const undoButton = byId("seeker-undo");
     const suggestionBox = byId("seeker-recommendations");
     const salary = byId("salary");
+    const salaryValue = () => Number(salary.value.replace(/\s/g,"")) || 0;
+    byId("job-prefs").addEventListener("preferenceschange", invalidate);
     const tolerance = byId("range");
     const output = byId("navigator-live-results");
     const ranking = byId("rank-results");
@@ -61,7 +63,8 @@
     }
 
     function apply(change, value) {
-        if (change.kind === "sector") {
+        if (change.preference) window.jobPrefs.apply(change.kind, value);
+        else if (change.kind === "sector") {
             applyChoice({ ...values, sector: value });
         } else {
             const field = change.kind === "salary" ? salary : tolerance;
@@ -86,7 +89,7 @@
             const label = { salary: "Ожидаемая зарплата", tolerance: "Допуск", sector: "Отрасль" }[item.kind];
             const current = item.kind === "sector" ? options.sector[item.current] : rubles(item.current);
             const proposed = item.kind === "sector" ? "Любая" : rubles(item.proposed);
-            text.textContent = label + " · " + current + " → " + proposed;
+            text.textContent = item.preference ? item.caption : label + " · " + current + " → " + proposed;
             const metrics = document.createElement("small");
             metrics.textContent = number.format(item.before) + " → " + number.format(item.after) + " объявлений";
             const gain = document.createElement("strong");
@@ -95,7 +98,7 @@
             const button = document.createElement("button");
             button.type = "button";
             button.className = "btn btn-primary";
-            button.textContent = { salary: "Снизить ожидание", tolerance: "Увеличить допуск", sector: "Снять отрасль" }[item.kind];
+            button.textContent = item.preference ? "Добавить" : { salary: "Снизить ожидание", tolerance: "Увеличить допуск", sector: "Снять отрасль" }[item.kind];
             button.onclick = () => {
                 const previous = snapshot;
                 const originalQuery = query.value;
@@ -108,7 +111,7 @@
         });
         if (items.length > 1) container.append(alternatives);
         byId("seeker-recommendations-note").textContent =
-            (salary.valueAsNumber > 0 ? "Считаем объявления с доходом на руки в рублях за календарный месяц от нижней границы допуска. Вахты с известным циклом пересчитываем. " : "") +
+            (salaryValue() > 0 ? "Считаем объявления с доходом на руки в рублях за календарный месяц от нижней границы допуска. Вахты с известным циклом пересчитываем. " : "") +
             (limited ? "Расчёт по доступной части выдачи. " : "Расчёт по проверенной выдаче. ") +
             "Совпадения между площадками исключаются по признакам объявления, возможны остаточные повторы.";
     }
@@ -120,7 +123,7 @@
         suggesting = controller;
         const body = new FormData(form);
         body.set("snapshot", token);
-        body.set("salary", String(Math.ceil(salary.valueAsNumber || 0)));
+        body.set("salary", String(Math.ceil(salaryValue())));
         body.set("tolerance", tolerance.value);
         const loadItems = async () => {
             const response = await fetch(form.dataset.recommend, { method: "POST", body, signal: controller.signal });
@@ -131,7 +134,7 @@
             const items = await loadItems();
             if (controller.signal.aborted) return;
             renderSuggestions(items, limited);
-            if (professionLabel(values) && values.sector) {
+            if ((professionLabel(values) && values.sector) || byId("pref-hours").value || byId("job-prefs").querySelector('[aria-pressed=true]:not([value=""])')) {
                 body.set("industry", "1");
                 const alternative = await loadItems();
                 if (!controller.signal.aborted) renderSuggestions([...items, ...alternative], limited);
@@ -146,7 +149,7 @@
         clearSuggestions();
         if (undo && undo.kind !== "sector") {
             const field = undo.kind === "salary" ? salary : tolerance;
-            if (Number(field.value) !== undo.proposed) setUndo(null);
+            if (!undo.preference && (field === salary ? salaryValue() : Number(field.value)) !== undo.proposed) setUndo(null);
         }
         if (snapshot && !searching) suggestionTimer = setTimeout(() => suggest(snapshot, lastLimited), 300);
     }
@@ -370,7 +373,8 @@
         body.set("job_text", values.job_text);
         body.set("sector", values.sector);
         body.set("experience", byId("experience").value);
-        const key = JSON.stringify([values, body.get("experience")]);
+        window.jobPrefs.append(body);
+        const key = JSON.stringify([...body]);
         if (!reuse && !force && completed === key && Date.now() - completedAt < 300000) {
             byId("rank-results").scrollIntoView({ behavior: "smooth" });
             return;

@@ -170,13 +170,15 @@ def vacancy_details(identifier: str) -> dict:
 
 def vacancy_page(keyword: str, town: str, page: int, *, page_size: int = PAGE_SIZE,
                  title_only: bool = False, roles: tuple[str, ...] = (),
-                 industries: tuple[str, ...] = (), experience: str = "") -> tuple[list[dict], int, bool, datetime]:
+                 industries: tuple[str, ...] = (), experience: str = "", conditions=None) -> tuple[list[dict], int, bool, datetime]:
     token = application_token()
     if not token:
         raise HeadHunterError("Токен приложения hh.ru ещё не настроен.")
     try:
         params = {"area": area_id(town, token), "page": page, "per_page": page_size,
                   "order_by": "publication_time" if title_only else "salary_desc"}
+        if conditions:
+            params.update(conditions)
         if roles:
             params["professional_role"] = roles
         if industries:

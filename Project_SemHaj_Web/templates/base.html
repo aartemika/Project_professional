@@ -9,13 +9,14 @@
 
 <link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
 
-{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"></head>
+{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/sky.css') }}"></head>
 
 <body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
 
 <a class="navbar-brand brand" aria-label="WorkMetr — главная" href="{{ url_for('showcase.panorama') }}"><img src="{{ url_for('static',filename='img/workmetr-sign.svg') }}" alt="" class="workmetr-avatar" width="42" height="42"><span class="brand-text workmetr-name">ork<svg class="brand-m" aria-hidden="true" viewBox="4 3 48 34"><g transform="translate(56 40) rotate(180)"><path d="M8 16 C13 9 23 7 21 14 L16 27 C13 36 20 35 25 27 L31 18 C34 13 29 32 35 30 C40 27 44 14 48 7" fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>etr</span></a>
 
-<div class="navlinks">
+<button type="button" class="sky-menu" hidden aria-controls="site-links" aria-expanded="false">Меню</button>
+<div class="navlinks" id="site-links">
 <a class="nav-primary" aria-label="Главная" data-preview="home" data-preview-description="Карта России и показатели городов" href="{{ url_for('showcase.panorama') }}">{{ nav_label('Главная') }}</a>
 <a class="nav-primary" aria-label="Подбор города" data-preview="selection" data-preview-description="Рейтинг городов по вашим условиям" href="{{ url_for('showcase.navigator_page') }}">{{ nav_label('Подбор города') }}</a>
 <a class="nav-primary" aria-label="Анализ рынка труда" data-preview="analysis" data-preview-description="Зарплаты, профессии и сравнение городов" href="{{ url_for('showcase.analysis_page') }}">{{ nav_label('Анализ рынка труда') }}</a>
@@ -41,5 +42,5 @@
 
 <script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
 
-<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/nav-preview.js') }}" defer></script></body></html>
+<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/nav-preview.js') }}" defer></script><script src="{{ url_for('static',filename='js/sky.js') }}"></script></body></html>
 

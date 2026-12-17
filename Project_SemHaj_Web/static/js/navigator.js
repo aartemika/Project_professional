@@ -6,7 +6,7 @@
     const params = new URLSearchParams(location.search);
     const MIN_RELIABLE = 30;
     const SALARY_WEIGHT = 10;
-    const COLORS = { salary: "#2a9d8f", count: "#12627c", competition: "#e9806e", remote: "#f2c14e" };
+    const COLORS = { preferences: "#113957", skills: "#2876aa", salary: "#1765ae", count: "#58bef5", competition: "#3676b0", remote: "#427ab3" };
 
     const TEXT = {
         seeker: {
@@ -16,11 +16,11 @@
             rangeHint: "Вакансии чуть ниже желаемой зарплаты учитываются наполовину",
             experienceLabel: "Ваш опыт",
             title: "Рейтинг городов для соискателя",
-            labels: { count: "Много вакансий", competition: "Мало соперников на место", remote: "Удалённая работа" },
-            hints: { count: "Шире выбор, из чего выбирать", competition: "На вакансию откликается меньше людей", remote: "Можно работать из дома" },
-            direction: { count: 1, competition: -1, remote: 1 },
-            good: { count: "много вакансий", competition: "на вакансию откликается меньше людей", remote: "много удалённой работы" },
-            bad: { count: "вакансий немного", competition: "на вакансию откликается много людей", remote: "удалённой работы мало" },
+            labels: { count: "Много вакансий", remote: "Удалённая работа" },
+            hints: { count: "Шире выбор, из чего выбирать", remote: "Можно работать из дома" },
+            direction: { count: 1, remote: 1 },
+            good: { count: "много вакансий", remote: "много удалённой работы" },
+            bad: { count: "вакансий немного", remote: "удалённой работы мало" },
             salaryRule: "Вакансии от вашей зарплаты считаются полностью, вакансии в пределах допуска ниже неё считаются наполовину",
         },
         business: {
@@ -46,7 +46,7 @@
         salary: { seeker: null, business: null },
         edited: { seeker: false, business: false },
         range: { seeker: 10000, business: 30000 },
-        weights: { seeker: { count: 5, competition: 5, remote: 3 }, business: { count: 5, competition: 5, remote: 3 } },
+        weights: { seeker: {}, business: { count: 5, competition: 5, remote: 3 } },
         checked: {},
         compareOpen: false,
     };
@@ -62,7 +62,8 @@
     function effectiveWeights() {
         const weights = state.weights[state.mode];
         if (!isSeeker()) return weights;
-        return { count: weights.count, remote: data.some(d => d.remote != null) ? weights.remote : 0 };
+        // Формат работы учитывается только в совпадениях с предпочтениями.
+        return { count: SALARY_WEIGHT / 16 };
     }
 
     const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
@@ -114,14 +115,20 @@
 
     function rating() {
         const text = TEXT[state.mode], weights = effectiveWeights();
-        const scales = { count: scale("count"), competition: scale("competition"), remote: scale("remote") };
+        const scales = isSeeker() ? null : { count: scale("count"), competition: scale("competition"), remote: scale("remote") };
         const includeSalary = useSalary();
         const total = Object.values(weights).reduce((sum, w) => sum + w, 0) + (includeSalary ? SALARY_WEIGHT : 0);
         return data.map((d) => {
             const parts = {};
             let score = 0;
             Object.keys(weights).forEach((key) => {
-                let v = scales[key](d[key]);
+                let v;
+                if (!isSeeker()) v = scales[key](d[key]);
+                else if (key === "count") {
+                    const local = d.count - (d.exclude_remote || 0);
+                    v = local / (local + 30);
+                }
+                else v = (d.remote ?? 0) / 100;
                 if (text.direction[key] < 0) v = 1 - v;
                 score += weights[key] * v;
                 parts[key] = { v, points: total ? 100 * weights[key] * v / total : 0 };
@@ -132,9 +139,28 @@
                 score += SALARY_WEIGHT * v;
                 parts.salary = { v, points: total ? 100 * SALARY_WEIGHT * v / total : 0 };
             }
-            return { d, fit, parts, score: total ? 100 * score / total : 0 };
-        }).sort((a, b) => isSeeker()
-            ? b.score - a.score
+            let points = total ? 100 * score / total : 0;
+            if (isSeeker()) {
+                const preferenceWeight = d.preference_rate != null ? 25 : 0;
+                const skillWeight = d.skill_percent != null ? 5 : 0;
+                const base = (100 - preferenceWeight - skillWeight) / 100;
+                for (const part of Object.values(parts)) part.points *= base;
+                points *= base;
+                if (preferenceWeight) {
+                    const fullShare = d.preference_count / d.count;
+                    const value = preferenceWeight * (0.6 * fullShare + 0.4 * d.preference_rate);
+                    parts.preferences = {points: value};
+                    points += value;
+                }
+                if (skillWeight) {
+                    const value = skillWeight * d.skill_percent / 100;
+                    parts.skills = {points: value};
+                    points += value;
+                }
+            }
+            return { d, fit, parts, score: points };
+        }).filter(x => !isSeeker() || Math.round(x.score) > 0).sort((a, b) => isSeeker()
+            ? b.score - a.score || a.d.city.localeCompare(b.d.city, "ru")
             : Number(reliable(b.d)) - Number(reliable(a.d)) || b.score - a.score);
     }
 
@@ -158,6 +184,8 @@
             if (!x.fit) con.unshift(sentence.bad);
             if (x.fit && x.fit.near < 10) con.push("похожих вакансий мало, оценка приблизительная");
         }
+        if (isSeeker() && x.d.preference_count > 0) pro.unshift("По условиям работы подходит " +
+            number(x.d.preference_count) + " из " + number(x.d.count) + " объявлений");
         return { pro, con };
     }
 
@@ -168,11 +196,16 @@
     function renderVerdict(rows) {
         const box = $("verdict");
         const weights = effectiveWeights();
-        const empty = !useSalary() && Object.values(weights).every((w) => !w);
+        const empty = !(isSeeker() && data.some(d => d.preference_rate != null || d.skill_percent != null)) && !useSalary() && Object.values(weights).every((w) => !w);
         if (empty) {
             box.innerHTML = "<div class=\"nv-verdict nv-verdict-plain\"><b>Укажите зарплату или оцените хотя бы один пункт</b></div>";
             return;
         }
+        if (isSeeker() && !rows.length) {
+            box.innerHTML = '<div class="nv-verdict nv-verdict-plain"><b>' +
+                (data.length ? "Ни один город не набрал баллов. Попробуйте изменить условия." : "Нет вакансий по этим условиям.") + '</b></div>';
+            return;
+        }
         if (!rows.length || (!isSeeker() && !reliable(rows[0].d))) {
             box.innerHTML = "<div class=\"nv-verdict nv-verdict-plain\"><b>По этим условиям мало вакансий</b><p class=\"nv-hint\">Выберите другую профессию или другой опыт: для вывода нужно хотя бы " + MIN_RELIABLE + " вакансий в городе.</p></div>";
             return;
@@ -194,13 +227,17 @@
                 escapeHtml(top.d.city) + '</small></p>' + vacancyLink(top.d.city) + '</div>'
             : "";
         box.innerHTML = "<div class=\"nv-verdict\"><div class=\"nv-verdict-main\"><div class=\"nv-ring\" style=\"--p:" + score + "\"><div><b>" + score + "</b><span>из 100</span></div></div>" +
-            "<div class=\"nv-verdict-city\"><span>Лучше всего подходит</span><b>" + escapeHtml(top.d.city) + "</b></div></div>" +
+            "<div class=\"nv-verdict-city\"><span>" + (top.d.remote_search ? "Больше всего подходят предложения из города" : "Лучше всего подходит") + "</span><b>" + escapeHtml(top.d.city) + "</b></div></div>" +
+            (isSeeker() ? '<div class="leader-data"><span>Вакансий в выборке<b>' + number(top.d.count) +
+             '</b></span><span>Медианная зарплата<b>' + (top.d.salary ? money(top.d.salary) : 'Мало данных') + '</b></span></div>' : "") +
             list("Почему", why.pro) + note + vacancies + "</div>";
     }
 
     function legend() {
         const text = TEXT[state.mode], weights = effectiveWeights();
         const items = [];
+        if (isSeeker() && data.some(d => d.preference_rate != null)) items.push(["preferences", "Условия работы"]);
+        if (isSeeker() && data.some(d => d.skill_percent != null)) items.push(["skills", "Навыки"]);
         if (useSalary()) items.push(["salary", "Зарплата"]);
         Object.keys(weights).filter((k) => weights[k] > 0).forEach((k) => items.push([k, text.labels[k]]));
         return "<div class=\"nv-legend\">" + items.map(([k, label]) => "<span><i style=\"background:" + COLORS[k] + "\"></i>" + label + "</span>").join("") + "</div>";
@@ -213,17 +250,24 @@
 
     function renderRanking() {
         const rows = rating();
-        renderVerdict(rows);
+        const ranked = new Set(rows.map(x => x.d.city));
+        for (const city of Object.keys(state.checked)) {
+            if (!ranked.has(city)) delete state.checked[city];
+        }
+        $("how-text").textContent = isSeeker()
+            ? TEXT.seeker.salaryRule + ". Формат работы влияет на оценку, только если он выбран в предпочтениях. Для количества вакансий берём число предложений и делим его на это же число плюс 30. Чем больше предложений уже есть, тем меньше влияет каждое следующее. Количество учитывается автоматически. Когда задана зарплата и для её оценки хватает данных, на количество приходится не более 6% общей оценки. Для каждого объявления проверяем выбранные условия и усредняем долю совпадений по городу. До 15 баллов даёт доля вакансий со всеми выбранными условиями, ещё до 10 — средняя доля совпавших условий. Навыки учитываются от пяти объявлений с тегами."
+            : TEXT[state.mode].salaryRule + ". Так получается доля подходящих вакансий в городе. Остальные показатели сравниваются между городами: лучший получает максимум, худший ноль. Затем всё складывается с учётом ваших оценок, зарплата считается самым важным. Оценка показывает, насколько город подходит под ваши условия среди этих городов. Это не прогноз и не оценка самого города.";
+        renderVerdict(rows);
         $("rank-title").textContent = TEXT[state.mode].title;
         if (!rows.length) {
-            $("ranking").innerHTML = "<p class=\"nv-hint\">Нет вакансий по этим условиям.</p>";
+            $("ranking").innerHTML = isSeeker() && data.length ? "" : '<p class="nv-hint">Нет вакансий по этим условиям.</p>';
             updateCompareButton();
             return;
         }
         const showVacancies = state.mode === "seeker";
         const missingSalary = isSeeker() && state.salary.seeker && !useSalary();
         const warning = missingSalary ? '<p class="nv-hint">По вашему запросу мало зарплат. Баллы рассчитаны по остальным показателям.</p>' : "";
-        const source = showVacancies ? '<p class="nv-hint nv-live-source">По проверенным вакансиям hh.ru и дополнениям SuperJob после сверки. Зарплаты и удалённая работа — по доступным данным hh.ru. Зарплата учитывается при наличии пяти и более сумм на руки в городе.</p>' : "";
+        const source = showVacancies && data[0]?.hh_only ? '<p class="nv-hint nv-live-source">По выбранным условиям проверяем только hh.ru. Для расчёта зарплаты нужно минимум 5 сумм на руки. Полностью удалённые вакансии могут не требовать переезда. За совпадение условий работы можно получить до 25 баллов, за навыки — до 5. Без достаточных данных вес показателя остаётся у основных критериев.</p>' : showVacancies ? '<p class="nv-hint nv-live-source">По проверенным вакансиям hh.ru и дополнениям SuperJob после сверки. Зарплаты и удалённая работа — по доступным данным hh.ru. Зарплата учитывается при наличии пяти и более сумм на руки в городе.</p>' : "";
         let html = warning + source + legend() + "<ol class=\"rank\">";
         rows.forEach((x, i) => {
             const d = x.d;
@@ -235,6 +279,10 @@
                 "<div class=\"nv-stack\">" + stack + "</div><small>" + fitLine(x) + salary + " · " + plural(d.count, "вакансия", "вакансии", "вакансий") +
                 (isSeeker() ? "" : " · ≈ " + plural(d.week || 0, "отклик", "отклика", "откликов") + " в неделю на вакансию") +
                 (d.remote == null ? "" : " · удалённо " + decimal(d.remote) + "%") +
+                (d.preference_count != null ? "<br><b>По условиям работы: " + number(d.preference_count) + " из " + number(d.count) + "</b>" +
+                  (state.salary.seeker ? " · Из них с подтверждённой зарплатой от " + money(Math.max(0, state.salary.seeker - state.range.seeker)) +
+                  ": " + number(d.preferred_pay.filter(v => v >= state.salary.seeker - state.range.seeker).length) : "") : "") +
+                (d.skills_requested ? (d.skill_percent == null ? " · Недостаточно данных о навыках" : " · Есть общий навык в " + d.skill_percent + "% объявлений с тегами (проверено " + d.skill_sample + ")") : "") +
                 (d.partial ? " · неполная выдача" : "") + "</small>";
             if (showVacancies) html += '<div class="nv-live-row">' + vacancyLink(d.city) + '</div>';
             html += "</li>";
@@ -245,7 +293,6 @@
             state.checked[box.dataset.city] = box.checked;
             updateCompareButton();
         }));
-        $("how-text").textContent = TEXT[state.mode].salaryRule + ". Так получается доля подходящих вакансий в городе. Остальные показатели сравниваются между городами: лучший получает максимум, худший ноль. Затем всё складывается с учётом ваших оценок, зарплата считается самым важным. Оценка показывает, насколько город подходит под ваши условия среди этих городов. Это не прогноз и не оценка самого города.";
         updateCompareButton();
     }
 
@@ -283,7 +330,7 @@
         const stat = (key, label, value) => "<div class=\"nv-stat" + (win[key] === city ? " win" : "") + "\"><span>" + label + "</span><b>" + value + "</b></div>";
         let html = "<article class=\"nv-card\"><h3>" + escapeHtml(city) + "</h3><div class=\"nv-stats\">";
         html += stat("salary", "Обычная зарплата", d.salary ? money(d.salary) : "нет данных");
-        html += stat("competition", "Конкуренция за место", competitionWord(d.competition));
+        if (!isSeeker()) html += stat("competition", "Конкуренция за место", competitionWord(d.competition));
         html += stat("count", "Вакансий", number(d.count));
         html += stat("remote", "Удалённо", d.remote == null ? "нет данных" : decimal(d.remote) + "%");
         html += "</div>";
@@ -317,13 +364,9 @@
 
     function renderWeights() {
         const text = TEXT[state.mode], weights = state.weights[state.mode], box = $("weights-grid");
-        box.innerHTML = Object.keys(weights).map((k) => "<div class=\"nv-weight\"><label for=\"w-" + k + "\">" + text.labels[k] + " <b id=\"v-" + k + "\">" + weights[k] + " из 10</b></label><input id=\"w-" + k + "\" type=\"range\" style=\"--fill:" + weights[k] * 10 + "%\" min=\"0\" max=\"10\" step=\"1\" value=\"" + weights[k] + "\" data-k=\"" + k + "\"><div class=\"nv-scale\"><span>Неважно</span><span>Очень важно</span></div></div>").join("");
-        if (isSeeker()) {
-            const slider = $("w-competition");
-            slider.disabled = true;
-            slider.closest(".nv-weight").querySelector(".nv-scale").textContent = "В свежей выдаче нет данных об откликах. В расчёт не входит.";
-            $("v-competition").textContent = "Нет данных";
-        }
+        const keys = Object.keys(weights);
+        box.closest(".nv-panel").hidden = !keys.length;
+        box.innerHTML = keys.map((k) => "<div class=\"nv-weight\"><label for=\"w-" + k + "\">" + text.labels[k] + " <b id=\"v-" + k + "\">" + weights[k] + " из 10</b></label><input id=\"w-" + k + "\" type=\"range\" style=\"--fill:" + weights[k] * 10 + "%\" min=\"0\" max=\"10\" step=\"1\" value=\"" + weights[k] + "\" data-k=\"" + k + "\"><div class=\"nv-scale\"><span>Неважно</span><span>Очень важно</span></div></div>").join("");
         box.querySelectorAll("input").forEach((input) => input.addEventListener("input", () => {
             weights[input.dataset.k] = Number(input.value);
             input.style.setProperty("--fill", input.value * 10 + "%");
@@ -361,7 +404,7 @@
             const typical = isSeeker() ? null : typicalSalary();
             state.salary[state.mode] = typical ? Math.round(typical / 5000) * 5000 : 0;
         }
-        $("salary").value = state.salary[state.mode] || "";
+        window.jobPrefs?.mode(isSeeker(), state.salary[state.mode]);
         $("salary").placeholder = isSeeker() ? "Любая" : "";
         $("range").value = String(state.range[state.mode]);
         const citiesWithMedian = data.filter(d => reliable(d) && d.salary);
@@ -466,14 +509,16 @@
                 const width = known ? 100 * value / maximum : 0;
                 const small = !reliable(city) ||
                     (metric.key === "salary" && city.salary_count < MIN_RELIABLE);
-                return '<li class="wm-chart-row"><div class="wm-chart-label"><span>' +
+                const hint = city.city + ' · ' + (known ? metric.format(value) : 'Нет данных') +
+                    (metric.key === 'salary' ? ' · Зарплат в выборке: ' + number(city.salary_count || 0) : ' вакансий');
+                return '<li class="wm-chart-row" title="' + escapeHtml(hint) + '"><div class="wm-chart-label"><span>' +
                     escapeHtml(city.city) + (small ? '<small>Мало данных</small>' : '') +
                     '</span><strong>' + (known ? metric.format(value) : 'Нет данных') +
                     '</strong></div><div class="wm-chart-track" aria-hidden="true" style="--bar:' +
                     width + '%"><i></i></div></li>';
             }).join("");
             return '<figure class="wm-chart wm-chart-' + metric.key + '"><figcaption>' +
-                metric.title + '</figcaption><p class="wm-chart-note">По текущим фильтрам · шкала от нуля</p>' +
+                metric.title + '</figcaption><p class="wm-chart-note">Источник · ' + (target === "compare-charts" && isSeeker() && !cities[0]?.hh_only && metric.key === "count" ? "hh.ru и SuperJob" : "hh.ru") + ' · по текущим фильтрам</p>' +
                 '<ul class="wm-chart-list">' + bars + '</ul></figure>';
         }).join("") : "";
     }
@@ -619,6 +664,9 @@
             remember();
         }
     });
+    $("job-prefs")?.addEventListener("preferenceschange", () => {
+        if (isSeeker()) renderWeights();
+    });
     direction?.addEventListener("direction:reset", () => {
         saved.seeker.rows = [];
         if (!isSeeker()) return;
@@ -641,7 +689,7 @@
     });
     $("salary").addEventListener("input", () => {
         state.edited[state.mode] = true;
-        state.salary[state.mode] = Number($("salary").value) || 0;
+        state.salary[state.mode] = Number($("salary").value.replace(/\s/g, "")) || 0;
         renderRanking();
         renderCompare();
     });
