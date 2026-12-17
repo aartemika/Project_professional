@@ -4,7 +4,11 @@ __pycache__/
 .idea/
 
 # Локальные ключи API
+/Project_SemHaj_Web/backend/private/
 /Project_SemHaj_Web/private/hh.env
 /Project_SemHaj_Web/private/hh.token
 /Project_SemHaj_Web/private/superjob.key
+
+# Локальные настройки с секретами (образец .env.sample остаётся в Git)
+/Project_SemHaj_Web/.env
 
