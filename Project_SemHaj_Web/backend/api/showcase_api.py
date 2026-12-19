@@ -7,7 +7,7 @@ from .auth_api import browsing_allowed
 from .. import preferences as prefs
 from ..directions import Filters, MAX_DIRECTION_LENGTH, jobs, sectors
 from ..recognition import recognize
-from .live_city_search import compare_cities, preview_cities, rating_rows, HH_PAGES, SUPERJOB_PAGES, PAGE_SIZE, MIN_SALARIES
+from .live_city_search import compare_cities, preview_cities, rating_rows, HH_PAGES, SUPERJOB_PAGES, PAGE_SIZE, MIN_SALARIES, HH_TIME_LIMIT_NOTE, SJ_TIME_LIMIT_NOTE
 from . import search_recommendations as recommendations
 from . import hiring
 from .pages_api import selection, map_points
@@ -28,7 +28,7 @@ def chosen_experience() -> str:
 @browsing_allowed
 def panorama() -> str:
     """Показать главную страницу: карту с карточками городов и яркие факты."""
-    category, _ = selection()
+    category = None
     refs = references()
     notes = city_notes()
     rows = cached_summary(category)
@@ -84,7 +84,15 @@ def navigator_page() -> str:
 @browsing_allowed
 def parse_direction():
     try:
-        return jsonify(recognize(request.args.get("q", "")))
+        query = request.args.get("q", "")
+        if request.args.get("seeker") and len(query) <= MAX_DIRECTION_LENGTH:
+            prefix, sep, suffix = query.rpartition(",")
+            if sep and "/" in suffix and suffix.count("/") <= 3:
+                choices = [recognize(prefix + ", " + term.strip()) for term in suffix.split("/")]
+                if all(c.get("sector") and (c.get("job") or c.get("job_text")) for c in choices):
+                    return jsonify(message="Какую отрасль учитывать?", choices=list({
+                        c["sector"]: c for c in choices}.values()))
+        return jsonify(recognize(query))
     except Exception:
         current_app.logger.exception("Ошибка разбора запроса подбора города")
         # Ручной поиск по названию доступен и без установленной модели.
@@ -116,18 +124,44 @@ def search_direction():
         abort(400, description="Неизвестный опыт работы")
     owner = session.setdefault("navigator_owner", token_urlsafe(24))
     previous = recommendations.lookup(owner, request.form.get("snapshot", ""))
-    if previous and filters == previous.filters:
+    extended = request.form.get("more") == "1"
+    if extended and (not previous or filters != previous.filters):
+        return jsonify(message="Срок хранения поиска истёк. Запустите подбор заново."), 409
+    pages = {}
+    if extended:
+        with previous.lock:
+            pages = previous.pages.copy()
+        results = compare_cities(filters, references()["cities"], pages=pages, extended=True)
+    elif previous and filters == previous.filters:
         results = previous.results
     elif previous and previous.alternative is not None and filters == replace(previous.filters, sector=""):
         results = previous.alternative
     else:
-        results = compare_cities(filters, references()["cities"])
+        if request.form.get("track_pages") == "1":
+            results = compare_cities(filters, references()["cities"], pages=pages)
+        else:
+            results = compare_cities(filters, references()["cities"])
     details = render_template("live_navigator.html", keyword=filters.label, by_title=bool(filters.job_text), results=results,
                               hh_limit=HH_PAGES * PAGE_SIZE, sj_limit=SUPERJOB_PAGES * PAGE_SIZE,
                               min_salaries=MIN_SALARIES)
-    token = (request.form["snapshot"] if previous and filters == previous.filters
-             else recommendations.remember(owner, recommendations.SearchSnapshot(filters, results)))
-    return jsonify(rows=rating_rows(results), details=details, snapshot=token,
+    token = (request.form["snapshot"] if previous and filters == previous.filters and not extended
+             else recommendations.remember(owner, recommendations.SearchSnapshot(filters, results, pages=pages)))
+    markets = [city.market or city for city in results]
+    missing = [c.city for c in markets if not c.count and c.hh_complete and c.sj_received and not c.sj_note and not c.unchecked]
+    uncertain = [c.city for c in markets if not c.count and c.city not in missing]
+    coverage = []
+    if missing:
+        coverage.append("По выбранным фильтрам объявлений нет · " + ", ".join(missing))
+    if uncertain:
+        coverage.append("Полноту выдачи проверить не удалось · " + ", ".join(uncertain))
+    notes = list(dict.fromkeys(c.sj_note for c in markets if c.sj_note and c.sj_note != SJ_TIME_LIMIT_NOTE))
+    if any(c.sj_note for c in markets):
+        coverage.append(f"SuperJob · ответ получен для {sum(c.sj_received for c in markets)} из {len(markets)} городов. "
+                        f"Добавлено после сверки — {sum(c.extra for c in markets)}. " + " ".join(notes))
+    can_continue = any(HH_TIME_LIMIT_NOTE in c.hh_note or c.sj_note == SJ_TIME_LIMIT_NOTE
+                       or "не удалось связаться" in c.hh_note.lower()
+                       or "не отвечает" in c.sj_note for c in markets)
+    return jsonify(rows=rating_rows(results), can_continue=can_continue, coverage=coverage, details=details, snapshot=token,
                    unavailable=bool(results) and all(city.hh_total is None and not city.sj_received for city in results),
                    limited=any(not city.hh_complete or city.sj_note or city.unchecked for city in results))
 

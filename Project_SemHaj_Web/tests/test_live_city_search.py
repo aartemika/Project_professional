@@ -24,13 +24,13 @@ def test_superjob_checks_against_every_received_hh_page(monkeypatch):
              ([hh_item("2")], 2, False, timestamp)]
     monkeypatch.setattr(hh_client, "vacancy_page", lambda keyword, city, page, **kwargs: pages[page])
     monkeypatch.setattr(superjob_api, "vacancy_page", lambda *args, **kwargs: ([
-        sj_item(4, "ООО «Аква-Клуб»"), sj_item(5, "Речной центр"), sj_item(5, "Речной центр"),
+        sj_item(4, "ООО «Аква-Клуб»", "Тренер по плаванию"), sj_item(5, "Речной центр"), sj_item(5, "Речной центр"),
         sj_item(6, "Речной центр"), sj_item(7, ""),
     ], 5, False))
     result = live_city_search.compare_city(Filters("swimming"), "Казань", True)
     assert result.hh_complete
-    assert (result.hh_count, result.extra, result.duplicates, result.unchecked) == (2, 1, 2, 1)
-    assert result.count == 3
+    assert (result.hh_count, result.extra, result.duplicates, result.unchecked) == (2, 2, 1, 1)
+    assert result.count == 4
 
 
 def test_partial_hh_still_checked_against_superjob(monkeypatch):
@@ -39,7 +39,7 @@ def test_partial_hh_still_checked_against_superjob(monkeypatch):
         [hh_item("1")], 300, True, datetime.now().astimezone()
     ))
     monkeypatch.setattr(superjob_api, "vacancy_page", lambda *args, **kwargs: (
-        [sj_item(1, "Аква Клуб"), sj_item(2, "Речной центр")], 2, False))
+        [sj_item(1, "Аква Клуб", "Тренер по плаванию"), sj_item(2, "Речной центр")], 2, False))
     result = live_city_search.compare_city(Filters("swimming"), "Казань", True)
     assert not result.hh_complete and result.hh_total == 300
     assert (result.extra, result.count, result.duplicates) == (1, 2, 1)
@@ -51,8 +51,8 @@ def test_superjob_checks_later_pages_and_deduplicates(monkeypatch):
     def vacancy_page(keyword, city, page, **kwargs):
         seen_pages.append(page)
         if page == 4:
-            return [sj_item(1, "Аква Клуб"), sj_item(2, "Речной центр")], 620, False
-        return [sj_item(1, "Аква Клуб")], 620, True
+            return [sj_item(1, "Аква Клуб", "Тренер по плаванию"), sj_item(2, "Речной центр")], 620, False
+        return [sj_item(1, "Аква Клуб", "Тренер по плаванию")], 620, True
 
     monkeypatch.setattr(superjob_api, "vacancy_page", vacancy_page)
     city = "Казань"
@@ -140,13 +140,13 @@ def test_filters_and_ranking_inputs(app, monkeypatch):
             csrf = session["csrf"]
         response = client.post("/navigator/search", data={"job": "146", "sector": "43.647",
                                                          "experience": "1-3 года", "csrf_token": csrf})
-        assert response.status_code == 200 and "+1 после сверки" in response.json["details"]
+        assert response.status_code == 200 and "+2 после сверки" in response.json["details"]
         assert len(calls) == 2
         for args in calls:
             assert args["roles"] == ("146", "145") and args["industries"] == ("43.647",)
             assert args["experience"] == "between1And3"
         for row in response.json["rows"]:
-            assert row["count"] == 6 and row["salary"] == 80000 and row["remote"] == 40
+            assert row["count"] == 7 and row["salary"] == 80000 and row["remote"] == 40
             assert row["competition"] is None and len(row["distribution"]) == 5
 
 
@@ -287,3 +287,26 @@ def test_city_search_checks_all_1758_hh_matches(monkeypatch):
     monkeypatch.setattr(hh_client, "vacancy_page", page)
     result = live_city_search.compare_city(Filters("96"), "Казань", False)
     assert result.hh_complete and result.count == 1758
+
+
+def test_cross_source_pairs_keep_distinct_positions():
+    from dataclasses import replace
+
+    vacancy = live_city_search.Vacancy("hh.ru", "Программист", "ООО Маяк", "Москва",
+                                      None, "", address="Лесная 1")
+    twin = replace(vacancy, source="SuperJob", employer="Маяк")
+    senior = replace(twin, title="Ведущий программист")
+    other_branch = replace(twin, address="Лесная 2")
+    assert live_city_search.separate_sources([vacancy], [twin, senior, other_branch]) == (
+        [senior, other_branch], 1)
+    assert live_city_search.separate_sources([vacancy, replace(vacancy, identifier="2")], [twin]) == ([twin], 0)
+
+
+def test_free_title_requires_profession_and_specialization():
+    match = live_city_search.occupation_matches
+    assert match("Старший реставратор редких книг", ("реставратор книг",))
+    assert match("Настройщик фортепиано и роялей", ("фортепиано настройщик",))
+    assert not match("Гардеробщик в музей", ("таксидермист",))
+    assert not match("Реставратор мебели", ("реставратор книг",))
+    assert not match("Преподаватель игры на фортепиано", ("настройщик фортепиано",))
+    assert not match("C# разработчик", ("C++ разработчик",))

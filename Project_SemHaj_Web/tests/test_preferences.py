@@ -111,7 +111,7 @@ def test_general_market_kept_and_preferences_verified(monkeypatch):
     assert [v.identifier for v in r.vacancies] == ["1","2","4"]
     row = live.rating_rows([r])[0]
     assert row["count"] == 5 and row["preference_count"] == 3
-    assert row["preference_rate"] == pytest.approx(.8)
+    assert row["preference_rate"] == pytest.approx(3 / 5)
     alt = live.market_and_matches(Filters("96", preferences=Preferences(("REMOTE",))), "Москва", False)
     assert alt.market.count == 5 and alt.count == 1 and alt.market.fit_rate == .2
     assert live.compare_city(Filters("96"), "Москва", False).count == 5

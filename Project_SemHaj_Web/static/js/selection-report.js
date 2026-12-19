@@ -12,11 +12,11 @@
             const offer = value(".hire-offer");
             return join([value(".hire-query") + " × " + value(".hire-qty"),
                 "Опыт — " + selected(row.querySelector(".hire-exp")), value(".hire-skills input"),
-                offer && "Оклад " + Number(offer).toLocaleString("ru") + " ₽"]);
+                offer && "Оклад " + Number(offer.replaceAll(" ", "")).toLocaleString("ru") + " ₽"]);
         });
         const sections = [["План найма", ...roles,
             "Формат — " + selected(form.elements.format) + " · Занятость — " + selected(form.elements.employment)],
-            ["Вывод", text(byId("hire-summary")), "Сортировка — " + selected(byId("hire-sort")), text(byId("hire-status"))].filter(Boolean)];
+            ["Вывод", ...byId("hire-summary").overview.lines, "Сортировка — " + selected(byId("hire-sort")), text(byId("hire-status"))].filter(Boolean)];
         for (const card of all(byId("hire-list"), ".hire-card")) {
             const summary = card.querySelector("summary");
             const metrics = all(summary, ":scope > div:not(.hire-name)").map(metric =>
@@ -31,7 +31,7 @@
             sections.push(lines);
         }
         sections.push(["Как читать расчёт", ...all(byId("hire-results"), ".hire-method p").map(text)]);
-        return {mode: "team", sections};
+        return {mode: "team", sections, cities: byId("hire-summary").overview.cities};
     }
 
     function rankingReport() {
@@ -51,13 +51,24 @@
         }
         inputs.push(...all(byId("weights-grid"), "label").map(text));
         const verdict = byId("verdict");
-        const explanation = all(verdict, ".nv-verdict-city b, li, .nv-verdict-note, .nv-verdict-plain").map(text);
+        const explanation = all(verdict, ".nv-verdict-city b, li, .nv-verdict-note, .nv-verdict-plain").map(node => node.closest(".nv-reasons")
+            ? join([...node.querySelectorAll("strong,span,small")].map(el => text(el.firstChild)))
+            : node.closest(".nv-factor-details") ? join([...node.children].map(text)) : text(node));
+        if (seeker && verdict.querySelector(".nv-ring b")) {
+            explanation[0] += " · " + text(verdict.querySelector(".nv-ring b")) + " из 100";
+        }
         const sections = [["Параметры подбора", ...inputs.filter(Boolean)]];
         if (explanation.length) sections.push(["Вывод", ...explanation]);
         const ranking = byId("ranking");
         for (const [index, row] of all(ranking, ".rank > li").entries()) {
-            const details = row.querySelector(":scope > small").cloneNode(true);
+            const details = row.querySelector(seeker ? ".city-data small" : ":scope > small").cloneNode(true);
             details.querySelectorAll("br").forEach(br => br.replaceWith(" · "));
+            if (seeker) {
+                const lines = [...row.querySelector(".city-data small").childNodes].map(text).filter(Boolean);
+                sections.push([(index + 1) + ". " + text(row.querySelector(".rank-head b")) +
+                    "    /    " + join([text(row.querySelector(".score")), text(row.querySelector(".nv-low"))]), ...lines]);
+                continue;
+            }
             sections.push([(index + 1) + ". " + text(row.querySelector(".rank-head b")) +
                 "    /    " + text(row.querySelector(".score")), join([text(row.querySelector(".nv-low")), text(details)])]);
         }

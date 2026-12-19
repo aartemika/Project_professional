@@ -503,3 +503,157 @@ body main .sc-hero .home-intro .wm-paths a:is(:hover,:focus-visible){background-
 body main.container .sc-hero .home-intro .workmetr-hero-description{max-width:35em;text-wrap:balance;line-height:1.48}
 body main.container .sc-hero .home-intro .wm-paths span{text-wrap:pretty;line-height:1.48}
 body main.container .sc-hero .home-intro .wm-paths strong{margin-bottom:9px}
+
+html body { background: #F5F8FC; }
+.city-specialties .sc-city { display:flex; flex-direction:column; border:1px solid #d5e4f0; box-shadow:0 6px 20px #163c5d0c; }
+.city-specialties .sc-city h3 { padding-bottom:12px; margin-bottom:0; border-bottom:2px solid #b5dafa; }
+.city-specialties .sc-city li { padding:14px 0; }
+.city-specialties .sc-city li > span { font-weight:650; margin-bottom:6px; }
+.city-specialties .city-jobs { align-self:flex-start; margin-top:auto; padding:9px 13px; border-radius:8px; background:#e9f4fd; font-weight:650; }
+#job-summary section { border-top:3px solid #69b4e8; }
+#job-summary section > div:nth-of-type(even) { background:#f3f8fd; }
+#job-summary section > div { padding:8px; border-radius:6px; grid-template-columns:minmax(8em,1fr) minmax(3em,2fr) auto; }
+#job-summary section p { min-height:0; }
+#job-summary span + span { height:12px; }
+#job-summary i { background:linear-gradient(90deg,#1c6098,#57aee5); }
+#job-summary section + section i { background:linear-gradient(90deg,#166e83,#53b5c5); }
+main .selection-download { display:inline-flex; align-items:center; gap:9px; padding:10px 16px; border-radius:10px; background:#165e9b; color:#fff; font-weight:650; box-shadow:0 3px 8px #165e9b33; }
+main .selection-download:hover { background:#114777; color:#fff; }
+.selection-download svg { width:18px; height:18px; flex:none; }
+.live-city-card { scroll-margin-top:100px; }
+.live-city-card.city-highlight { outline:2px solid #82c4f4; box-shadow:0 0 20px #5eb9f46b; }
+.hire-skill-suggestions { display:flex; flex-wrap:wrap; gap:6px; }
+#hiring .hire-skill-suggestions button { padding:4px 9px; border-radius:7px; background:#e9f4fd; color:#165e9b; }
+@media (max-width:620px) {
+    #job-summary section > div { grid-template-columns:1fr auto; }
+}
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+    body select:not([multiple]):not([size]), select:not([multiple]):not([size])::picker(select) {
+        appearance: base-select;
+    }
+    body main.container select:not([multiple]):not([size]) {
+        background-image: none;
+        align-items: center;
+    }
+    select:not([multiple]):not([size])::picker(select) {
+        margin-top: 3px;
+        padding: 3px;
+        border: 1px solid #c8d7e6;
+        border-radius: 9px;
+        background: #fff;
+        color: #000;
+        box-shadow: 0 6px 18px #153a2624;
+    }
+    select::picker-icon { color: #165e9b; }
+    select:not([multiple]):not([size]) option {
+        padding: 3px 9px;
+        min-height: 0;
+        border-radius: 4px;
+        background-color: #fff;
+        color: #000;
+        font: 400 .9375rem / 1.25 Golos, Arial, sans-serif;
+        cursor: pointer;
+    }
+    select:not([multiple]):not([size]) option:checked { background-color: #eef4fa; color: #000; }
+    select:not([multiple]):not([size]) option:is(:hover, :focus-visible) { background-color: #dcebf7; color: #000; }
+    select option::checkmark { display: none; }
+}
+main .selection-download {
+    padding: 15px 25px;
+    min-height: 58px;
+    font-size: 1.0625rem;
+    background: linear-gradient(115deg,#145d9c,#227abb,#145d9c) left / 200% 100%;
+    transition: background-position .25s ease, box-shadow .25s ease, transform .2s ease;
+}
+main .selection-download:is(:hover, :focus-visible):not(:disabled) {
+    background-position: right;
+    box-shadow: 0 6px 16px #165e9b50;
+    transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+    main .selection-download { transition: none; }
+    main .selection-download:is(:hover, :focus-visible):not(:disabled) { transform: none; }
+}
+#rank-results .nv-verdict .nv-reason-title { grid-column:1/-1; margin:4px 0 0; font-size:1rem; }
+#rank-results .nv-verdict .nv-reasons {
+    grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));
+    gap:10px; list-style:none; padding:0; margin:0;
+}
+#rank-results .nv-verdict .nv-reasons li {
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:12px;
+    background:#ffffff13; border:1px solid #ffffff33; border-radius:9px;
+}
+.nv-reasons li strong { font-size:1.55rem; font-variant-numeric:tabular-nums; }
+.nv-reasons li small { display:block; color:#d5e8f6; margin-top:3px; }
+.nv-factor-details { grid-column:1/-1; color:#eef7ff; }
+.nv-factor-details summary {
+    width:fit-content; cursor:pointer; padding:9px 14px; border:1px solid #ffffff60;
+    border-radius:8px; background:#ffffff12; font-weight:650;
+}
+.nv-factor-details summary:hover { background:#ffffff26; }
+#rank-results .nv-factor-details ul { list-style:none; padding:0; margin:10px 0; }
+#rank-results .nv-factor-details li {
+    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr); gap:8px;
+    padding:8px 10px; border-bottom:1px solid #ffffff26;
+}
+.nv-factor-details p { color:#e4f0fa; }
+.city-selection-page #rank-title.seeker-rank-title { color:#604486; }
+#job-summary section h3 { margin-bottom:12px; }
+#job-summary section strong { font-variant-numeric:tabular-nums; }
+#job-summary section:first-child i { background:linear-gradient(90deg,#65459a,#9b72bd); }
+
+.selection-report-actions { flex-wrap: wrap; }
+#rank-results .nv-verdict .nv-reasons li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    padding: 14px 16px;
+}
+#rank-results .nv-verdict .nv-reasons li strong {
+    color: #bce7ff !important;
+    font: 750 clamp(1.7rem, 3vw, 2.2rem) / 1.1 Onest, Arial, sans-serif;
+}
+#rank-results .nv-verdict .nv-reasons li span { font-size: .95rem; font-weight: 650; }
+#rank-results .nv-verdict .nv-reasons li small { font-size: .85rem; font-weight: 400; }
+.nv-factor-details summary { max-width: 100%; }
+.nv-factor-details[open] summary { background: #ffffff22; }
+#rank-results .nv-factor-details li { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+.nv-factor-details li i {
+    display: inline-block;
+    width: .65em;
+    height: .65em;
+    margin-right: .55em;
+    border-radius: 2px;
+}
+.city-selection-page #rank-title.seeker-rank-title {
+    color: #57357d;
+    border-inline-start: 4px solid #9472ba;
+    padding-inline-start: 10px;
+}
+#rank-results .nv-stack { height: 12px; }
+#job-summary .seeker-chart {
+    border-top: 1px solid #d6e2ef;
+    align-content: start;
+}
+#job-summary .seeker-chart-ratio h3 { color: #57357d; }
+#job-summary .seeker-chart > div {
+    grid-template-columns: minmax(7.5rem, 1.15fr) minmax(2rem, 1.5fr) minmax(3.5rem, max-content);
+    column-gap: 12px;
+}
+#job-summary .seeker-chart > div > span:first-child { overflow-wrap: anywhere; }
+#job-summary .seeker-chart span + span { background: #e8edf5; height: 10px; }
+#job-summary .seeker-chart strong { color: #183a5d; }
+#job-summary .seeker-chart-ratio strong { color: #57357d; }
+@media (max-width: 620px) {
+    #job-summary .seeker-chart > div { grid-template-columns: minmax(0, 1fr) auto; }
+    #job-summary .seeker-chart span + span { grid-column: 1 / -1; grid-row: 2; }
+    #job-summary .seeker-chart { padding: 16px; }
+}
+
+#direction-editor .nv-category-options { gap: 0; }
+#direction-editor .nv-category-options button {
+    padding: 4px 9px;
+    color: #000;
+    line-height: 1.25;
+}

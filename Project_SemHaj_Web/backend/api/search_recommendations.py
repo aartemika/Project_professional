@@ -10,7 +10,7 @@ from time import monotonic
 from .live_city_search import CityResult
 from ..directions import Filters
 
-TOLERANCES = (5000, 10000, 20000, 30000, 50000)
+TOLERANCES = (0, 5000, 10000, 20000, 30000, 50000)
 LIFETIME = 300
 CAPACITY = 24
 
@@ -68,6 +68,7 @@ class SearchSnapshot:
     alternative: list[CityResult] | None = None
     lock: Lock = field(default_factory=Lock)
     extensions: dict = field(default_factory=dict)
+    pages: dict = field(default_factory=dict)
 
 
 _snapshots = OrderedDict()

@@ -10,7 +10,7 @@ from threading import Lock
 from time import monotonic, sleep
 
 from ..directions import Filters
-from ..preferences import EMPLOYMENT, FORMATS, Preferences
+from ..preferences import EMPLOYMENT, FORMATS, Preferences, ALIASES, skill_key
 from ..showcase import EXPERIENCE
 from . import live_city_search as live
 from . import superjob_api
@@ -34,7 +34,7 @@ def parse_filters(form):
             or work_format and work_format not in FORMATS
             or employment and employment not in EMPLOYMENT):
         raise ValueError("Уточните должность и условия")
-    skills = tuple(dict.fromkeys(x.strip().casefold() for x in form.get("skills", "").split(",") if x.strip()))
+    skills = tuple(dict.fromkeys(skill_key(x) for x in form.get("skills", "").split(",") if x.strip()))
     if len(skills) > 8 or any(len(skill) > 60 for skill in skills):
         raise ValueError("Уточните навыки")
     prefs = Preferences(skills=skills, formats=(work_format,) if work_format else (),
@@ -61,7 +61,7 @@ def matches_superjob(vacancy, prefs):
         return True
     if prefs.employment == ("internship",):
         return bool(internship)
-    return form in prefs.employment
+    return ("PROJECT" if form == "SIDE_JOB" else form) in prefs.employment
 
 
 def title_search(text):
@@ -101,6 +101,13 @@ def mentions(text, term):
     return bool(re.search(r"(?<![\w+#])" + re.escape(term) + r"(?![\w+#])", text, re.I))
 
 
+def mentions_skill(text, skill):
+    key = skill_key(skill)
+    return mentions(text, key) or any(
+        name == key and mentions(text, alias) for alias, name in ALIASES.items()
+    )
+
+
 def collect(filters, city):
     skills = filters.preferences.skills
     filters = replace(filters, preferences=replace(filters.preferences, skills=()))
@@ -113,14 +120,35 @@ def collect(filters, city):
     else:
         live.load_hh(filters, city, result)
     live.add_superjob(filters, city, result, bool(superjob_api.secret_key()),
-                      page_size=SJ_PAGE_SIZE, before_page=pace_superjob, terms=terms,
+                      page_size=SJ_PAGE_SIZE, before_page=pace_superjob, terms=terms, deduplicate=False,
                       accept=lambda row: matches_superjob(row, filters.preferences)
                       and (not matches or matches(row.title)))
-    selected = result.vacancies
+    def unique(rows):
+        hh_rows = [v for v in rows if v.source == "hh.ru"]
+        extra, duplicates = live.separate_sources(hh_rows, [v for v in rows if v.source == "SuperJob"])
+        return hh_rows + extra, duplicates
+
+    all_openings, _ = unique(result.vacancies)
+    candidates = result.vacancies
+    checked_details = 0
     if skills:
-        selected = [v for v in selected if all(
-            mentions(v.title + " " + v.evidence, skill) for skill in skills
-        )]
+        candidates = []
+        for vacancy in result.vacancies:
+            evidence = vacancy.title + " " + vacancy.evidence
+            fits = all(mentions_skill(evidence, skill) for skill in skills)
+            if not fits and vacancy.source == "hh.ru" and vacancy.identifier and checked_details < 6:
+                checked_details += 1
+                try:
+                    detail = live.hh_client.vacancy_details(vacancy.identifier)
+                except live.hh_client.HeadHunterError:
+                    checked_details = 6
+                else:
+                    evidence += " " + (detail.get("description") or "")
+                    evidence += " " + " ".join(tag.get("name") or "" for tag in detail.get("key_skills") or [])
+                    fits = all(mentions_skill(evidence, skill) for skill in skills)
+            if fits:
+                candidates.append(vacancy)
+    selected, duplicates = unique(candidates)
     hh_count = sum(v.source == "hh.ru" for v in selected)
     gross = sorted(v.monthly_gross for v in selected if v.monthly_gross is not None)
     employers = Counter()
@@ -144,9 +172,9 @@ def collect(filters, city):
         hh=hh_count if result.hh_total is not None else None,
         sj=len(selected) - hh_count if result.sj_received else None,
         notes=[s for s in (result.hh_note, result.sj_note) if s],
-        duplicates=result.duplicates, excluded=result.unchecked,
+        duplicates=duplicates, excluded=result.unchecked,
         employers=len(employers), leaders=[names[key] for key, _ in employers.most_common(3)],
-        before_skills=result.count, gross=gross, band=band,
+        before_skills=len(all_openings), gross=gross, band=band,
         pay=pay, typical=typical, estimated=sum(v.salary_estimated for v in selected),
         examples=examples,
     )

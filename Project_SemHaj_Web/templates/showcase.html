@@ -14,25 +14,21 @@
 
 <section class="sc-section" id="map">
 <div class="sc-head"><div><h2 class="sc-display">Рынок труда по городам</h2>
-<p>Сравните число вакансий и медианные зарплаты{% if category %} сферы «{{ category }}»{% endif %}.</p></div>
-<form method="get" class="sc-select"><label for="category">Профессия</label><select id="category" name="category" onchange="this.form.submit()"><option value="">Все профессии</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></form></div>
+<p>Сравните число вакансий и медианные зарплаты.</p></div>
+</div>
 <div class="map-tools">
-<div class="market-switch"><button type="button" aria-pressed="false">Диаграмма</button><button type="button" aria-pressed="true">Карта России</button></div>
 <div class="map-metrics" role="group" aria-label="Показатель карты"><button type="button" aria-pressed="true">Вакансии</button><button type="button" aria-pressed="false">Медианная зарплата</button></div>
 </div>
-<div class="sc-mapwrap"><div class="market-plot" hidden><h3>Вакансии и медианная зарплата</h3>
-<p>Зарплата, ₽ в месяц</p><div id="salary-plot"></div>
-<p class="axis-name">Количество вакансий</p><div id="city-index"></div>
-<small>Источник · hh.ru · {{ points|sum(attribute='count') }} вакансий. На графике показаны города с данными о зарплате.</small></div><div id="city-map" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
+<div class="sc-mapwrap"><div id="city-map" data-mode="{{ 'specialization' if category else 'share' }}" data-outline="{{ url_for('static',filename='data/russia.geojson') }}"></div><aside id="city-panel" class="sc-panel"></aside></div>
 <script id="map-data" type="application/json">{{ points|tojson }}</script>
 </section>
 
-<section class="sc-section">
+<section class="sc-section city-specialties">
 <h2 class="sc-display">Специализация городов</h2>
-<p class="sc-sub">Какие профессии занимают в городе большую долю вакансий, чем в среднем по всем городам.</p>
+<p class="sc-sub">Сравниваем долю каждой профессиональной сферы в городе с её долей по всем городам. Источник — датасет вакансий hh.ru.</p>
 <div class="sc-cities">{% for c in specialties %}<article class="sc-city"><h3>{{ c.city }}</h3>
 <ul>{% for i in c['items'] %}<li><span>{{ i.category }}</span><div class="sc-share here"><span>В этом городе</span><i style="width:100%"></i><b>{{ i.share }}</b></div><div class="sc-share"><span>В среднем</span><i style="width:{{ i.average_width }}%"></i><b>{{ i.average }}</b></div></li>{% else %}<li>В выборке нет выраженной специализации.</li>{% endfor %}</ul>
-<a class="city-jobs" href="{{ url_for('superjob.search_page', town=c.city, search=1) }}">Актуальные вакансии города →</a></article>{% endfor %}</div>
+<a class="city-jobs" href="{{ url_for('showcase.analysis_page', view='city', a=c.city) }}">Анализ города →</a></article>{% endfor %}</div>
 </section>
 
 <section class="sc-section">

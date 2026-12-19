@@ -201,3 +201,7 @@ main .city-summary section p, #hiring .city-summary section p { color: #44617b; 
     .city-summary section > div { grid-template-columns: 1fr auto; gap: 4px; }
     .city-summary span + span { grid-column: 1 / -1; grid-row: 2; }
 }
+
+#hiring #hire-summary > span { display:block; line-height:1.55; overflow-wrap:anywhere; }
+#hiring #hire-summary > span + span { margin-top:7px; }
+#hiring #hire-summary b { color:#104c80; }

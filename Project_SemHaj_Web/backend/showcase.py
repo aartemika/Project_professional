@@ -72,7 +72,6 @@ def rating_data(category: str = "", experience: str = "") -> list[dict]:
         largest_categories = sorted(category_counts[category_counts == largest_count].index.tolist())
         example_counts = city_population[city_population.category.isin(largest_categories)].name.value_counts()
         examples = sorted(example_counts.items(), key=lambda item: (-item[1], item[0]))[:3]
-        snapshot_dates = pd.to_datetime(group.snapshot_date, errors="coerce").dropna()
         row = {"city": city, "count": len(group), "remote": round(float(group.remote.mean()) * 100, 1),
             "no_experience_count": int(group.experience.eq("Без опыта").sum()),
             "no_experience_share": round(100 * float(group.experience.eq("Без опыта").mean()), 1),
@@ -81,8 +80,6 @@ def rating_data(category: str = "", experience: str = "") -> list[dict]:
             "leading_examples": [str(name) for name, _ in examples],
             "largest_category_count": largest_count,
             "largest_category_share": round(100 * largest_count / len(city_population), 1),
-            "snapshot_start": snapshot_dates.min().strftime("%d.%m.%Y") if len(snapshot_dates) else None,
-            "snapshot_end": snapshot_dates.max().strftime("%d.%m.%Y") if len(snapshot_dates) else None,
             "salary": round(float(salary.median())) if len(salary) else None, "salary_count": len(salary),
             "distribution": [round(float(v)) for v in np.percentile(salary, range(101))] if len(salary) else [],
             "competition": comp["index"] if comp else None, "week": round(comp["rate"] * 7) if comp else None,

@@ -70,10 +70,11 @@
       <label>Должность и отрасль<input class="hire-query" type="text" required autocomplete="off" maxlength="{{ direction_length }}" placeholder="Например, повар"></label>
       <label>Опыт<select class="hire-exp"><option value="">Любой</option>{% for e in experience_options %}<option>{{ e }}</option>{% endfor %}</select></label>
       <label>Человек<input class="hire-qty" type="number" inputmode="numeric" min="1" max="1000" required value="1"></label>
-      <label>Оклад на руки, ₽<input class="hire-offer" type="number" min="1" max="100000000" placeholder="Необязательно"></label>
+      <label>Оклад на руки, ₽<input class="hire-offer" type="text" inputmode="numeric" maxlength="14" placeholder="Необязательно"></label>
       <button type="button" class="hire-remove" aria-label="Убрать должность">×</button>
       <label class="hire-skills">Обязательные навыки через запятую
         <input type="text" maxlength="320" placeholder="Например, Kotlin, SQL">
+        <span class="hire-skill-suggestions"></span>
       </label>
       <div class="hire-recognition" role="status"></div>
     </div>

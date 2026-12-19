@@ -9,7 +9,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
 
-{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/sky.css') }}"></head>
+{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/sky.css') }}?v=compact-results"></head>
 
 <body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
 
@@ -42,5 +42,5 @@
 
 <script src="{{ url_for('static',filename='vendor/jquery/jquery-3.4.1.min.js') }}"></script>
 
-<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/nav-preview.js') }}" defer></script><script src="{{ url_for('static',filename='js/sky.js') }}"></script></body></html>
+<script src="{{ url_for('static',filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>{% block scripts %}{% endblock %}<script src="{{ url_for('static',filename='js/nav-preview.js') }}" defer></script><script src="{{ url_for('static',filename='js/sky.js') }}"></script><script src="{{ url_for('static',filename='js/display-text.js') }}"></script></body></html>
 

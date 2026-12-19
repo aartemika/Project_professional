@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
-{% block styles %}{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/hiring.css') }}">{% endif %}{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/preferences.css') }}?v=preferences3">{% endif %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/seeker-results.css') }}">{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/hiring.css') }}?v=audit9">{% endif %}{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/preferences.css') }}?v=preferences4">{% endif %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
 <h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
 <div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
@@ -15,7 +15,7 @@
 {% if not analysis %}{% include 'navigator_field.html' %}{% endif %}
 <div class="nv-field" id="category-field" {% if not analysis and not business %}hidden{% endif %}><label for="category">Профессия или сфера</label><select id="category"><option value="">{{ "Выберите сферу" if analysis else "Все профессии" }}</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
 <div class="nv-field" data-rank-only><label for="salary" id="salary-label"></label><input id="salary" type="number" min="0" step="5000" inputmode="numeric"><small id="salary-hint"></small></div>
-<div class="nv-field" data-rank-only><label for="range" id="range-label"></label><select id="range">{% for r in [5000, 10000, 20000, 30000, 50000] %}<option value="{{ r }}">± {{ '{:,}'.format(r).replace(',', ' ') }} ₽</option>{% endfor %}</select></div>
+<div class="nv-field" data-rank-only><label for="range" id="range-label"></label><select id="range"><option value="0">Без снижения</option>{% for r in [5000, 10000, 20000, 30000, 50000] %}<option value="{{ r }}">± {{ '{:,}'.format(r).replace(',', ' ') }} ₽</option>{% endfor %}</select></div>
 <div class="nv-field" data-rank-only><label for="experience" id="experience-label"></label><select id="experience"><option value="">Любой</option>{% for e in experience_options %}<option {% if experience==e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
 </div></section>
 
@@ -46,6 +46,8 @@
   </section>
   <p id="search-status" role="status" hidden></p>
   <button type="button" class="btn btn-primary" id="seeker-retry" hidden>Повторить поиск</button>
+  <div id="seeker-more-progress" role="status" hidden><small>Подгружаем вакансии с hh.ru и SuperJob…</small><div class="seeker-progress" aria-hidden="true"></div></div>
+  <button type="button" class="btn btn-primary" id="all-industries" hidden>Искать во всех отраслях</button>
   <button type="button" class="seeker-undo" id="seeker-undo" hidden>Отменить рекомендацию</button>
   <section id="seeker-recommendations" class="nv-panel" aria-labelledby="seeker-recommendations-title" hidden>
     <h2 id="seeker-recommendations-title">Можно найти больше вакансий</h2>
@@ -58,9 +60,9 @@
 <div id="verdict"></div>
 {% if not analysis %}<div id="job-summary" class="city-summary" hidden></div>{% endif %}
 <div class="nv-rank-head"><h2 id="rank-title"></h2><button type="button" class="sc-btn-small" id="compare-btn" disabled></button></div>
-<p class="nv-hint">Отметьте два-три города галочками и нажмите «Сравнить». Цветная полоска показывает, из чего сложилась оценка.</p>
+<p class="nv-hint">Отметьте два-три города галочками и нажмите «Сравнить».</p>
 <div id="ranking"></div>
-<details class="nv-how"><summary>Как считается оценка</summary><p id="how-text"></p></details>
+<details class="nv-how"><summary>Как считается оценка</summary><div id="how-text"></div></details>
 <div id="compare-box" hidden><h2>Сравнение</h2><div id="compare-verdict"></div><div class="wm-charts" id="compare-charts" hidden></div><div class="nv-cards" id="compare-cards"></div></div></div></section>
 
 {% if not analysis %}<div id="navigator-live-results"></div>{% endif %}
@@ -68,4 +70,4 @@
 <script id="rating-data" data-section="{{ 'analysis' if analysis else 'selection' }}" type="application/json">{{ data|tojson }}</script>
 <script id="profiles-data" type="application/json">{{ profiles|tojson }}</script>
 {% endblock %}
-{% block scripts %}{% if not analysis %}<script src="{{ url_for('static',filename='js/city-summary.js') }}"></script><script src="{{ url_for('static',filename='js/preferences.js') }}?v=preferences3"></script><script src="{{ url_for('static',filename='js/navigator-field.js') }}?v=preferences3"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}?v=team1"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/hiring.js') }}?v=pdf1"></script><script src="{{ url_for('static',filename='js/selection-report.js') }}"></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/seeker-results.js') }}"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/seeker-score.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/city-summary.js') }}?v=city-results5"></script><script src="{{ url_for('static',filename='js/preferences.js') }}?v=preferences4"></script><script src="{{ url_for('static',filename='js/navigator-field.js') }}?v=preferences7"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}?v=city-results5"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/hiring.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/selection-report.js') }}?v=city-results5"></script>{% endif %}{% endblock %}

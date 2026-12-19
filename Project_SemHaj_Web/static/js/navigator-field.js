@@ -27,6 +27,8 @@
     let suggestionTimer;
     const loader = byId("seeker-loading");
     const retry = byId("seeker-retry");
+    const moreProgress = byId("seeker-more-progress");
+    const allIndustries = byId("all-industries");
     const undoButton = byId("seeker-undo");
     const suggestionBox = byId("seeker-recommendations");
     const salary = byId("salary");
@@ -134,7 +136,7 @@
             const items = await loadItems();
             if (controller.signal.aborted) return;
             renderSuggestions(items, limited);
-            if ((professionLabel(values) && values.sector) || byId("pref-hours").value || byId("job-prefs").querySelector('[aria-pressed=true]:not([value=""])')) {
+            if ((professionLabel(values) && values.sector) || byId("job-prefs").querySelector('[aria-pressed=true]:not([value=""])')) {
                 body.set("industry", "1");
                 const alternative = await loadItems();
                 if (!controller.signal.aborted) renderSuggestions([...items, ...alternative], limited);
@@ -154,6 +156,7 @@
         if (snapshot && !searching) suggestionTimer = setTimeout(() => suggest(snapshot, lastLimited), 300);
     }
 
+    let lastCanContinue = false;
     let lastLimited = false;
     salary.addEventListener("input", settingsChanged);
     tolerance.addEventListener("change", settingsChanged);
@@ -173,7 +176,14 @@
         if (change.kind === "sector") query.value = change.originalQuery;
         search({ reuse: change.snapshot });
     };
-    retry.onclick = () => search({ force: true });
+    allIndustries.onclick = () => {
+        if (searching || !values.sector || !professionLabel(values)) return;
+        const change = {kind: "sector", current: values.sector, snapshot, originalQuery: query.value};
+        apply(change, "");
+        setUndo(change);
+        search({reuse: change.snapshot});
+    };
+    retry.onclick = () => search(lastCanContinue && snapshot ? { more: true, reuse: snapshot } : { force: true });
 
     function closeEditor() {
         editor.hidden = true;
@@ -181,6 +191,7 @@
     }
 
     function invalidate() {
+        allIndustries.hidden = true;
         searching?.abort();
         searching = null;
         completed = "";
@@ -188,7 +199,7 @@
         clearSuggestions();
         setUndo(null);
         showStatus("");
-        loader.hidden = retry.hidden = true;
+        loader.hidden = retry.hidden = moreProgress.hidden = true;
         ranking.removeAttribute("aria-busy");
         byId("navigator-live-results").replaceChildren();
         form.dispatchEvent(new CustomEvent("direction:reset"));
@@ -304,7 +315,7 @@
         parsing = controller;
         status.textContent = "Определяем профессию и отрасль…";
         try {
-            const response = await fetch(form.dataset.parse + "?" + new URLSearchParams({ q: text }),
+            const response = await fetch(form.dataset.parse + "?" + new URLSearchParams({ q: text, seeker: "1" }),
                 { signal: controller.signal });
             const result = await response.json();
             if (controller.signal.aborted) return;
@@ -362,7 +373,7 @@
     byId("experience").addEventListener("change", () => {
         if (!form.hidden) invalidate();
     });
-    async function search({ reuse = "", force = false } = {}) {
+    async function search({ reuse = "", force = false, more = false } = {}) {
         if (form.hidden || searching) return;
         const originalQuery = query.value;
         if (recognitionTask) await recognitionTask;
@@ -383,17 +394,32 @@
         const controller = new AbortController();
         searching = controller;
         submit.disabled = true;
+        allIndustries.hidden = true;
         clearSuggestions();
-        snapshot = "";
-        output.replaceChildren();
-        form.dispatchEvent(new CustomEvent("direction:reset"));
+        if (!more) {
+            snapshot = "";
+            output.replaceChildren();
+            form.dispatchEvent(new CustomEvent("direction:reset"));
+        }
         showStatus("");
         retry.hidden = true;
-        loader.hidden = false;
+        loader.hidden = more;
+        moreProgress.hidden = !more;
         ranking.setAttribute("aria-busy", "true");
+        body.set("track_pages", "1");
         if (reuse) body.set("snapshot", reuse);
+        if (more) body.set("more", "1");
         try {
             const response = await fetch(form.action, { method: "POST", body, signal: controller.signal });
+            if (controller.signal.aborted) return;
+            if (response.status === 409 && more) {
+                lastCanContinue = false;
+                retry.textContent = "Повторить поиск";
+                retry.hidden = false;
+                const failure = await response.json();
+                if (!controller.signal.aborted) showStatus(failure.message);
+                return;
+            }
             if (!response.ok) throw new Error();
             const result = await response.json();
             if (controller.signal.aborted) return;
@@ -404,11 +430,18 @@
                 void element.offsetWidth;
                 element.classList.add("seeker-reveal");
             }
+            const populated = result.rows.filter(d => (d.preference_count ?? d.count) >= 5).length;
+            allIndustries.hidden = !values.sector || !professionLabel(values) || result.unavailable || populated >= 3;
+            form.coverage = result.coverage || [];
             form.dispatchEvent(new CustomEvent("direction:results", { detail: result.rows }));
-            retry.hidden = !result.unavailable && !result.limited;
+            lastCanContinue = Boolean(result.can_continue && !result.unavailable);
+            retry.textContent = lastCanContinue ? "Подгрузить ещё вакансии" : "Повторить поиск";
+            retry.hidden = !result.unavailable && !lastCanContinue;
             showStatus(result.unavailable ? "Не удалось получить данные hh.ru и SuperJob. Повторите поиск."
-                : result.limited ? "Доступна часть данных. Подробности по источникам указаны под рейтингом."
+                : lastCanContinue ? "Можно проверить ещё вакансии. Текущий рейтинг доступен и обновится после догрузки."
+                : result.limited ? "Рейтинг построен по доступным данным."
                 : result.rows.length ? "" : "По этим условиям вакансий не найдено.");
+            if (!result.rows.length && form.coverage.length) showStatus(form.coverage.join(" "));
             snapshot = result.unavailable ? "" : result.snapshot;
             lastLimited = result.limited;
             if (snapshot) suggest(snapshot, lastLimited);
@@ -416,12 +449,13 @@
             completedAt = Date.now();
         } catch {
             if (!controller.signal.aborted) {
-                showStatus("Не удалось получить вакансии. Повторите подбор.");
+                showStatus(more ? "Не удалось догрузить вакансии. Предыдущий рейтинг доступен." : "Не удалось получить вакансии. Повторите подбор.");
+                if (!more) retry.textContent = "Повторить поиск";
                 retry.hidden = false;
             }
         } finally {
             if (!controller.signal.aborted) {
-                loader.hidden = true;
+                loader.hidden = moreProgress.hidden = true;
                 ranking.removeAttribute("aria-busy");
                 submit.disabled = false;
                 searching = null;

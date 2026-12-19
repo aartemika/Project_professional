@@ -1,7 +1,7 @@
 (() => {
     const $ = id => document.getElementById(id);
-    const root = $("job-prefs"), salary = $("salary"), hours = $("pref-hours"), edu = $("pref-edu");
-    const extra = $("extra-hours").querySelector("input"), input = $("skill-text"), tags = $("skill-tags");
+    const root = $("job-prefs"), salary = $("salary"), edu = $("pref-edu");
+    const hours = $("hours-options"), input = $("skill-text"), tags = $("skill-tags");
     const toggle = $("pref-toggle"), skills = new Set();
     const groups = [...root.querySelectorAll("[data-group]")];
     const selected = group => [...group.querySelectorAll('[aria-pressed=true]')].map(b => b.value).filter(Boolean);
@@ -31,17 +31,15 @@
         $("pref-body").inert = !open;
     };
     function changed() {
-        const n = Number(!!hours.value) + Number(!!edu.value) + Number(!!skills.size);
+        const n = Number(selected(hours).length > 0) + Number(!!edu.value) + Number(!!skills.size);
         $("pref-count").textContent = n || "";
         $("pref-reset").hidden = !n;
         const summary = [];
-        if (hours.value) summary.push(hours.value + (extra.checked ? " или 8 часов" : ""));
+        if (selected(hours).length) summary.push(selected(hours).join(" или "));
         if (edu.value) summary.push(edu.selectedOptions[0].textContent);
         if (skills.size) summary.push([...skills].slice(0, 3).join(", ") + (skills.size > 3 ? " +" + (skills.size - 3) : ""));
         $("pref-summary").textContent = summary.join("  ·  ") || "Рабочий день, образование и навыки";
-        choose($("hours-options"), hours.value ? [hours.value] : []);
         $("remote-note").hidden = !selected(groups[0]).includes("REMOTE");
-        $("extra-hours").hidden = !extra.checked;
         root.dispatchEvent(new Event("preferenceschange"));
     }
     function choose(group, values) {
@@ -58,19 +56,20 @@
     $("hours-options").onclick = event => {
         const button = event.target.closest("button");
         if (!button) return;
-        hours.value = hours.value === button.value ? "" : button.value;
-        hours.dispatchEvent(new Event("change"));
+        const values = selected(hours);
+        choose(hours, !button.value ? [] : values.includes(button.value)
+            ? values.filter(value => value !== button.value) : [...values, button.value]);
+        changed();
     };
     $("pref-reset").onclick = () => {
-        hours.value = edu.value = input.value = "";
-        extra.checked = false;
+        edu.value = input.value = "";
+        choose(hours, []);
         skills.clear();
         tags.replaceChildren();
         changed();
         $("hours-options").querySelector("button").focus();
     };
-    hours.onchange = () => { extra.checked = false; changed(); };
-    edu.onchange = extra.onchange = changed;
+    edu.onchange = changed;
     const dictionary = ["Excel","Python","SQL","1С","JavaScript","Java","PostgreSQL","Power BI","Word","AutoCAD","Figma","Английский язык","Деловая переписка","Работа с клиентами","Ведение переговоров","Бухгалтерский учёт","Чтение чертежей","Управление проектами","Git","C++","C#","React","Adobe Photoshop","Консультирование","Подготовка договоров"];
     for (const key of dictionary) $("skill-list").append(new Option(key,key));
     function add() {
@@ -105,13 +104,12 @@
         formats() { return selected(groups[0]); },
         append(body) {
             for (const group of groups) for (const value of selected(group)) body.append(group.dataset.group, value);
-            if (hours.value) body.append("hours", hours.value);
-            if (extra.checked) body.append("hours","8 часов");
+            for (const value of selected(hours)) body.append("hours", value);
             if (edu.value) body.set("education",edu.value);
             for (const skill of skills) body.append("skill",skill);
         },
         apply(kind, values) {
-            if (kind === "hours") { hours.value = values[0]; extra.checked = values.length > 1; }
+            if (kind === "hours") choose(hours, values);
             else choose(groups.find(g => g.dataset.group === kind), values);
             changed();
         }

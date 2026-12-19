@@ -43,7 +43,7 @@ def test_team_market_pages_duplicates_budget_and_cache(app, monkeypatch):
         assert response.status_code == 200
         data = response.json
         assert data["hh"] == 20 and data["typical"] == 60000 and len(data["pay"]) == 19
-        assert data["sj"] == 1 and data["employers"] == 2 and data["excluded"] == 1
+        assert data["sj"] == 19 and data["employers"] == 2 and data["excluded"] == 1
         assert len(data["notes"]) == 2
         assert client.post("/navigator/hiring", data=params).json == data
         assert hh_pages == sj_pages == list(range(20))
@@ -80,3 +80,14 @@ def test_specialized_titles_and_skills():
     assert not fullstack("Fullstack QA Engineer")
     assert hiring.mentions("Знание <highlighttext>Kotlin</highlighttext>", "kotlin")
     assert not hiring.mentions("JavaScript", "Java")
+
+
+def test_hiring_checks_skills_in_full_hh_card(monkeypatch):
+    monkeypatch.setattr(hh_client, "vacancy_page", lambda *a, **k: (
+        [hh_item("1")], 1, False, datetime.now()))
+    monkeypatch.setattr(hh_client, "vacancy_details", lambda identifier: {
+        "key_skills": [{"name": "Английский язык"}]})
+    monkeypatch.setattr(superjob_api, "secret_key", lambda: "")
+    from backend.preferences import Preferences
+    result = hiring.collect(Filters("swimming", preferences=Preferences(skills=("английский язык",))), "Казань")
+    assert result["hh"] == 1

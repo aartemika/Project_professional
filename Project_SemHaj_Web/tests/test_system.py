@@ -166,14 +166,12 @@ def test_city_map(app: Flask) -> None:
     assert plain["Москва"]["share"] == 50 and plain["Казань"]["share"] == 50
     assert plain["Москва"]["coefficient"] is None
     assert points("city=Казань")["Москва"]["coefficient"] is None
-    selected = points("category=IT&city=Казань")
-    assert selected["Москва"]["count"] == 2 and selected["Москва"]["share"] == 100
-    assert selected["Москва"]["coefficient"] == 1.33 and selected["Казань"]["coefficient"] == 0.67
-    medicine = points("category=Медицина")
-    assert medicine["Казань"]["coefficient"] == 2
-    assert medicine["Москва"]["count"] == 0 and medicine["Москва"]["coefficient"] == 0
-    assert 'data-mode="share"' in client.get("/").text
-    assert 'data-mode="specialization"' in client.get("/?category=IT").text
+    assert points("category=IT&city=Казань") == plain
+    assert points("category=Медицина") == plain
+    page = client.get("/").text
+    assert 'data-mode="share"' in page
+    assert 'id="salary-plot"' not in page and 'class="sc-select"' not in page
+    assert "/analysis?view=city&amp;a=" in page
     for path in ["vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css", "js/city_map.js", "data/russia.geojson"]:
         assert client.get("/static/" + path).status_code == 200, path
     page = client.get("/").text

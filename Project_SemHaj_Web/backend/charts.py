@@ -62,8 +62,8 @@ def make_chart(rows: list[dict], kind: str = "vacancies") -> Figure:
             dots = ax.scatter(x, y, c=[r["indicator"] for r in points], s=160, cmap="YlGnBu", vmin=0, vmax=100)
             for r, lon, lat in zip(points, x, y):
                 ax.annotate(r["city"], (lon, lat), xytext=(4, 8), textcoords="offset points", fontsize=8)
-            figure.colorbar(dots, ax=ax, label="Индекс спроса, 0–100")
-        ax.set(xlabel="Долгота", ylabel="Широта", title="Города России — координатная схема")
+            figure.colorbar(dots, ax=ax, label="Индекс спроса, 0-100")
+        ax.set(xlabel="Долгота", ylabel="Широта", title="Города России - координатная схема")
         ax.text(.01, .01, "Без географических границ; города без координат не показаны", transform=ax.transAxes, fontsize=8)
         ax.grid(axis="x", alpha=.2)
     else:
@@ -71,11 +71,11 @@ def make_chart(rows: list[dict], kind: str = "vacancies") -> Figure:
                         "salary": ("salary", "Медианная предлагаемая зарплата, руб./месяц"),
                         "responses": ("responses", "Среднее число откликов на вакансию"),
                         "remote": ("remote", "Доля вакансий с удалённой работой, %"),
-                        "indicator": ("indicator", "Относительный индекс спроса, 0–100")}[kind]
+                        "indicator": ("indicator", "Относительный индекс спроса, 0-100")}[kind]
         valid = [r for r in rows if r[field] is not None]
         if len(valid) > 20:
             valid = sorted(valid, key=lambda r: r[field], reverse=True)[:20]
-            title += " — первые 20 городов по значению"
+            title += " - первые 20 городов по значению"
         if valid:
             # Для короткого списка сохраняем плотность строк, а не высоту
             # полного графика: два города больше не растягиваются на весь блок.
