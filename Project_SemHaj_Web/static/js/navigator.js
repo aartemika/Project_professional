@@ -283,7 +283,7 @@
                   (state.salary.seeker ? " · Из них с подтверждённой зарплатой от " + money(Math.max(0, state.salary.seeker - state.range.seeker)) +
                   ": " + number(d.preferred_pay.filter(v => v >= state.salary.seeker - state.range.seeker).length) : "") : "") +
                 (d.skills_requested ? (d.skill_percent == null ? " · Недостаточно данных о навыках" : " · Есть общий навык в " + d.skill_percent + "% объявлений с тегами (проверено " + d.skill_sample + ")") : "") +
-                (d.partial ? " · неполная выдача" : "") + "</small>";
+                (d.partial ? " · " + escapeHtml(d.partial_reason || "неполная выдача") : "") + "</small>";
             if (showVacancies) html += '<div class="nv-live-row">' + vacancyLink(d.city) + '</div>';
             html += "</li>";
         });

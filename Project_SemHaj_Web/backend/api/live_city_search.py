@@ -18,7 +18,7 @@ from . import superjob_api
 
 PAGE_SIZE = 100
 HH_PAGES = hh_client.MAX_RESULTS // PAGE_SIZE
-SUPERJOB_PAGES = 2
+SUPERJOB_PAGES = superjob_api.MAX_RESULTS // PAGE_SIZE
 MIN_SALARIES = 5
 ROTATION_DETAIL_LIMIT = 4
 HH_EXPERIENCE = dict(zip(EXPERIENCE, ("noExperience", "between1And3", "between3And6", "moreThan6")))
@@ -337,7 +337,7 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
     for keyword in search_terms(filters):
         for page in range(SUPERJOB_PAGES):
             try:
-                items, _, more = superjob_api.vacancy_page(
+                items, total, more = superjob_api.vacancy_page(
                     keyword, city, page, page_size=PAGE_SIZE, title_only=True, experience=experience
                 )
             except (URLError, OSError, ValueError) as error:
@@ -367,6 +367,8 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
                     result.vacancies.append(row)
                     result.extra += 1
             if not more:
+                if total > superjob_api.MAX_RESULTS:
+                    result.sj_note = "Получена часть выдачи SuperJob: проверено до 500 объявлений на запрос."
                 break
         else:
             result.sj_note = "Проверена часть выдачи SuperJob."
@@ -396,12 +398,10 @@ def market_and_matches(filters, city, use_superjob):
     market = CityResult(city, [])
     load_hh(replace(filters, preferences=Preferences(skills=p.skills)), city, market)
     market.preferences = p
-    # Для обычных условий достаточно полей кратких объявлений. Первая страница
-    # фильтра уточняет пропуски. Образование доступно только через фильтр HH.
+    # Сверяем с полной выдачей по условиям: в кратких карточках часть полей пуста.
     exact = CityResult(city, [])
     if market.hh_count:
-        load_hh(replace(filters, preferences=replace(p, skills=())), city, exact,
-                preview=not p.education)
+        load_hh(replace(filters, preferences=replace(p, skills=())), city, exact)
     add_superjob(filters, city, market, use_superjob)
     confirmed = {(v.source, v.identifier) for v in exact.vacancies}
     selected, others, ratios = [], [], []
@@ -476,7 +476,9 @@ def rating_rows(results: list[CityResult]) -> list[dict]:
             "distribution": salaries if len(salaries) >= MIN_SALARIES else [],
             "competition": None, "week": None,
             "remote": round(100 * sum(remote) / len(remote), 1) if remote else None,
-            "partial": not result.hh_complete or bool(result.sj_note), "anchor": index,
+            "partial": not result.hh_complete or bool(result.sj_note),
+            "partial_reason": " ".join(note.strip() for note in (result.hh_note, result.sj_note) if note),
+            "anchor": index,
             **({"format_filtered": bool(result.preferences.formats),
                 "remote_only": result.remote_only,
                 "remote_search": result.preferences.formats == ("REMOTE",),

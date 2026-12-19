@@ -45,6 +45,27 @@ def test_partial_hh_still_checked_against_superjob(monkeypatch):
     assert (result.extra, result.count, result.duplicates) == (1, 2, 1)
 
 
+def test_superjob_checks_later_pages_and_deduplicates(monkeypatch):
+    seen_pages = []
+
+    def vacancy_page(keyword, city, page, **kwargs):
+        seen_pages.append(page)
+        if page == 4:
+            return [sj_item(1, "Аква Клуб"), sj_item(2, "Речной центр")], 620, False
+        return [sj_item(1, "Аква Клуб")], 620, True
+
+    monkeypatch.setattr(superjob_api, "vacancy_page", vacancy_page)
+    city = "Казань"
+    hh_vacancy = live_city_search.Vacancy("hh.ru", "Тренер по плаванию", "Аква Клуб", city, None, "")
+    result = live_city_search.CityResult(city, [hh_vacancy], hh_count=1)
+
+    live_city_search.add_superjob(Filters("swimming"), city, result, True)
+
+    assert seen_pages == [0, 1, 2, 3, 4]
+    assert (result.count, result.extra, result.duplicates) == (2, 1, 1)
+    assert result.sj_note
+
+
 def test_sj_only_city_with_preferences(monkeypatch):
     from backend.preferences import Preferences
     monkeypatch.setattr(hh_client, "vacancy_page", lambda *a, **k: ([], 0, False, datetime.now()))

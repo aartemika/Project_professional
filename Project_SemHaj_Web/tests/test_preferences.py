@@ -130,3 +130,18 @@ def test_targeted_page_does_not_inflate_market(monkeypatch):
     row = live.rating_rows([live.market_and_matches(f,"Москва",False)])[0]
     assert row["partial"] and row["count"] == 2 and row["preference_count"] == 1
     assert row["preference_rate"] == .5
+
+
+def test_targeted_search_checks_second_page_when_card_omits_conditions(monkeypatch):
+    rows = [dict(id=str(i), area={"name": "Москва"}, name="Программист",
+                 professional_roles=[{"id": "96"}]) for i in range(102)]
+
+    def page(keyword, city, page, **kwargs):
+        return rows[page * 100:(page + 1) * 100], len(rows), page == 0, datetime.now()
+
+    monkeypatch.setattr(hh_client, "vacancy_page", page)
+    filters = Filters("96", preferences=Preferences(("REMOTE",)))
+    monkeypatch.setattr(live, "add_superjob", lambda *args: None)
+    row = live.rating_rows([live.market_and_matches(filters, "Москва", False)])[0]
+    assert row["count"] == row["preference_count"] == 102
+    assert not row["partial"]
