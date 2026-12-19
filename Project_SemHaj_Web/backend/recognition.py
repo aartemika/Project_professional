@@ -56,6 +56,19 @@ def near_word(source, target):
                for i in range(len(source) - 1))
 
 
+def one_edit(left, right):
+    """Одно удаление, вставка, замена или перестановка соседних букв."""
+    if abs(len(left) - len(right)) > 1:
+        return False
+    if len(left) < len(right):
+        left, right = right, left
+    index = next((i for i, pair in enumerate(zip(left, right)) if pair[0] != pair[1]), len(right))
+    if len(left) > len(right):
+        return left[index + 1:] == right[index:]
+    return (left[index + 1:] == right[index + 1:] or
+            left[index:index + 2][::-1] + left[index + 2:] == right[index:])
+
+
 class Classifier:
     def __init__(self):
         import pymorphy3
@@ -78,6 +91,10 @@ class Classifier:
                         label = (kind, key)
                         self.exact.setdefault(surface, label)
                         samples.setdefault(self.normalize(surface), set()).add(label)
+        self.by_length = {}
+        for surface, label in self.exact.items():
+            tokens = surface.split()
+            self.by_length.setdefault((len(tokens), len(surface)), []).append((tokens, label))
         self.normalized = samples
         self.phrases = list(samples)
         self.vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), sublinear_tf=True)
@@ -116,6 +133,26 @@ class Classifier:
         labels = self.normalized.get(normalized)
         if labels is not None:
             return next(iter(labels)) if len(labels) == 1 else None
+        # Короткие слова с опечаткой теряют слишком много общих n-грамм.
+        # Сверяем исходное написание до возможного искажения при лемматизации.
+        tokens = phrase.split()
+        unknown = [i for i, word in enumerate(tokens) if len(word) >= 5 and not self.known(word)]
+        if len(unknown) == 1:
+            i = unknown[0]
+            options = set()
+            for length in range(len(phrase) - 1, len(phrase) + 2):
+                for target, label in self.by_length.get((len(tokens), length), ()):
+                    if (target[:i] == tokens[:i] and target[i + 1:] == tokens[i + 1:]
+                            and len(target[i]) >= 4 and one_edit(tokens[i], target[i])):
+                        options.add(label)
+            # Лишняя буква в склоняемом слове может помешать определению падежа.
+            for repeat in re.finditer(r"(.)\1", tokens[i]):
+                fixed = tokens[i][:repeat.start()] + tokens[i][repeat.start() + 1:]
+                if self.known(fixed):
+                    corrected = tokens[:i] + [fixed] + tokens[i + 1:]
+                    options.update(self.normalized.get(self.normalize(" ".join(corrected)), ()))
+            if options:
+                return next(iter(options)) if len(options) == 1 else None
         if len(normalized) < 5:
             return None
         source = normalized.split()

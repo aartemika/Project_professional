@@ -52,6 +52,8 @@ class Vacancy:
     terms: str = ""
     only_remote: bool = False
     attributes: tuple = ()
+    monthly_gross: float | None = None
+    evidence: str = ""
 
 
 @dataclass
@@ -105,9 +107,9 @@ def same_opening(first: Vacancy, second: Vacancy) -> bool:
     ).ratio() >= .85
 
 
-def monthly_salary(item: dict) -> float | None:
+def monthly_salary(item: dict, *, gross=False) -> float | None:
     salary = item.get("salary_range") or {}
-    if (salary.get("currency") not in {"RUR", "RUB"} or salary.get("gross") is not False
+    if (salary.get("currency") not in {"RUR", "RUB"} or salary.get("gross") is not gross
             or (salary.get("mode") or {}).get("id") != "MONTH"):
         return None
     amounts = [value for value in (salary.get("from"), salary.get("to"))
@@ -151,7 +153,7 @@ def aircraft_designer_title(title: str) -> bool:
 TITLE_MATCHERS = {"swimming": swimming_title, "aircraft-designer": aircraft_designer_title}
 
 
-def load_hh(filters: Filters, city: str, result: CityResult, *, preview=False) -> None:
+def load_hh(filters: Filters, city: str, result: CityResult, *, preview=False, hiring_query=None) -> None:
     job = jobs.get(filters.job)
     sector = sectors.get(filters.sector)
     keyword = job.title if job else filters.job_text
@@ -160,6 +162,8 @@ def load_hh(filters: Filters, city: str, result: CityResult, *, preview=False) -
         keyword = re.sub(r'[":!\\*~]', " ", keyword)
         keyword = " ".join(keyword.split())
         keyword = f'"{keyword}"'
+    if hiring_query:
+        keyword = hiring_query
     if filters.job == "swimming":
         # Работодатель может отнести инструктора по плаванию к роли «Другое».
         keyword = "(тренер OR инструктор OR преподаватель) AND плаванию"
@@ -239,6 +243,9 @@ def load_hh(filters: Filters, city: str, result: CityResult, *, preview=False) -
                     if match is not None:
                         result.skill_sample += 1
                         result.skill_hits += int(match)
+                snippet = item.get("snippet") or {}
+                evidence = " ".join([snippet.get("requirement") or "", snippet.get("responsibility") or "",
+                                     *(tag.get("name") or "" for tag in item.get("key_skills") or [])])
                 result.vacancies.append(Vacancy(
                     "hh.ru", row["name"], (item.get("employer") or {}).get("name") or "",
                     row["city"], row["link"], row["salary"], amount, work_format(item), str(identifier),
@@ -246,6 +253,7 @@ def load_hh(filters: Filters, city: str, result: CityResult, *, preview=False) -
                     (tuple(x["id"] for x in item.get("work_format") or [] if x.get("id")),
                      (item.get("employment_form") or {}).get("id"), item.get("internship"),
                      tuple(x["id"] for x in item.get("working_hours") or [] if x.get("id"))),
+                    monthly_gross=monthly_salary(item, gross=True), evidence=evidence,
                 ))
             if not more:
                 branch_complete = len(totals) == 1 and len(branch_ids) == total
@@ -328,17 +336,21 @@ def sj_attributes(item):
     return ((fmt,) if fmt else (), form, True if "стажиров" in schedule else None, ())
 
 
-def add_superjob(filters: Filters, city: str, result: CityResult, configured: bool) -> None:
+def add_superjob(filters: Filters, city: str, result: CityResult, configured: bool,
+                 *, page_size=PAGE_SIZE, before_page=None, accept=None, terms=None) -> None:
     if not configured:
         result.sj_note = "Ключ SuperJob не настроен."
         return
     experience = SJ_EXPERIENCE.get(filters.experience, 0)
     seen = set()
-    for keyword in search_terms(filters):
-        for page in range(SUPERJOB_PAGES):
+    for keyword in terms or search_terms(filters):
+        received_ids = set()
+        for page in range(superjob_api.MAX_RESULTS // page_size):
             try:
+                if before_page:
+                    before_page()
                 items, total, more = superjob_api.vacancy_page(
-                    keyword, city, page, page_size=PAGE_SIZE, title_only=True, experience=experience
+                    keyword, city, page, page_size=page_size, title_only=True, experience=experience
                 )
             except (URLError, OSError, ValueError) as error:
                 result.sj_note = superjob_api.superjob_error(error)
@@ -346,6 +358,8 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
             result.sj_received = True
             for item in items:
                 identifier = item.get("id")
+                if identifier:
+                    received_ids.add(identifier)
                 if not identifier or identifier in seen or item.get("is_closed"):
                     continue
                 seen.add(identifier)
@@ -358,8 +372,10 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
                     continue
                 row = Vacancy("SuperJob", item.get("profession") or "", item.get("firm_name") or (item.get("client") or {}).get("title") or "",
                               town, superjob_api.source_link(item), superjob_api.salary_label(item),
-                              identifier=str(identifier), attributes=sj_attributes(item))
-                if not words(row.title) or not employer_key(row.employer):
+                              identifier=str(identifier), attributes=sj_attributes(item),
+                              evidence=" ".join(str(item.get(k) or "") for k in ("work", "candidat", "professionalSkills")))
+                if (not words(row.title) or not employer_key(row.employer)
+                        or (accept is not None and not accept(row))):
                     result.unchecked += 1
                 elif any(same_opening(row, existing) for existing in result.vacancies):
                     result.duplicates += 1
@@ -369,6 +385,8 @@ def add_superjob(filters: Filters, city: str, result: CityResult, configured: bo
             if not more:
                 if total > superjob_api.MAX_RESULTS:
                     result.sj_note = "Получена часть выдачи SuperJob: проверено до 500 объявлений на запрос."
+                elif page_size != PAGE_SIZE and len(received_ids) < total:
+                    result.sj_note = "SuperJob вернул только часть объявлений."
                 break
         else:
             result.sj_note = "Проверена часть выдачи SuperJob."

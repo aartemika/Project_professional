@@ -1,0 +1,81 @@
+<section id="hiring" {% if not business %}hidden{% endif %}>
+  <div class="hire-switch">
+    <strong>Подбор по вакансиям hh.ru и SuperJob</strong>
+    <button type="button" id="hire-switch" aria-controls="hire-live classic-navigator">Открыть архив по сферам</button>
+  </div>
+  <div id="hire-live">
+    <form id="hire-form" action="{{ url_for('showcase.hiring_market') }}" method="post"
+          data-parse="{{ url_for('showcase.parse_direction') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="hire-plan">
+        <section class="hire-panel">
+          <h2>Кого нанимаем</h2>
+          <p>Укажите должности и сколько сотрудников нужно нанять.</p>
+          <small>Оклад нужен для сравнения с рынком. Навыки сужают выборку до объявлений, где упомянуты все указанные навыки.</small>
+          <div id="hire-roles"></div>
+          <button type="button" id="hire-add">+ Добавить должность</button>
+          <div class="hire-conditions">
+            <label>Формат работы
+              <select name="format"><option value="">Любой</option>
+                {% for key, label in prefs.FORMATS.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Занятость
+              <select name="employment"><option value="">Любая</option>
+                {% for key, label in prefs.EMPLOYMENT.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+          </div>
+          <details class="hire-cities">
+            <summary>Города для сравнения <span id="hire-count"></span></summary>
+            <button type="button" id="hire-all">Снять все отметки</button>
+            <div>{% for city in refs.cities %}<label><input type="checkbox" name="city" value="{{ city }}" checked> {{ city }}</label>{% endfor %}</div>
+          </details>
+        </section>
+        <aside class="hire-budget">
+          <h2>План найма</h2>
+          <output id="hire-total">—</output>
+          <div id="hire-lines"></div>
+          <small>Сравним вакансии и оценим месячный бюджет на зарплаты команды.</small>
+          <button id="hire-run" type="submit">Сравнить города</button>
+        </aside>
+      </div>
+    </form>
+    <div id="hire-status" role="status" aria-live="polite"></div>
+    <div id="hire-results" hidden>
+      <div class="hire-heading"><h2>Сравнение городов</h2>
+        <label>Сортировка <select id="hire-sort">
+          <option value="coverage">Больше позиций с оценкой зарплаты</option>
+          <option value="activity">Больше объявлений по должностям</option>
+          <option value="cost">Ниже зарплаты по рынку</option>
+        </select></label>
+      </div>
+      {% include 'report_button.html' %}
+      <p id="hire-summary"></p>
+      <div id="team-summary" class="city-summary" hidden></div>
+      <div id="hire-list"></div>
+      <details class="hire-method">
+        <summary>Как сравниваем города и считаем бюджет</summary>
+        <p>Для каждой должности берём медиану минимум пяти месячных сумм на руки в рублях на hh.ru. Для вилки берём середину, для одной границы — указанную сумму. Вахты пересчитываем только при известном цикле. В SuperJob период и налоги не подтверждены, поэтому его объявления учитываем при сравнении активности найма.</p>
+        <p>Бюджет по медианам — сумма зарплатных медиан с учётом числа людей. Если по одной должности меньше пяти сопоставимых сумм, показываем показатели по каждой позиции.</p>
+        <p>Диапазон показывает 25-й и 75-й процентили по каждой должности. Складываем эти ориентиры с учётом числа людей для двух сценариев бюджета на месяц. Расходы на налоги и взносы считаются отдельно.</p>
+        <p>Навыки проверяем в названиях, тегах и доступных фрагментах текста. Часть требований есть только в полном описании. Суммы до налогов показываем отдельно. При 1–4 зарплатах выводим отдельные наблюдения без общей оценки.</p>
+        <p>Проверяем до 2 000 результатов hh.ru и до 500 SuperJob на запрос. Сверяем ID, город, название и работодателя. Возможны пропуски и повторы. Работодателей считаем по доступным названиям. Для нескольких должностей показываем отдельные выборки, они могут пересекаться.</p>
+        <p>Опыт в SuperJob сопоставляем по порогам от 1, 3 и 6 лет. Удалённые предложения относятся к городу публикации. Число вакансий показывает активность найма. Для прогноза сроков найма нужны данные о кандидатах.</p>
+      </details>
+    </div>
+  </div>
+  <template id="hire-row">
+    <div class="hire-role">
+      <label>Должность и отрасль<input class="hire-query" type="text" required autocomplete="off" maxlength="{{ direction_length }}" placeholder="Например, повар"></label>
+      <label>Опыт<select class="hire-exp"><option value="">Любой</option>{% for e in experience_options %}<option>{{ e }}</option>{% endfor %}</select></label>
+      <label>Человек<input class="hire-qty" type="number" inputmode="numeric" min="1" max="1000" required value="1"></label>
+      <label>Оклад на руки, ₽<input class="hire-offer" type="number" min="1" max="100000000" placeholder="Необязательно"></label>
+      <button type="button" class="hire-remove" aria-label="Убрать должность">×</button>
+      <label class="hire-skills">Обязательные навыки через запятую
+        <input type="text" maxlength="320" placeholder="Например, Kotlin, SQL">
+      </label>
+      <div class="hire-recognition" role="status"></div>
+    </div>
+  </template>
+</section>

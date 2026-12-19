@@ -9,6 +9,7 @@ from ..directions import Filters, MAX_DIRECTION_LENGTH, jobs, sectors
 from ..recognition import recognize
 from .live_city_search import compare_cities, preview_cities, rating_rows, HH_PAGES, SUPERJOB_PAGES, PAGE_SIZE, MIN_SALARIES
 from . import search_recommendations as recommendations
+from . import hiring
 from .pages_api import selection, map_points
 from ..services import references
 from ..showcase import showcase_data, rating_data, city_profiles, city_notes, cached_summary, money, plural, EXPERIENCE
@@ -88,6 +89,19 @@ def parse_direction():
         current_app.logger.exception("Ошибка разбора запроса подбора города")
         # Ручной поиск по названию доступен и без установленной модели.
         return jsonify(message="Распознавание недоступно. Задайте название и отрасль через плашки."), 503
+
+
+@bp.post("/navigator/hiring")
+@browsing_allowed
+def hiring_market():
+    city = request.form.get("city", "")
+    if city not in references()["cities"]:
+        abort(400, description="Выберите город из списка")
+    try:
+        filters = hiring.parse_filters(request.form)
+    except ValueError:
+        abort(400, description="Проверьте должность и условия найма")
+    return jsonify(hiring.market(filters, city))
 
 
 @bp.post("/navigator/search")

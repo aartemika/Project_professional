@@ -1,5 +1,7 @@
 """Аналитические страницы и экспорт графиков."""
 from io import BytesIO
+import json
+from ..selection_pdf import make_pdf
 from threading import Lock
 from typing import Any
 from flask import Blueprint, render_template, request, send_file, abort
@@ -74,6 +76,21 @@ def chart() -> Any:
         figure.clear()
     stream.seek(0)
     return send_file(stream, mimetype="image/png")
+
+@bp.post("/navigator/report.pdf")
+@browsing_allowed
+def selection_report():
+    raw = request.form.get("snapshot", "")
+    if len(raw) > 160000:
+        abort(413)
+    try:
+        snapshot = json.loads(raw)
+        stream = make_pdf(snapshot)
+    except (ValueError, RecursionError):
+        abort(400, description="Проверьте результаты подбора")
+    return send_file(stream, mimetype="application/pdf", as_attachment=True,
+                     download_name=f"WorkMetr-{snapshot['mode']}.pdf", max_age=0)
+
 
 @bp.get("/report.pdf")
 @browsing_allowed

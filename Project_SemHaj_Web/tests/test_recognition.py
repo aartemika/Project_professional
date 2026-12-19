@@ -202,3 +202,12 @@ def test_unknown_title_combines_with_full_industry_catalogue():
         for separator in (" ", ", ", " · "):
             assert recognize(f"{title}{separator}{entry.label}") == expected
             assert recognize(f"{entry.label}{separator}{title}") == expected
+
+
+@pytest.mark.parametrize("typo,correct", [
+    ("пеккарь", "пекарь"), ("Хочу работать пеккарем", "пекарь"), ("пекраь", "пекарь"), ("юрисст", "юрист"),
+    ("пеккарь в банке", "пекарь в банке"), ("касссир сельсское хозяйство", "кассир сельское хозяйство"),
+    ("водитлель", "водитель"), ("сварщки", "сварщик"),
+])
+def test_typo_matches_catalogue(typo, correct):
+    assert recognize(typo) == recognize(correct)
