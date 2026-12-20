@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Анализ рынка труда · WorkMetr{% endblock %}
+{% block content %}
+<div id="research">
+<div class="atlas-heading"><h1>Анализ рынка труда</h1><a href="/analysis?view=city">Архив профилей городов и сфер →</a></div>
+<div class="switch" id="sources"><button aria-pressed="true">Архив hh.ru</button><button aria-pressed="false">Результаты подбора</button></div>
+<form id="filters">
+<label>Слова в названии<input type="search" name="q" maxlength="80" placeholder="Например, бухгалтер"></label>
+{% for key,label in [('field','Профессиональная сфера'),('exp','Опыт'),('kind','Занятость'),('fmt','Формат')] %}
+<label>{{ label }}<select name="{{ key }}"><option value="">Все</option>
+{% if key=='fmt' %}{% for k,v in formats.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+{% else %}{% for v in choices[key] %}<option>{{ v }}</option>{% endfor %}{% endif %}</select></label>
+{% endfor %}
+<div class="places-filter"><button type="button" id="every">Все города</button>{% for city in cities %}<label><input type="checkbox" name="city" value="{{ city }}"><span>{{ city }}</span></label>{% endfor %}<button type="reset">Сбросить</button></div>
+<small>Фильтры действуют на весь отчёт. Ищем все введённые фрагменты в названии, без подбора синонимов.</small>
+</form>
+<div id="recent" hidden><p>Используем уже проверенные объявления hh.ru и SuperJob по последнему подбору в этой вкладке. Для нового запроса выберите профессию и условия.</p><a class="primary" href="/navigator">Подобрать город →</a></div>
+<input type="hidden" id="research-token" value="{{ csrf_token }}">
+<p role="status" id="progress"></p>
+<div id="findings" hidden>
+<div class="atlas-heading"><h2 id="story"></h2><button id="export">Скачать таблицу CSV</button></div>
+<p id="source-line"></p>
+<div id="totals"></div>
+<div class="switch" id="topics"><button aria-pressed="true">Города</button><button aria-pressed="false">Зарплаты</button><button aria-pressed="false">Условия</button><button aria-pressed="false">Сферы</button></div>
+<section id="plot"></section>
+<details id="method"><summary>Как читать отчёт и откуда данные</summary>
+<p id="basis"></p>
+<p>Берём только месячные суммы на руки в рублях на hh.ru. Для вилки берём середину, для одной границы - указанную сумму. Медиану и диапазон показываем от 5 сумм. У половины оценок оплата не выше медианы, у половины не ниже. Различия могут зависеть от состава вакансий. Стоимость жизни не учитывается.</p>
+<p>По форматам считаем долю среди объявлений с известным форматом. Один работодатель может предложить несколько вариантов. Объявления не показывают число соискателей или скорость найма.</p>
+<div id="coverage"></div></details>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/market.js?v=reports6"></script>{% endblock %}

@@ -2,6 +2,7 @@
 from typing import Any
 from dataclasses import replace
 from secrets import token_urlsafe
+from .. import market
 from flask import Blueprint, current_app, render_template, request, jsonify, abort, redirect, url_for, session
 from .auth_api import browsing_allowed
 from .. import preferences as prefs
@@ -196,8 +197,60 @@ def navigator_data() -> Any:
 @browsing_allowed
 def analysis_page() -> str:
     """Самостоятельный раздел анализа рынка по городу или сфере."""
+    if request.args.get("view") not in {"city", "profession"}:
+        try:
+            data = market.read(current_app.config["DATASET_DIR"])
+        except FileNotFoundError:
+            return redirect(url_for("showcase.analysis_page", view="city"))
+        return render_template(
+            "market.html",
+            cities=sorted(data.city.unique()),
+            choices={
+                key: sorted(data[key].unique()) for key in ["field", "kind", "exp"]
+            },
+            formats=market.FORMATS,
+        )
     category, _ = selection()
     if request.args.get("view") != "profession":
         category = ""
-    return render_template("navigator.html", data=rating_data(category), profiles=city_profiles(),
-        category=category, experience="", experience_options=EXPERIENCE, refs=references(), analysis=True)
+    return render_template(
+        "navigator.html",
+        data=rating_data(category),
+        profiles=city_profiles(),
+        category=category,
+        experience="",
+        experience_options=EXPERIENCE,
+        refs=references(),
+        analysis=True,
+    )
+
+
+@bp.get("/analysis/data")
+@browsing_allowed
+def archive_stats():
+    data = market.read(current_app.config["DATASET_DIR"])
+    cities = list(dict.fromkeys(request.args.getlist("city"))) or sorted(
+        data.city.unique()
+    )
+    if not set(cities) <= set(data.city) or len(request.args.get("q", "")) > 80:
+        abort(400)
+    if request.args.get("fmt") and request.args["fmt"] not in market.FORMATS:
+        abort(400)
+    return jsonify(
+        market.summarize(market.select(data, request.args.to_dict()), cities)
+    )
+
+
+@bp.post("/analysis/current")
+@browsing_allowed
+def current_stats():
+    snapshot = recommendations.lookup(
+        session.get("navigator_owner"), request.form.get("snapshot", "")
+    )
+    if not snapshot:
+        return jsonify(
+            message="Срок хранения подбора истёк. Запустите поиск ещё раз."
+        ), 410
+    response = jsonify(market.current(snapshot))
+    response.headers["Cache-Control"] = "no-store"
+    return response

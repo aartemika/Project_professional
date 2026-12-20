@@ -1,4 +1,5 @@
 <div class="selection-report-actions d-flex align-items-center justify-content-end gap-3 mb-3">
+  {% if seeker_report %}<a id="open-research" hidden class="back-market" href="/analysis#current" target="_blank">Изучить выборку на графиках ↗</a>{% endif %}
   <small role="status"></small>
   <button type="button" class="btn btn-primary selection-download" data-url="{{ url_for('pages.selection_report') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Скачать отчёт PDF</button>
 </div>

@@ -45,7 +45,7 @@
         experience: $("experience").value,
         salary: { seeker: null, business: null },
         edited: { seeker: false, business: false },
-        range: { seeker: 10000, business: 30000 },
+        range: { seeker: 0, business: 30000 },
         weights: { seeker: {}, business: { count: 5, competition: 5, remote: 3 } },
         checked: {},
         compareOpen: false,
@@ -345,15 +345,12 @@
         else $("how-text").textContent = TEXT[state.mode].salaryRule + ". Так получается доля подходящих вакансий в городе. Остальные показатели сравниваются между городами: лучший получает максимум, худший ноль. Затем всё складывается с учётом ваших оценок, зарплата считается самым важным. Оценка показывает, насколько город подходит под ваши условия среди этих городов. Это не прогноз и не оценка самого города.";
         renderVerdict(rows);
         if (direction) {
-            const filtered = isSeeker() && rows.some(({d}) => d.preference_count != null);
-            const chartTarget = isSeeker() ? document.createElement("div") : $("job-summary");
-            window.drawCitySummary(chartTarget, rows.map(({d}) =>
-                [d.city, filtered ? (d.count > d.unknown ? d.preference_count : null) : d.count, d.salary || null, filtered ? d.count - d.unknown : null]),
-                [filtered ? "Доля вакансий, подходящих по условиям" : "Вакансии по городам", "Медиана по профессии · ₽ в месяц"], isSeeker());
             if (isSeeker()) {
                 $("job-summary").hidden = true;
-                $("job-summary").charts = chartTarget.charts;
                 document.querySelectorAll(".live-city-openings[open]").forEach(sortCityOpenings);
+            } else {
+                window.drawCitySummary($("job-summary"), rows.map(({d}) => [d.city, d.count, d.salary || null]),
+                    ["Вакансии по городам", "Медиана по профессии · ₽ в месяц"]);
             }
         }
         $("rank-title").classList.toggle("seeker-rank-title", isSeeker());
@@ -478,8 +475,7 @@
         const names = isSeeker() ? [] : Object.keys(win).filter((k) => win[k] === lead).map((k) => k === "salary" ? "зарплата" : text.labels[k].toLowerCase());
         const gap = row(lead).score - row(order[1]).score;
         if (isSeeker()) {
-            $("compare-verdict").textContent = order.map(c => c + " · " + scoreText(row(c)) + ". " +
-                contribution(row(c))).join(" / ");
+            $("compare-verdict").textContent = order.map(c => c + " · " + scoreText(row(c))).join("   /   ");
             box.hidden = false;
             return;
         }

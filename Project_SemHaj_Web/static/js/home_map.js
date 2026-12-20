@@ -70,16 +70,23 @@
     map.fitBounds(L.latLngBounds(points.map((p) => project(p.lon, p.lat))).pad(0.4));
     let selected = null;
     const select = (marker, point) => {
-        if (selected) selected.setStyle({ weight: 2, color: "#ffffff" });
+        if (selected) { selected.centerDot.setRadius(2.3); selected.setStyle({ weight: 2, color: "#ffffff" }); selected.getElement()?.setAttribute("aria-pressed","false"); }
         selected = marker;
-        marker.bringToFront();
-        marker.setStyle({ weight: 4, color: "#203344" });
+        marker.getElement()?.setAttribute("aria-pressed","true");
+        marker.bringToFront(); marker.centerDot.bringToFront();
+        marker.centerDot.setRadius(4);
+        marker.setStyle({ weight: 3, color: "#0a385d" });
         showCity(point);
     };
     const markers = [...points].sort((a, b) => b.count - a.count).map((point) => {
 
-        const marker = L.circleMarker(project(point.lon, point.lat), { radius: 8, weight: 2, color: "#ffffff", fillColor: COLORS[0], fillOpacity: 0.7 })
+        const marker = L.circleMarker(project(point.lon, point.lat), { className: "city-dot", radius: 8, weight: 2, color: "#ffffff", fillColor: COLORS[0], fillOpacity: 0.7 })
             .bindTooltip(point.city, { direction: "top", offset: [0, -4], className: "map-tooltip", opacity: 1 }).addTo(map);
+        const center = L.circleMarker(marker.getLatLng(), {
+            radius: 2.3, interactive: false, stroke: false, fillColor: "#fff", fillOpacity: 1
+        }).addTo(map);
+        marker.centerDot = center;
+        center.getElement()?.setAttribute("pointer-events","none");
         marker.on("click", () => select(marker, point));
         const target=marker.getElement();if(target){target.setAttribute('role','button');target.setAttribute('tabindex','0');target.setAttribute('aria-label',point.city);target.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(marker,point);}});}
         return [marker, point];
@@ -118,7 +125,7 @@
         box.append(el("small","Источник · hh.ru"));
         metricButtons[0].setAttribute("aria-pressed",!pay);
         metricButtons[1].setAttribute("aria-pressed",pay);
-        if (selected) selected.bringToFront();
+        if (selected) { selected.bringToFront(); selected.centerDot.bringToFront(); }
     }
     metricButtons[0].onclick = () => setMetric(false);
     metricButtons[1].onclick = () => setMetric(true);
@@ -126,16 +133,16 @@
 
     fetch(container.dataset.outline).then((r) => r.json()).then((outline) => {
         const shape = L.geoJSON(outline, { interactive: false, coordsToLatLng: (co) => project(co[0], co[1]),
-            style: { className: "country", color: "#8595ae", weight: 1.2, fillColor: "#ced8e6", fillOpacity: 1 } }).addTo(map).bringToBack();
+            style: { className: "country", color: "#80a5bf", weight: 1.25, smoothFactor: 0.25, fillColor: "#d8e7f2", fillOpacity: 1 } }).addTo(map).bringToBack();
         // Географическая сетка в той же проекции, что и контур страны.
-        const grid = { interactive: false, color: "#706786", opacity: 0.33, weight: 1, dashArray: "3 6" };
+        const grid = { interactive: false, color: "#5986a9", opacity: 0.32, weight: 1, dashArray: "3 6" };
         for (let lat = 40; lat <= 80; lat += 10) {
             const parallel = [];
             for (let lon = 10; lon <= 200; lon += 2) parallel.push(project(lon, lat));
             L.polyline(parallel, grid).addTo(map).bringToBack();
         }
         for (let lon = 20; lon <= 200; lon += 20) {
-            L.polyline([project(lon, 35), project(lon, 83)], grid).addTo(map).bringToBack();
+            L.polyline(Array.from({length:25}, (_,i) => project(lon, 35 + 2*i)), grid).addTo(map).bringToBack();
         }
         if (!container.hidden) map.fitBounds(shape.getBounds(), { padding: [12, 12], animate: false });
     });

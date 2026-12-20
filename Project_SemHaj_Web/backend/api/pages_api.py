@@ -5,8 +5,8 @@ from ..selection_pdf import make_pdf
 from threading import Lock
 from typing import Any
 from flask import Blueprint, render_template, request, send_file, abort
-from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.figure import Figure
+
+
 from ..charts import make_chart, COORDINATES
 from .auth_api import browsing_allowed
 from ..services import summary, references, recommendation, frame, map_metrics, competition, competition_text
@@ -100,27 +100,36 @@ def report() -> Any:
     rows = summary(category, cities)
     if not rows:
         abort(400, description="Нет данных для отчёта")
-    stream = BytesIO()
-    with plot_lock, PdfPages(stream) as pdf:
-        title = Figure(figsize=(8.27, 11.69))
-        title.text(.1, .9, "Экономико-кадровый индикатор", fontsize=17)
-        import textwrap
-        text = "Область: " + (category or "Все области") + "\n\n" + recommendation(rows)
-        text += "\n\nИндекс = 100 × число вакансий города / максимум по городам выбранной области."
-        text += "\n\nОтклики не равны числу уникальных соискателей. Доли форматов могут пересекаться."
-        source = db.session.scalar(db.select(ImportLog).order_by(ImportLog.id.desc()).limit(1))
-        if source:
-            text += f"\n\nИсточник: {source.filename}; импортировано {source.rows} вакансий."
-        wrapped = "\n".join(textwrap.fill(line, 75) for line in text.splitlines())
-        title.text(.1, .82, wrapped, va="top", fontsize=11, linespacing=1.6)
-        pdf.savefig(title)
-        title.clear()
-        for kind in ["vacancies", "salary", "responses", "remote"]:
-            figure = make_chart(rows, kind)
-            pdf.savefig(figure)
-            figure.clear()
-    stream.seek(0)
+    rows.sort(key=lambda r: -r["count"])
+    def number(value):
+        return "Нет данных" if value is None else f"{value:,.2f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",")
+
+    source = db.session.scalar(db.select(ImportLog).order_by(ImportLog.id.desc()).limit(1))
+    scope = ["Выборка", category or "Все профессиональные сферы",
+             f"Объявлений в выбранных городах: {sum(r['count'] for r in rows):,}".replace(",", " ")]
+    if source:
+        scope.append(f"Источник: {source.filename}. Во всём файле {source.rows} объявлений.")
+    if len(rows) > 1:
+        leaders = ", ".join(r["city"] for r in rows if r["count"] == rows[0]["count"])
+        scope.append(f"Больше всего объявлений: {leaders} ({number(rows[0]['count'])}).")
+    table = [[r["city"], number(r["count"]), number(r["salary"]) + (" ₽" if r["salary"] is not None else ""),
+              str(r["salary_known"]), number(r["responses"]), number(r["remote"]) + "%"] for r in rows]
+    charts = [dict(title=title, note="", unit=unit,
+                   rows=[[r["city"], r[key]] for r in rows])
+              for key, title, unit in [
+                  ("count", "Число объявлений", ""), ("salary", "Медиана предлагаемой оплаты", " ₽"),
+                  ("responses", "Среднее число откликов на объявление", ""),
+                  ("remote", "Доля вакансий с удалённой работой", "%")]]
+    method = ["Как читать показатели",
+              "Индекс спроса - число объявлений города в процентах от максимума среди всех городов выбранной сферы.",
+              "Медиана рассчитана по известным суммам. В архиве не разделены суммы до и после налогов.",
+              "У одного объявления может быть несколько форматов работы. Отклики могут поступать от одного человека несколько раз."]
+    stream = make_pdf(dict(mode="archive", summary=table, charts=charts, sections=[
+        scope, method, ["Спрос и полнота данных", *[
+            f"{r['city']} · индекс {number(r['indicator'])} · данные об откликах у {r['responses_known']} из {r['count']}"
+            for r in rows]]]))
     return send_file(stream, mimetype="application/pdf", as_attachment=True, download_name="navigator_report.pdf")
+
 
 @bp.get("/vacancies")
 @browsing_allowed

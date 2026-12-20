@@ -443,6 +443,23 @@
                 : result.rows.length ? "" : "По этим условиям вакансий не найдено.");
             if (!result.rows.length && form.coverage.length) showStatus(form.coverage.join(" "));
             snapshot = result.unavailable ? "" : result.snapshot;
+            const research = byId("open-research");
+            research.hidden = true;
+            if (snapshot && result.rows.length) {
+                try {
+                    sessionStorage.setItem("market-snapshot", snapshot);
+                    research.hidden = false;
+                    research.onclick = () => {
+                        sessionStorage.setItem("market-snapshot", snapshot);
+                        const tab = window.open("about:blank", "_blank");
+                        if (tab) {
+                            tab.opener = null;
+                            tab.location.replace("/analysis#current");
+                        } else location.assign("/analysis#current");
+                        return false;
+                    };
+                } catch { /* Хранилище вкладки отключено. */ }
+            }
             lastLimited = result.limited;
             if (snapshot) suggest(snapshot, lastLimited);
             completed = result.rows.length && !result.limited ? key : "";

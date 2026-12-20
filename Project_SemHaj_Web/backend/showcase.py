@@ -151,7 +151,8 @@ def city_profiles(min_count: int = 150, top: int = 3) -> dict[str, dict]:
             coefficient = float((count / len(group)) / (by_category[category] / total))
             if count >= min_count and coefficient >= 1.1 and category != "Другое":
                 famous.append({"category": category, "coefficient": round(coefficient, 2), "share": percent(100 * count / len(group)),
-                    "average": percent(100 * by_category[category] / total), "average_width": round(100 / coefficient)})
+                    "average": percent(100 * by_category[category] / total), "city_pct": 100 * count / len(group),
+                    "sample_pct": 100 * by_category[category] / total})
         famous.sort(key=lambda i: i["coefficient"], reverse=True)
         paid = []
         for category, part in group.groupby("category"):
@@ -185,5 +186,15 @@ def showcase_data(category: str = "") -> dict:
     rows = rating_data(category)
     profiles = city_profiles()
     cities = sorted(rating_data(""), key=lambda r: r["count"], reverse=True)
+    # Единая шкала для всех пар полос на главной, без изменения кеша профилей.
+    shown = [r["city"] for r in cities if r["city"] in profiles]
+    peak = max((item["city_pct"] for city in shown for item in profiles[city]["famous"]), default=1)
+    specialties = [
+        {"city": city, "items": [
+            dict(item, city_width=round(100 * item["city_pct"] / peak, 2),
+                 average_width=round(100 * item["sample_pct"] / peak, 2))
+            for item in profiles[city]["famous"]
+        ]} for city in shown
+    ]
     return {"leaders": leaders(rows),
-            "specialties": [{"city": r["city"], "items": profiles[r["city"]]["famous"]} for r in cities if r["city"] in profiles]}
+            "specialties": specialties}

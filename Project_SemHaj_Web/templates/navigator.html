@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/seeker-results.css') }}">{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/hiring.css') }}?v=audit9">{% endif %}{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/preferences.css') }}?v=preferences4">{% endif %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
-<h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
+{% if analysis %}<a class="back-market" href="/analysis">← Исследование рынка</a><p class="archive-note">Архив профилей · Очищенная выборка hh.ru с указанной оплатой. В старых отчётах суммы до и после налогов не разделены.</p>{% endif %}<h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
 <div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
 <button type="button" data-mode="seeker">Для соискателя<small>Где искать работу</small></button>
 <button type="button" data-mode="business">Для бизнеса<small>Где собрать команду</small></button>
@@ -56,7 +56,7 @@
   </section>
 </div>{% endif %}
 <div id="rank-results" {% if not business %}hidden{% endif %}>
-{% if not analysis %}{% include 'report_button.html' %}{% endif %}
+{% if not analysis %}{% with seeker_report=true %}{% include 'report_button.html' %}{% endwith %}{% endif %}
 <div id="verdict"></div>
 {% if not analysis %}<div id="job-summary" class="city-summary" hidden></div>{% endif %}
 <div class="nv-rank-head"><h2 id="rank-title"></h2><button type="button" class="sc-btn-small" id="compare-btn" disabled></button></div>
@@ -70,4 +70,4 @@
 <script id="rating-data" data-section="{{ 'analysis' if analysis else 'selection' }}" type="application/json">{{ data|tojson }}</script>
 <script id="profiles-data" type="application/json">{{ profiles|tojson }}</script>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='js/seeker-results.js') }}"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/seeker-score.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/city-summary.js') }}?v=city-results5"></script><script src="{{ url_for('static',filename='js/preferences.js') }}?v=preferences4"></script><script src="{{ url_for('static',filename='js/navigator-field.js') }}?v=preferences7"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}?v=city-results5"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/hiring.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/selection-report.js') }}?v=city-results5"></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/seeker-results.js') }}"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/seeker-score.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/city-summary.js') }}?v=city-results5"></script><script src="{{ url_for('static',filename='js/preferences.js') }}?v=preferences4"></script><script src="{{ url_for('static',filename='js/navigator-field.js') }}?v=preferences7"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}?v=reports7"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/hiring.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/selection-report.js') }}?v=reports7"></script>{% endif %}{% endblock %}
