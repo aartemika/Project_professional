@@ -1,0 +1,68 @@
+import sys, threading, logging
+from pathlib import Path
+sys.path[:0]=[str(Path.cwd()),str(Path('../qa-tools').resolve())]
+from main import create_app
+from werkzeug.serving import make_server
+from playwright.sync_api import sync_playwright
+logging.getLogger("werkzeug").setLevel(logging.ERROR)
+app=create_app()
+server=make_server("127.0.0.1",0,app,threaded=True)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f"http://127.0.0.1:{server.server_port}"
+out=Path('../qa-results')
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel="msedge",headless=True)
+ p=b.new_page()
+ p.set_default_timeout(5000)
+ p.on('pageerror',lambda e:print("JS error",e))
+ def click(sel):p.locator(sel).first.click()
+ def save(name):p.screenshot(path=str(out/f'{name}.png'))
+ def overflow():
+    return p.evaluate("document.documentElement.scrollWidth>innerWidth+1&&[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,4).map(e=>[e.tagName,e.id,e.className])")
+
+ p.set_viewport_size(dict(width=1440,height=1000))
+ p.goto(base+'/navigator',timeout=45000)
+ p.fill('#direction-query','тренер по плаванию')
+ p.wait_for_selector('#direction-tags:not([hidden])',timeout=20000)
+ p.fill('#salary','90000')
+ click('#pref-toggle')
+ p.fill('#skill-text','Плавание')
+ p.press('#skill-text','Enter')
+ click('#seeker-action button')
+ p.wait_for_selector('#ranking .city-row',timeout=60000)
+ print('cities',p.locator('#ranking .city-row').count())
+ print(p.locator('#verdict').inner_text()[:250])
+ p.locator('#verdict').scroll_into_view_if_needed()
+ save('rating')
+ click('#ranking .nv-live-link')
+ p.wait_for_selector('.city-highlight .live-city-openings[open]')
+ print('open',p.locator('.city-highlight .live-city-openings li[data-order]').count())
+ with p.expect_popup() as popup: click('#open-research')
+ a=popup.value
+ a.wait_for_selector('#plot h3',timeout=15000)
+ print(a.locator('#totals').inner_text())
+ a.locator('#topics button:nth-child(3)').click()
+ assert 'навыки' in a.locator('#plot').inner_text()
+ a.screenshot(path=str(out/'latest.png'))
+ a.close()
+ with p.expect_download(timeout=16000) as dl:click('#rank-results .selection-download')
+ print('pdf',dl.value.path().stat().st_size)
+ p.goto(base+'/navigator?mode=business',timeout=40000)
+ click('.hire-cities summary');click('#hire-all')
+ click('.hire-cities input[value=Москва]')
+ p.locator('.hire-query').first.fill('тренер по плаванию')
+ p.locator('.hire-qty').first.fill('2')
+ p.wait_for_timeout(1400)
+ click('#hire-run')
+ p.wait_for_selector('#hire-results:not([hidden])',timeout=60000)
+ print(p.locator('#hire-summary').inner_text()[:300])
+ p.wait_for_selector('.hire-breakdown:visible')
+ p.locator('#hire-results').evaluate("e=>e.scrollIntoView()")
+ p.wait_for_timeout(500)
+ save('budget')
+ for width in (1920,1440,1024,768,390,360):
+    p.set_viewport_size(dict(width=width,height=950))
+    if overflow(): print("business overflow",width,overflow())
+ with p.expect_download(timeout=16000) as dl:click('#hire-results .selection-download')
+ print('team pdf',dl.value.path().stat().st_size)
+ b.close()

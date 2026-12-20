@@ -1,0 +1,72 @@
+{% if results %}
+<section class="live-city-results" aria-label="Результаты сравнения">
+  <h2>Вакансии по запросу «{{ keyword }}»</h2>
+  <div class="live-city-grid">
+    {% for matches in results %}
+    {% set result = matches.market or matches %}
+    <article class="live-city-card" tabindex="-1" id="openings-{{ loop.index0 }}">
+      <h3>{{ result.city }}</h3>
+      {% if result.hh_total is not none or result.sj_received %}
+      <div class="live-city-metrics">
+        <div><strong data-visible-count>{{ '{:,}'.format(result.count).replace(',', ' ') }}</strong><span data-count-title>учтено объявлений</span></div>
+        <div>
+          <strong>{{ ('{:,}'.format(result.salary).replace(',', ' ') ~ ' ₽') if result.salary is not none else '—' }}</strong>
+          <span>{% if result.salary is not none %}медиана в месяц на руки · hh.ru{% else %}мало данных для медианы{% endif %}</span>
+          <small>Подходящих зарплат в расчёте · {{ result.salary_count }}</small>
+        </div>
+      </div>
+      <ul class="live-city-sources">
+        <li><b>hh.ru</b> <span>{% if result.hh_total is none %}нет данных{% else %}{{ result.hh_count }} проверено{% if not result.hh_complete or result.hh_total != result.hh_count %} из {{ result.hh_total }} найденных API{% endif %}{% endif %}</span></li>
+        <li><b>SuperJob</b> <span>{% if result.sj_note and not result.extra %}ответ неполный{% else %}+{{ result.extra }} после сверки{% endif %}</span></li>
+      </ul>
+      {% if result.duplicates or result.unchecked %}
+      <p class="live-city-note">{% if result.duplicates %}Вероятные повторы пропущены · {{ result.duplicates }}{% endif %}{% if result.unchecked %}{% if result.duplicates %} · {% endif %}Не удалось сверить · {{ result.unchecked }}{% endif %}</p>
+      {% endif %}
+      {% if result.visible_hh_note %}<p class="live-city-note">{{ result.visible_hh_note }}</p>{% endif %}
+
+      {% if not result.count and result.hh_complete %}
+      <p class="live-city-note">{% if result.sj_note or result.unchecked %}В доступных данных нет подтверждённых вакансий.{% else %}По этому запросу в городе ничего не найдено.{% endif %}</p>
+      {% endif %}
+      {% if result.vacancies %}
+      {% if matches.market %}<p class="live-city-note"><b>По условиям работы · {{ matches.count }} из {{ result.count }}</b><br></p>{% endif %}
+      <details class="live-city-openings">
+        <summary>Объявления · <span data-visible-count>{{ result.count }}</span></summary>
+        <ul>
+        {% for original in result.vacancies %}
+          {% set matched = matches.market and loop.index <= matches.count %}
+          {% set vacancy = matches.vacancies[loop.index0] if matched else original %}
+          <li data-order="{{ loop.index0 }}"
+              data-work="{{ ('yes' if matched else 'other') if matches.market else '' }}"
+              data-pay="{{ vacancy.monthly_net if vacancy.monthly_net is not none else '' }}"
+              data-skill="{{ ('unknown' if vacancy.skill_hit is none else 'yes' if vacancy.skill_hit else 'no') if result.preferences.skills else '' }}">
+            <div class="opening-info">
+              <b>{{ vacancy.title }}</b>
+              <small>{{ vacancy.employer or 'Работодатель не указан' }} · {{ vacancy.source }}</small>
+              {% if vacancy.terms %}<small>{{ vacancy.terms }}</small>{% endif %}
+              <strong>{{ vacancy.salary_label }}{% if vacancy.salary_details %} · {{ vacancy.salary_details }}{% endif %}</strong>
+
+            {% if vacancy.salary_estimated %}
+            <small>Для сравнения ≈ {{ '{:,}'.format(vacancy.monthly_net|round|int).replace(',', ' ') }} ₽ на руки в месяц с учётом отдыха между вахтами</small>
+            {% endif %}
+              <small class="opening-fit"></small>
+            </div>
+            {% if vacancy.link %}<a href="{{ vacancy.link }}" target="_blank" rel="noopener noreferrer">Открыть на {{ vacancy.source }} ↗</a>{% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+      {% if result.received_at %}<small>Данные hh.ru получены <time datetime="{{ result.received_at.isoformat() }}">{{ result.received_at.strftime('%d.%m.%Y в %H:%M') }}</time></small>{% endif %}
+      {% else %}
+      <p class="live-city-note">{{ result.visible_hh_note }}</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <details class="live-city-method">
+    <summary>Как сравниваем вакансии</summary>
+    <p>{% if by_title %}На hh.ru ищем введённую профессию по названиям вакансий. Отрасль работодателя, опыт и город передаём отдельными фильтрами.{% else %}На hh.ru учитываем выбранные роль, отрасль работодателя и опыт. Для узких специальностей проверяем ещё и название вакансии.{% endif %} Сравниваем полученные вакансии hh.ru и SuperJob по городу, работодателю и должности. При совпадении оставляем объявление hh.ru. Если названия сильно различаются, повторы могут остаться. На город проверяем до {{ hh_limit }} объявлений hh.ru за запрос и до {{ sj_limit }} объявлений SuperJob на каждый вариант названия. Неизвестные условия не считаем подтверждёнными совпадениями.</p>
+    <p>Для медианы берём доход за месяц в рублях на руки с hh.ru. Если указаны две границы, берём середину диапазона. Для вахты с известным циклом делим оплату на дни работы и отдыха, затем пересчитываем на средний календарный месяц. Суммы с неясным периодом, в том числе вахты с неполным графиком, остаются в объявлениях. Медиану показываем от {{ min_salaries }} подходящих зарплат. Долю удалённой работы считаем по известным форматам hh.ru. Вакансии SuperJob учитываем в числе объявлений после сверки.</p>
+  </details>
+</section>
+{% endif %}

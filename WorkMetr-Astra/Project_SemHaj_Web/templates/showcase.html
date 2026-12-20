@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block styles %}<link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">{% endblock %}
+{% block content %}
+<section class="front">
+<div><h1>Где лучше работать <br>по вашей профессии?</h1>
+<p>Сравните зарплаты и условия работы в городах России. Для бизнеса рассчитаем бюджет найма команды.</p>
+<div class="actions"><a href="/navigator" class="primary">Подобрать город <span>→</span></a><a href="/analysis">Анализ рынка труда</a></div></div>
+<aside><h2>Планируете нанимать?</h2><p>Укажите должности и размер команды, чтобы сравнить предложения других работодателей.</p>
+<a href="/navigator?mode=business">Составить план найма →</a></aside></section>
+<section id="map">
+<div class="atlas-heading"><h2>Рынок труда по городам</h2><small>Архив hh.ru · {{ points|length }} городов</small></div>
+<div class="switch" id="layers" role="group" aria-label="Показатель карты"><button aria-pressed="true">Вакансии</button>{% if not fallback %}<button aria-pressed="false">Зарплата</button><button aria-pressed="false">Удалённая работа</button>{% endif %}</div>
+<div class="atlas">
+<div class="geo"><div id="city-map" data-mode="share" data-outline="/static/data/russia.geojson"></div><div id="scale"></div></div>
+<div class="places"><p>Выберите город на карте или в списке</p><div id="place-list"></div></div>
+<div id="city-panel" aria-live="polite"></div></div>
+{% if not fallback %}<small class="atlas-note">Данные собирали в разные дни. Указана месячная оплата на руки. Удалённая работа рассчитана среди объявлений с известным форматом.</small>{% endif %}
+<script id="map-data" type="application/json">{{ points|tojson }}</script>
+</section>
+{% if not fallback %}
+<section class="special">
+<h2>Специализация городов</h2>
+<p>В каких сферах доля объявлений заметно выше, чем по всем городам вместе? Показываем до двух таких сфер на город по архиву hh.ru.</p>
+{% for p in points %}
+<details><summary><strong>{{ p.city }}</strong>{% if p.top %}<span>{{ p.top[0][0] }}</span><b>× {{ p.top[0][1].ratio|string|replace('.',',') }}</b>{% else %}Мало данных{% endif %}</summary>
+{% for field,v in p.top %}<p>{{ field }} · {{ v.num }} из {{ p.count }} объявлений ({{ (100*v.num/p.count)|round(1)|string|replace(".",",") }}%). Отношение к общей доле · {{ v.ratio|string|replace(".",",") }}.</p>{% endfor %}
+<a href="/analysis?city={{ p.city|urlencode }}">Сравнить сферы →</a></details>
+{% endfor %}
+<small>Минимум 30 объявлений в сфере. Коэффициент = доля сферы в городе / доля сферы в общей выборке. Он описывает структуру опубликованных вакансий.</small>
+</section>{% endif %}
+<p class="more-links"><a href="/analytics">Таблицы и экспорт</a> · {% for p in points[:1] %}<a href="/analysis?view=city&amp;a={{ p.city|urlencode }}">Архив профилей городов</a>{% endfor %}</p>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/leaflet/leaflet.js"></script><script src="/static/js/home_map.js"></script>{% endblock %}

@@ -1,0 +1,40 @@
+<div id="job-prefs" {% if business %}hidden{% endif %}>
+  <section class="nv-panel">
+    <h2>Предпочтения по работе</h2>
+    <p>Выберите подходящие условия. Можно выбрать несколько вариантов.</p>
+    {% for name, title, values in [('work_format','Формат работы',prefs.FORMATS),('employment_form','Тип занятости',prefs.EMPLOYMENT)] %}
+    <div class="pref-row" role="group" aria-label="{{ title }}" data-group="{{ name }}">
+      <strong>{{ title }}</strong>
+      <div class="pref-chips">
+        <button type="button" value="" aria-pressed="true">Неважно</button>
+        {% for code,label in values.items() %}<button type="button" value="{{ code }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    <small id="remote-note" hidden>Удалённая работа может не требовать переезда. При выборе формата его доля повторно не оценивается.</small>
+  </section>
+  <section class="nv-panel" id="more-prefs">
+    <button id="pref-toggle" type="button" aria-expanded="false" aria-controls="pref-body">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+      <span class="pref-heading">Дополнительные параметры<span id="pref-count"></span><span id="pref-summary">Рабочий день, образование и навыки</span></span>
+    </button>
+    <div id="pref-body" inert><div><div class="pref-grid">
+      <div class="nv-field day-options"><div class="day-heading"><strong id="hours-title">Продолжительность рабочего дня</strong>
+        <button type="button" id="pref-reset" hidden>Сбросить параметры</button></div>
+        <div class="pref-chips" id="hours-options" role="group" aria-labelledby="hours-title">
+          <button type="button" value="" aria-pressed="true">Неважно</button>
+          {% for label in prefs.HOURS %}<button type="button" value="{{ label }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+        </div>
+      </div>
+      <div class="nv-field"><label for="pref-edu">Образование</label>
+        <select id="pref-edu"><option value="">Не учитывать</option>{% for code,label in prefs.EDUCATION.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select>
+        <small>Вакансии без требований к образованию остаются в подборе.</small>
+      </div>
+      <div class="nv-field"><label for="skill-text">Профессиональные навыки</label>
+        <input id="skill-text" maxlength="60" placeholder="Например, Excel, Python, SQL, 1С" autocomplete="off" list="skill-list">
+        <datalist id="skill-list"></datalist><div id="skill-tags" aria-live="polite"></div>
+        <small id="skill-help">Нажмите Enter, чтобы добавить навык. Можно указать до 15.</small>
+      </div>
+    </div></div></div>
+  </section>
+</div>

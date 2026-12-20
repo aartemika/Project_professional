@@ -1,0 +1,57 @@
+#job-prefs { color:var(--wm-ink); }
+#job-prefs [hidden],#job-prefs[hidden] {display:none!important}
+#job-prefs .nv-panel {background:white;border:1px solid var(--wm-line);box-shadow:var(--wm-shadow)}
+#job-prefs h2 {margin-bottom:6px}
+#job-prefs p,#job-prefs small {color:#565d75;line-height:1.5}
+#job-prefs p {font-size:.94rem;margin-bottom:20px}
+#job-prefs .pref-row {display:grid;grid-template-columns: minmax(145px,15%) 1fr;align-items:center;gap:12px}
+#job-prefs .pref-row + .pref-row {border-top:1px solid #eaf1f6;margin-top:14px;padding-top:14px}
+#job-prefs .pref-row strong {font-size:.98rem}
+.pref-chips,#skill-tags {display:flex;flex-wrap:wrap;gap:8px}
+#job-prefs button {font:inherit;cursor:pointer;line-height:1.3}
+#job-prefs .pref-chips button,#skill-tags button {padding:10px 15px;border-radius:10px;border:1px solid #d5e3ee;background:#fafcfd;color:#303b54;font-size:.92rem;font-weight:550;transition:background .18s,border-color .18s,color .18s}
+#job-prefs .pref-chips button:hover {border-color:#5f95bf;background:#f1f6fa}
+#job-prefs .pref-chips button[aria-pressed=true] {color:white;background:#366487;border-color:#366487;box-shadow:0 3px 8px #30597920}
+#job-prefs button:focus:not(:focus-visible) {outline:none!important}
+#job-prefs button:focus-visible {outline:3px solid #94b8d4!important;outline-offset:2px}
+#job-prefs #more-prefs {padding-block:0}
+#job-prefs #pref-toggle {display:flex;width:100%;text-align:left;gap:12px;align-items:center;background:none;border:0;padding:19px 0;color:var(--wm-ink);font-weight:680;font-size:1.06rem}
+#pref-toggle svg,#pref-count {color:var(--wm-purple);flex:none}
+#pref-toggle:after {content:"";width:9px;height:9px;flex:none;margin:0 5px 4px auto;border:solid var(--wm-purple);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+#pref-toggle[aria-expanded=true]:after {transform:rotate(225deg);margin-bottom:-4px}
+#pref-body {display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s}
+#pref-toggle[aria-expanded=true]+#pref-body {grid-template-rows:1fr}
+#pref-body>div {overflow:hidden;min-height:0}
+#job-prefs .pref-grid {display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;padding:18px 3px 24px;border-top:1px solid #eaf1f6}
+#job-prefs .nv-field {min-width:0}
+#job-prefs small {display:block;margin-top:8px;font-size:.84rem}
+#job-prefs #skill-tags button {padding:5px 9px;background:#eff5fa;color:#2f5776;font-size:.85rem;overflow-wrap:anywhere}
+#skill-tags:not(:empty) {margin-top:9px}
+#job-prefs #extra-hours input {width:auto;height:auto;accent-color:var(--wm-purple)}
+@media(max-width:900px){#job-prefs .pref-grid,#job-prefs .pref-row {grid-template-columns:1fr}}
+@media(max-width:600px){#job-prefs .pref-chips button {font-size:.86rem;padding:10px 11px}#job-prefs #pref-toggle {font-size:.96rem;gap:9px}#job-prefs #more-prefs {padding-inline:15px}}
+@media(prefers-reduced-motion:reduce){#pref-body,#pref-toggle:after {transition:none}}
+
+#job-prefs #more-prefs {background:linear-gradient(105deg,#f5f9fc,#fcfeff 75%);border-color:#d3e2ed}
+#job-prefs #more-prefs:has([aria-expanded=true]) {background:white}
+#job-prefs #pref-toggle {gap:15px;padding:17px 0;font-size:1.13rem}
+#pref-toggle svg {width:42px;height:42px;padding:10px;border-radius:12px;background:#e5eef5;color:#356285}
+.pref-heading {min-width:0;letter-spacing:-.018em}
+#pref-summary {display:block;margin-top:4px;font-size:.87rem;font-weight:450;color:#535970;letter-spacing:0;overflow-wrap:anywhere}
+#pref-toggle[aria-expanded=true] #pref-summary {display:none}
+#pref-count:not(:empty) {display:inline-block;margin-left:9px;border-radius:7px;background:#366487;color:white;font-size:.79rem;line-height:1.6;min-width:22px;text-align:center;vertical-align:middle}
+#job-prefs .day-options {grid-column:1/-1}
+.day-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#job-prefs #pref-reset {background:none;border:0;color:#3e739c;font-size:.86rem;font-weight:600;padding:3px 0}
+#job-prefs #pref-reset:hover {text-decoration:underline}
+#job-prefs #pref-body label:not(#extra-hours),.day-heading strong {font-weight:650;font-size:.96rem;color:var(--wm-ink)}
+#job-prefs #pref-body :is(select,input:not([type=checkbox])) {background-color:#fafdff;border-color:#d3e2ed}
+#job-prefs #pref-body :is(select,input):focus {border-color:#528dba;box-shadow:0 0 0 3px #528dba1a}
+@media(max-width:600px){
+ #job-prefs #pref-toggle {gap:10px;font-size:1rem}
+ #pref-toggle svg {width:34px;height:34px;padding:7px}
+ #pref-summary {font-size:.8rem}
+ #hours-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #job-prefs #hours-options button {padding:10px 3px;font-size:.83rem}
+ #hours-options button:last-child {grid-column:1/-1}
+}

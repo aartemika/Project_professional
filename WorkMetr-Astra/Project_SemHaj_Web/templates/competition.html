@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}Индекс конкуренции · WorkMetr{% endblock %}{% block content %}
+<p class="eyebrow">КОНКУРЕНЦИЯ СОИСКАТЕЛЕЙ</p><h1>Индекс конкуренции по городам</h1>
+<p class="lead">Сколько откликов в день приходится на объявление по сравнению со средним по архиву hh.ru. Средний уровень принят за 100.</p>
+<form class="filter-panel" method="get"><div><label for="category">Профессиональная область</label><select id="category" class="form-control" name="category"><option value="">Все области</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+<div><button class="btn btn-primary">Применить</button> <a href="{{ url_for('pages.competition_page') }}">Сбросить</a></div></form>
+{% if rows %}<p class="recommendation">{{ text }}</p>
+{% set maximum = [100, rows|map(attribute='index')|max]|max * 1.05 %}
+<figure class="wm-chart wm-competition-chart">
+<figcaption>Сравнение конкуренции по городам</figcaption>
+<p class="wm-chart-note">Шкала от нуля. Пунктир — средний уровень 100. Чем выше индекс, тем больше откликов в день на вакансию относительно среднего по выборке.</p>
+<ul class="wm-chart-list">
+{% for r in rows %}
+<li class="wm-chart-row"><div class="wm-chart-label"><span>{{ r.city }}</span><strong>{{ r.index }}</strong></div>
+<div class="wm-chart-track" aria-hidden="true" style="--bar:{{ 100 * r.index / maximum }}%;--reference:{{ 10000 / maximum }}%"><i></i><b></b></div></li>
+{% endfor %}
+</ul></figure><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Город</th><th>Индекс конкуренции</th><th>Уровень</th><th>Откликов в день на вакансию (в среднем)</th><th>Вакансии без откликов</th><th>Медиана, ₽/мес. (разный налоговый статус)</th><th>Вакансий</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.city }}{% if r.count < 30 %} · мало данных{% endif %}</td><td><b>{{ r.index }}</b><div class="comp-bar"><i style="width:{{ [100 * r.index / maximum, 100]|min }}%"></i></div></td><td>{{ r.level }}</td><td>{{ r.rate }}</td><td>{{ r.no_response }}%</td><td>{{ '{:,.0f}'.format(r.salary).replace(',', ' ') if r.salary is not none else 'Нет данных' }}</td><td>{{ r.count }}</td></tr>{% endfor %}
+</tbody></table></div>
+<section class="help"><h2>Как читать</h2>
+<p>Индекс 120 означает, что на объявление за день приходилось на 20% больше откликов, чем в среднем по выборке. По откликам нельзя определить число уникальных кандидатов или скорость найма.</p>
+<p><b>Расчёт.</b> Для каждой вакансии число откликов делится на число дней с публикации до даты снимка, чтобы старые вакансии не выглядели популярнее. Затем считается среднее по городу, где отдельные сверхпопулярные вакансии (выше 99-го процентиля) ограничены потолком, чтобы несколько рекордных объявлений не искажали картину. Индекс равен 100 × среднее города / среднее по всем вакансиям выбранной области ({{ overall }} откликов в день). Уровень от 120 считаем высоким, до 80 включительно - низким. Это условные границы для сравнения активности.</p>
+<p class="text-muted">В архиве учитываются вакансии с указанной оплатой. При малом числе объявлений результат особенно чувствителен к отдельным откликам.</p></section>
+{% else %}<div class="alert alert-info">Для индекса нужны известные даты и положительное среднее число откликов. Выберите другую сферу.</div>{% endif %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}">{% endblock %}

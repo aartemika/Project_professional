@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+.idea/
+
+# Локальные ключи API
+/Project_SemHaj_Web/backend/private/
+/Project_SemHaj_Web/private/
+
+# Локальные настройки с секретами (образец .env.sample остаётся в Git)
+/Project_SemHaj_Web/.env
+
+# Локальная накопительная история вакансий и служебные файлы SQLite
+/Project_SemHaj_Web/data/vacancy_history.sqlite*
+/Project_SemHaj_Web/data/vacancy_history_report.txt
+
+
+qa-tools/
+qa-results/
+*.db*
+*.token
+*.key
+.env
+.mypy_cache/

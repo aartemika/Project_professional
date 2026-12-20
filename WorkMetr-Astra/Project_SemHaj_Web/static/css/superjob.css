@@ -1,0 +1,207 @@
+.sj-header {
+    margin: 6px 0 24px;
+    padding: clamp(24px, 4vw, 46px);
+    border-radius: 16px;
+    background: linear-gradient(112deg, #182a47, #346184);
+    color: #fff;
+}
+.sj-header h1 {
+    margin: 0 0 8px;
+    color: inherit;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.15;
+}
+.sj-header p {
+    margin: 0;
+    color: #e6eff5;
+}
+.sj-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: end;
+    margin-bottom: 28px;
+    padding: 22px;
+    border: 1px solid #d4e3ee;
+    border-radius: 16px;
+    background: #fff;
+}
+.sj-sources {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 17px;
+    border: 0;
+    border-bottom: 1px solid #e7eff6;
+}
+.sj-search label, .sj-sources legend {
+    margin-bottom: 6px;
+    color: #27344e;
+    font-size: .9rem;
+    font-weight: 650;
+}
+.sj-source-options {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #ebf2f7;
+}
+.sj-source-options label {
+    position: relative;
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+}
+.sj-source-options span {
+    display: block;
+    min-width: 86px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    color: #346184;
+    text-align: center;
+}
+.sj-source-options label:hover span {
+    background: #dee9f2;
+}
+.sj-source-options input:checked + span {
+    background: #346184;
+    color: #fff;
+    box-shadow: 0 2px 6px rgb(81 64 120 / 15%);
+}
+.sj-source-options input:focus-visible + span {
+    outline: 2px solid #346184;
+    outline-offset: 3px;
+}
+.sj-source-options input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.sj-search .form-control {
+    height: 46px;
+    margin: 0;
+    border-color: #cfdfec;
+    border-radius: 9px;
+    background: #f9fbfd;
+}
+.sj-search button {
+    min-height: 46px;
+    margin: 0;
+    padding-inline: 20px;
+    border-radius: 9px;
+    font-weight: 650;
+}
+.sj-results-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.sj-results-heading h2 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+}
+.sj-results-heading p {
+    margin: 0;
+    color: #4e5669;
+}
+.sj-results-heading .sj-updated {
+    margin-top: 3px;
+    font-size: .82rem;
+}
+.sj-live, .sj-source {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: #eaf1f6;
+    color: #346184;
+    font-size: .8rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.sj-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.sj-grid .sj-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #d4e3ee;
+    background: #fff;
+}
+.sj-card-body {
+    flex: 1;
+    padding: 20px 22px 16px;
+}
+.sj-card h2 {
+    margin: 11px 0 4px;
+    color: #182a47;
+    font-size: 1.15rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.sj-company {
+    margin: 0 0 15px;
+    color: #535b6e;
+    overflow-wrap: anywhere;
+}
+.sj-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e7eff6;
+    color: #4e5669;
+}
+.sj-meta small {
+    margin-top: 2px;
+    color: #3a6c92;
+}
+.sj-pay {
+    text-align: right;
+}
+.sj-open {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 22px;
+    border-top: 1px solid #e7eff6;
+    background: #f8fafc;
+    color: #346184;
+    font-weight: 650;
+}
+.sj-open:hover {
+    background: #eaf1f7;
+    color: #264761;
+}
+.sj-more-wrap {
+    margin: 24px 0 16px;
+    text-align: center;
+}
+.sj-more-error {
+    margin-top: 8px;
+    color: #842e38;
+}
+.sj-empty {
+    padding: 20px;
+    border: 1px solid #d4e3ee;
+    border-radius: 12px;
+    background: #fff;
+}
+@media (max-width: 850px) {
+    .sj-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sj-search button { grid-column: 1 / -1; }
+    .sj-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .sj-search { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .sj-results-heading { flex-wrap: wrap; }
+    .sj-meta { flex-direction: column; gap: 6px; }
+    .sj-pay { text-align: left; }
+}

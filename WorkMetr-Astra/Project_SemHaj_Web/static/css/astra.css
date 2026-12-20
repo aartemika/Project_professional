@@ -1,0 +1,210 @@
+/* Общие размеры, типографика и состояния */
+body.astra{--ink:#112f43;--sea:#00695e;--link:#075fa7;--line:#d3dfe5;--wm-shadow:none;--wm-panel-radius:15px;--wm-control-radius:9px;--display:Onest,Golos,sans-serif;background:#f5f8fa;color:var(--ink);font:16px/1.53 Golos,Arial,sans-serif;font-variant-numeric:tabular-nums}
+body.astra header .navbar.bg-dark{background:#102e43!important;box-shadow:none;padding-block:12px}
+.astra header .navbar .navlinks a.nav-primary[aria-current=page]{box-shadow:inset 0 -3px #68dec5;background:transparent;border-radius:0}
+.astra header .navbar .navlinks a.nav-primary .nav-initial{color:inherit!important}
+body.astra :is(main.container,footer.container,header nav.navbar .container){width:min(92%,1460px);max-width:1460px;padding-inline:0}
+body.astra main.container:not(:has(.sc-hero)) h1{font-size:clamp(31px,3vw,48px);font-weight:690;letter-spacing:-.043em;margin:0 0 24px}
+.astra main :is(h2,h3){color:inherit}
+.astra main :is(.nv-panel,.sj-card,.filter-panel,.sj-search,.city-report,.live-city-card){background:#fff;box-shadow:none!important;border-radius:14px!important}
+.astra main :is(.nv-panel,.sj-card,.filter-panel,.sj-search) h2{font-size:clamp(21px,1.8vw,27px);font-weight:660!important}
+.astra main :is(input,select,button,a){transition:background-color .16s,color .16s,border-color .16s}
+.astra main :is(input,select,button){min-width:0}
+.astra main :is(input,select):focus{outline-offset:2px}
+.astra main :is(.btn-primary,.sc-btn,#hire-run,#seeker-action button){background:var(--link);color:white;border-radius:9px;font-weight:650}
+.astra main :is(.btn-primary,.sc-btn,#hire-run,#seeker-action button):hover{background:#084476}
+.astra main :is(.nv-modes button.active,.nv-modes button[aria-pressed=true]){background:#163e59;color:white}
+.astra main #job-prefs .pref-chips button[aria-pressed=true]{background:#e2f5ee!important;border-color:#228576!important;color:#085949!important}
+.astra #direction-query{font-size:18px}
+.astra .hire-role{background:#f5f9fb;border:0;border-left:3px solid #489e98;padding:18px;border-radius:0 12px 12px 0}
+.astra .hire-budget{border-top:4px solid #228576;border-radius:12px}
+.astra .hire-role .hire-recognition{color:#254d64}
+.astra .back-market,.astra .archive-note,.astra .more-links{display:block;margin:12px 0 20px}
+.astra main :is(.archive-note,small,.text-muted){font-size:14px;line-height:1.45}
+.astra main :is(th,td){padding:12px;vertical-align:middle}
+.astra footer.container{margin-top:42px;padding-top:22px;border-top:1px solid var(--line)}
+.astra [hidden]{display:none!important}
+.astra :is(.front,#map,.special,#research,.more-links) a{font-weight:600;text-decoration:none;color:var(--link)}
+.astra :is(.front,#map,.special,#research) a:hover{text-decoration:underline}
+.astra main :is(.front,#map,.special,#research) p{color:#445f71;line-height:1.52}
+.astra :is(.front,#map,.special,#research) :is(small,button){font-family:inherit}
+.astra :is(#map,.special,#research) small{color:#486377}
+.astra :is(.front,#map,#research) a.primary{background:#0961ac;color:white;border:0;padding:13px 21px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:24px}
+.astra :is(.front,#map,#research) a.primary:hover{background:#074e8a;text-decoration:none}
+.astra :is(#map,.special,#research) h2{font-weight:680;letter-spacing:-.04em;font-size:clamp(26px,2.4vw,39px);margin:0}
+.astra :is(#map,#research,.front) h3,.astra .front h2{font-weight:660;font-size:clamp(20px,1.65vw,26px);margin:0}
+.astra :is(#map,#research) button{font:inherit;border:0;background:transparent;color:var(--link);cursor:pointer;font-weight:560}
+.astra .atlas-heading,.astra .actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:20px}
+.astra .switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.astra :is(#map,#research) .switch button{padding:10px 16px;color:#36566b;border-bottom:3px solid transparent}
+.astra :is(#map,#research) .switch button:hover{background:#eaf2fa}
+.astra :is(#map,#research) .switch button[aria-pressed=true]{color:#005898;border-color:#0867b4}
+.astra .front{display:grid;grid-template-columns:1.9fr 1fr;gap:6%;align-items:center;padding:clamp(12px,3vw,50px) 0 clamp(36px,5vw,82px);margin-bottom:38px;border-bottom:1px solid var(--line)}
+body.astra main.container:not(:has(.sc-hero)) .front h1{font-size:clamp(38px,4.35vw,69px);line-height:1.06;font-weight:680;letter-spacing:-.055em;margin:0 0 20px;text-wrap:initial}
+.astra .front>div p{max-width:55ch;font-size:clamp(17px,1.4vw,21px)}
+.astra .front aside{padding:20px 0 20px 10%;border-left:1px solid #acc6d3}
+.astra .front aside p{margin:12px 0 18px;max-width:38ch}
+.astra .front .actions{justify-content:start;gap:24px;margin:26px 0 0}
+.astra .front .actions span{font-size:21px;line-height:1}
+.astra .atlas{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(315px,1fr);background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.astra .geo{position:relative;display:grid;grid-template-rows:1fr auto;min-width:0;background:#eff7fb}
+.astra #map #city-map{height:100%;min-height:350px;width:100%;background:#eef6fa;border:0;border-radius:0;z-index:0}
+.astra #map button.atlas-reset{position:absolute;top:12px;right:12px;border-radius:6px;padding:8px 12px;background:white;font-size:14px}
+.astra #scale{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:14px 22px;font-size:14px}
+.astra #scale i{height:8px;background:linear-gradient(90deg,#54bafa,#2386dc,#105ba8,#0b345f);flex:1;min-width:54px;border-radius:4px}
+.astra .places{padding:18px 22px}
+.astra .places p{font-size:14px;margin:0 0 10px}
+.astra #map #place-list button{display:flex;justify-content:space-between;width:100%;gap:8px;padding:10px;color:var(--ink);border-radius:6px;text-align:left}
+.astra #map #place-list button:hover{background:#edf5fc}
+.astra #map #place-list button[aria-pressed=true]{background:#dcf4ee;color:#035e54}
+.astra #city-panel{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px;border-top:1px solid var(--line)}
+.astra #city-panel b{display:block;font-size:22px}
+.astra .special{margin:58px 0 36px}
+.astra .special>p{margin:12px 0 22px;max-width:74ch}
+.astra .special details,.astra #method{border-top:1px solid var(--line);padding:16px 0}
+.astra .special summary{display:grid;grid-template-columns:1fr 2fr 100px 20px;align-items:center;gap:16px;cursor:pointer}
+.astra .special summary strong{font-size:19px}
+.astra .special summary b{color:var(--sea)}
+.astra .special summary:after{content:"+";font-size:21px}
+.astra .special details[open] summary:after{content:"-"}
+.astra .special details p{margin:12px 0}
+.astra .special>small{display:block;margin-top:18px}
+.astra #research .atlas-heading h1{margin:0!important}
+.astra #filters{display:grid;grid-template-columns:1.2fr 1.4fr .95fr 1fr 1fr;gap:16px;padding:24px;background:white;border-radius:13px}
+.astra #filters label{margin:0;min-width:0;font-size:15px;font-weight:600}
+.astra #filters :is(select,input[type=search]){width:100%;padding:10px 9px;margin-top:7px;background:white;border:1px solid #afc4ce;color:#122f43;font:400 16px Golos,sans-serif;height:46px;border-radius:7px}
+.astra .places-filter,.astra #filters small{grid-column:1/-1}
+.astra .places-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.astra #filters .places-filter label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:34px;font-weight:450}
+.astra .places-filter input{accent-color:var(--sea);width:16px;height:16px}
+.astra .places-filter input:checked+span{font-weight:650;color:#005c53}
+.astra #findings{margin-top:36px}
+.astra #findings .atlas-heading{margin-bottom:8px}
+.astra #findings h2{font-size:clamp(23px,2vw,32px)}
+.astra #totals{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 25px;gap:18px;background:#11354d;color:white;border-radius:14px;padding:23px}
+.astra #totals small{color:#d7e8ef}
+.astra #totals b{display:block;font:670 clamp(23px,2.25vw,35px) Onest,sans-serif;letter-spacing:-.03em;margin:3px 0}
+.astra #plot{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:20px}
+.astra #plot section{background:white;border-radius:13px;padding:clamp(16px,2vw,30px)}
+.astra #plot section:only-child{grid-column:1/-1}
+.astra #plot p{font-size:15px;margin:8px 0 18px}
+.astra .plot-line{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:11px 0;border-top:1px solid #e8eef2}
+.astra .plot-line strong{color:#0c5279}
+.astra .plot-line :is(small,.rail){grid-column:1/-1}
+.astra .rail{height:7px;margin:6px 0;background:#edf2f5;position:relative;border-radius:4px}
+.astra .rail i,.astra .rail b{position:absolute;height:100%;border-radius:4px;background:#2476b9}
+.astra .rail:has(b) i{background:#56bbaa}
+.astra .rail b{width:13px;height:13px;top:-3px;border-radius:50%;transform:translateX(-50%);background:#07564d}
+.astra .hist{display:flex;align-items:end;gap:4px;text-align:center;margin:25px 0}
+.astra #research .hist button{flex:1;font-size:13px;color:var(--ink);padding:2px}
+.astra .hist i{display:block;background:#1974ae;border-radius:4px 4px 0 0;margin:6px 0}
+.astra .hist button:is(:hover,:focus) i{background:var(--sea)}
+.astra .heat{display:grid;grid-template-columns:minmax(145px,1fr) repeat(var(--cities),minmax(100px,1fr));gap:4px;align-items:center;font-size:14px;margin:16px 0;overflow:auto;max-height:460px}
+.astra .heat b{overflow-wrap:anywhere;position:sticky;top:0;background:white;align-self:stretch;text-align:center}
+.astra .heat span{position:sticky;left:0;background:white;align-self:stretch;display:flex;align-items:center}
+.astra #research .heat button{color:#103044;border-radius:4px;padding:12px 0}
+.astra #method summary{cursor:pointer;font-weight:650}
+.astra #method p{margin:12px 0}
+@media(max-width:1150px){
+.astra #filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.astra #plot{grid-template-columns:1fr}
+.astra #totals{grid-template-columns:1fr 1fr}
+}
+@media(max-width:900px){
+.astra .front,.astra .atlas{grid-template-columns:1fr;gap:0}
+.astra .front aside{padding:0 0 0 16px;margin-top:28px;border-color:#78aeab}
+.astra .front aside p{max-width:none;margin:6px 0}
+.astra #map #city-map{min-height:320px}
+.astra #place-list{display:grid;grid-template-columns:1fr 1fr}
+.astra #city-panel{grid-row:2}
+.astra #filters{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+.astra .front h1 br{display:none}
+.astra .front .actions{gap:14px}
+.astra .front .actions a{width:100%;text-align:center}
+.astra :is(#map,#research) .switch button{padding:10px 7px;font-size:14px}
+.astra .special summary{grid-template-columns:1fr auto 16px;gap:4px 8px}
+.astra .special summary span{grid-row:2;grid-column:1/-1}
+.astra #scale span{width:100%}
+.astra #filters,.astra #totals{padding:14px;gap:12px}
+.astra #filters>label:nth-child(-n+2){grid-column:1/-1}
+.astra #filters label{font-size:14px}
+.astra #filters .places-filter label{width:100%}
+.astra .places-filter{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.astra #totals span,.astra #totals small{font-size:13px}
+.astra #totals b{font-size:20px}
+.astra #place-list{grid-template-columns:1fr;max-height:225px;overflow:auto}
+.astra .places{padding:12px}
+.astra #city-panel{padding:14px;gap:10px}
+.astra #city-panel>div:first-child,.astra #city-panel a{width:100%}
+.astra #city-panel b{font-size:18px}
+.astra #map #city-map{min-height:270px}
+.astra .hist{display:grid;grid-template-columns:repeat(4,1fr);align-items:end}
+.astra .heat{grid-template-columns:115px repeat(var(--cities),92px);font-size:12px}
+.astra .plot-line{font-size:14px}
+.astra .hire-role{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.astra *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.astra #plot .figure-box{min-width:0}
+.astra #filters .places-filter label{width:auto}
+.astra #filters .places-filter button{width:auto;min-height:36px}
+.astra #filters #every[aria-pressed=true]{color:#005d53;text-decoration:underline;text-underline-offset:5px}
+.astra #filters .places-filter label span{overflow-wrap:anywhere}
+.astra #filters select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.astra main.container .sj-header{background:transparent!important;padding:0;border:none;box-shadow:none}
+.astra main.container .sj-header h1{margin-bottom:10px}
+.astra #navigator-search,.astra #job-prefs .nv-panel{background:white!important;border:1px solid #dae5e9!important}
+.astra main #modes button.active{background:#11354d!important;color:white}
+.astra #modes{margin-bottom:22px}
+.astra #job-prefs,.astra #seeker-action{margin-top:16px}
+.astra #more-prefs{margin-top:16px}
+.astra #hiring .hire-budget{background:#11354d!important}
+.astra #hiring .hire-budget small{color:#d7e8ef}
+.astra #hiring .hire-role{border-left:3px solid #298474}
+.astra #hiring .hire-role:before{content:"Позиция " counter(position);grid-column:1/-1;color:var(--sea);font-weight:650;counter-increment:position}
+.astra #hire-roles{counter-reset:position}
+.astra #hiring .hire-role:only-child:before{display:none}
+@supports (appearance:base-select){
+body.astra #hiring select,body.astra main.container select:not([multiple]):not([size]){display:flex;align-items:center;justify-content:space-between;white-space:nowrap;overflow:hidden}
+}
+@media(max-width:640px){
+ .astra #filters label{font-size:13px}
+ .astra #filters .places-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .astra #filters .places-filter input{flex-shrink:0}
+ .astra #filters label:last-of-type:not(.places-filter label){grid-column:1/-1}
+ .astra #filters select{font-size:14px}
+ .astra #filters .places-filter label span{font-size:12px}
+ .astra #plot .heat{max-width:100%}
+ .astra .front h1{max-width:14ch}
+}
+
+.astra #open-research{margin:0 auto 0 0;padding:12px 0;font-weight:650;color:#065691}
+.astra #rank-results:not(.seeker-view) #open-research{display:none}
+.astra #hiring .hire-breakdown{padding:18px 22px}
+.astra .hire-breakdown>div{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.astra .hire-breakdown b{color:#00695e}
+.astra #hire-roles{counter-reset:position}
+.astra #hiring .hire-role{counter-increment:position}
+.astra #hiring .hire-role:before{counter-increment:none}
+.astra #hiring .hire-role:only-child:before{display:none}
+.astra #hiring .hire-budget #hire-run{background:#d2f3ea;color:#123e43}
+.astra #hiring .hire-budget #hire-run:hover{background:#b4eadc}
+@media(max-width:640px){.astra .hire-breakdown>div{grid-template-columns:1fr auto}.astra .hire-breakdown small{grid-row:2;grid-column:1/-1}}
+
+.astra main .guide{max-width:900px;margin:0 auto}
+.astra main .guide h2{margin:32px 0 16px}
+.astra main .guide details{padding:18px 0;border-top:1px solid var(--line)}
+.astra main .guide summary{cursor:pointer;font-size:19px;font-weight:650;color:#123e66}
+.astra main .guide details p{margin:12px 0 0}
+.astra main .guide p{line-height:1.65}
+
+.astra .atlas-note{display:block;margin-top:12px}
+.astra #map path:focus-visible{outline:2px solid #124862;outline-offset:3px}
+
+.astra .map-links{display:grid;gap:4px;text-align:center}
+.astra #map .map-links button{font-size:14px;min-height:36px}
+.astra #map .map-links button:hover{text-decoration:underline}
+.astra #place-list b{font-weight:620;white-space:nowrap}
+@media(max-width:640px){.astra .map-links{width:100%}}
