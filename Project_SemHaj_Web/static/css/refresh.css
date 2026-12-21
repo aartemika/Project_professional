@@ -17,6 +17,30 @@ body :is(#research) .switch button{padding:10px 16px;color:#36566b;border-bottom
 body :is(#research) .switch button:hover{background:#eaf2fa}
 body :is(#research) .switch button[aria-pressed=true]{color:#005898;border-color:#0867b4}
 body .front{display:grid;grid-template-columns:1.9fr 1fr;column-gap:6%;row-gap:clamp(16px,2vw,30px);align-items:center;padding:clamp(12px,3vw,50px) 0 clamp(36px,5vw,82px);margin-bottom:38px;border-bottom:1px solid var(--line)}
+body:has(main > .front) {
+  overflow-x: clip;
+}
+
+.front {
+  position: relative;
+  isolation: isolate;
+}
+
+.front::before {
+  content: "";
+  position: absolute;
+  inset: -40px calc(50% - 50vw) 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(110deg, #f8fafc 4%, #eaf5fe 58%, #c4e6fa);
+}
+
+@media (max-width: 800px) {
+  .front::before {
+    inset-block-start: -24px;
+    background: linear-gradient(145deg, #f8fafc 5%, #eaf5fe 59%, #cde9fa);
+  }
+}
 body main.container:not(:has(.sc-hero)) section.front h1 {
   margin: 0 0 20px;
   text-wrap: balance;
