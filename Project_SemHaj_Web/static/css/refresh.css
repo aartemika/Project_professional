@@ -16,8 +16,16 @@ body #research .switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;ma
 body :is(#research) .switch button{padding:10px 16px;color:#36566b;border-bottom:3px solid transparent}
 body :is(#research) .switch button:hover{background:#eaf2fa}
 body :is(#research) .switch button[aria-pressed=true]{color:#005898;border-color:#0867b4}
-body .front{display:grid;grid-template-columns:1.9fr 1fr;gap:6%;align-items:center;padding:clamp(12px,3vw,50px) 0 clamp(36px,5vw,82px);margin-bottom:38px;border-bottom:1px solid var(--line)}
-body main.container:not(:has(.sc-hero)) section.front h1{font-size:clamp(38px,4.35vw,69px);line-height:1.06;font-weight:680;letter-spacing:-.055em;margin:0 0 20px;text-wrap:initial}
+body .front{display:grid;grid-template-columns:1.9fr 1fr;column-gap:6%;row-gap:clamp(16px,2vw,30px);align-items:center;padding:clamp(12px,3vw,50px) 0 clamp(36px,5vw,82px);margin-bottom:38px;border-bottom:1px solid var(--line)}
+body main.container:not(:has(.sc-hero)) section.front h1 {
+  margin: 0 0 20px;
+  text-wrap: balance;
+  font-size: clamp(36px, 4.35vw, 69px);
+  font-weight: 680;
+  font-style: normal;
+  line-height: 1.06;
+  letter-spacing: -.048em;
+}
 body .front>div p{max-width:55ch;font-size:clamp(17px,1.4vw,21px)}
 body .front aside{padding:20px 0 20px 10%;border-left:1px solid #acc6d3}
 body .front aside p{margin:12px 0 18px;max-width:38ch}
@@ -151,8 +159,48 @@ body #research .switch{flex-wrap:wrap}
  #rank-results.seeker-view .rank .city-actions{display:grid;gap:10px;justify-items:center;margin:0}
 }
 @media(max-width:640px){
- body main.container:not(:has(.sc-hero)) section.front h1{font-size:clamp(32px,9vw,40px)}
+ body main.container:not(:has(.sc-hero)) section.front h1{font-size:clamp(28px,8vw,40px);margin-bottom:16px}
  #rank-results.seeker-view .selection-download{width:100%;justify-content:center}
  .city-specialties .sc-share{grid-template-columns:90px 1fr 54px;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.front .primary svg{transition:none}}
+
+body > header .navbar.bg-dark {
+  background:
+    radial-gradient(ellipse 180px 135px at -89px 112%, transparent 59%, #70bafa46 60% 60.6%, transparent 61.3% 70%, #70bafa46 71% 71.6%, transparent 72.3% 81%, #70bafa46 82% 82.6%, transparent 83.3%) left / 90px 100% no-repeat,
+    radial-gradient(ellipse 180px 135px at calc(100% + 89px) -12%, transparent 59%, #70bafa46 60% 60.6%, transparent 61.3% 70%, #70bafa46 71% 71.6%, transparent 72.3% 81%, #70bafa46 82% 82.6%, transparent 83.3%) right / 90px 100% no-repeat,
+    #f6f9fc !important;
+  border-bottom: 1px solid #dce7f1;
+  box-shadow: none;
+  padding-block: 11px;
+}
+body > header .navbar .workmetr-name { color: #112d46; }
+body > header .navbar .brand-m { color: #1d639a !important; }
+body > header .navbar #site-links > .nav-primary {
+  color: #395570;
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+  text-decoration: none;
+}
+body > header .navbar #site-links > .nav-primary .nav-initial { color: inherit !important; }
+body > header .navbar #site-links > .nav-primary::before,
+body > header .navbar #site-links > .nav-primary::after { display: none; }
+body > header .navbar #site-links > .nav-primary:is(:hover, :focus-visible, [aria-current="page"]) {
+  color: #123759;
+  background: #dcecf9;
+  border-radius: 7px;
+  text-decoration: none;
+}
+body > header .navbar .sky-menu:not([hidden]) {
+  background: #e7f2fc;
+  color: #163d60;
+  border-color: #bed6ec;
+}
+@media (min-width: 1000px) {
+  body > header .navbar > .container {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+  }
+  body > header .navbar #site-links { gap: clamp(8px, 1.5vw, 22px); }
+}
