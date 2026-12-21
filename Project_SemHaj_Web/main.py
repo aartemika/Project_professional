@@ -5,7 +5,7 @@ import socket
 import threading
 import webbrowser
 from pathlib import Path
-from flask import Flask, session, request, abort
+from flask import Flask, session, request, abort, redirect, url_for
 from dotenv import load_dotenv
 from backend.database.models import db, User
 from backend.database.default_data import create_admin
@@ -33,10 +33,11 @@ def create_app(config: dict | None = None) -> Flask:
     from backend.api.admin_api import bp as admin
     from backend.api.crud_api import bp as crud
     from backend.api.showcase_api import bp as showcase
-    from backend.api.superjob_api import bp as superjob
     from backend.errors import register_errors
-    for blueprint in [auth, pages, api, admin, crud, showcase, superjob]:
+    for blueprint in [auth, pages, api, admin, crud, showcase]:
         app.register_blueprint(blueprint)
+    for path in ("/superjob", "/live-vacancies"):
+        app.add_url_rule(path, view_func=legacy_vacancies)
     register_errors(app)
     app.before_request(protect_forms)
     app.context_processor(template_context)
@@ -45,6 +46,9 @@ def create_app(config: dict | None = None) -> Flask:
         upgrade_vacancy_table(Path(app.config["DATASET_DIR"]))
         create_admin()
     return app
+
+def legacy_vacancies():
+    return redirect(url_for("showcase.panorama"))
 
 def protect_forms() -> None:
     """Проверить CSRF для браузерных форм с изменением состояния."""

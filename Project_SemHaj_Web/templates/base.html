@@ -9,7 +9,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static',filename='vendor/bootstrap/bootstrap.min.css') }}">
 
-{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/sky.css') }}?v=compact-results"><link rel="stylesheet" href="{{ url_for('static',filename='css/refresh.css') }}"></head>
+{% block styles %}{% endblock %}<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/interface.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/sky.css') }}?v=compact-results"><link rel="stylesheet" href="{{ url_for('static',filename='css/refresh.css') }}?v=original-style"></head>
 
 <body><header><nav class="navbar navbar-dark bg-dark"><div class="container">
 
@@ -20,21 +20,7 @@
 <a class="nav-primary" aria-label="Главная" data-preview="home" data-preview-description="Карта России и показатели городов" href="{{ url_for('showcase.panorama') }}">{{ nav_label('Главная') }}</a>
 <a class="nav-primary" aria-label="Подбор города" data-preview="selection" data-preview-description="Рейтинг городов по вашим условиям" href="{{ url_for('showcase.navigator_page') }}">{{ nav_label('Подбор города') }}</a>
 <a class="nav-primary" aria-label="Анализ рынка труда" data-preview="analysis" data-preview-description="Зарплаты, профессии и сравнение городов" href="{{ url_for('showcase.analysis_page') }}">{{ nav_label('Анализ рынка труда') }}</a>
-<a class="nav-primary" aria-label="Актуальные вакансии" data-preview="jobs" data-preview-description="Поиск работы на hh.ru и SuperJob" href="{{ url_for('superjob.search_page') }}">{{ nav_label('Актуальные вакансии') }}</a>
-
-<details class="nav-more"><summary>Ещё</summary><div>
-<a href="{{ url_for('pages.help_page') }}">Справка</a>
-<a href="{{ url_for('pages.index') }}">Подробная аналитика</a>
-<a href="{{ url_for('pages.competition_page') }}">Конкуренция</a>
-<a href="{{ url_for('pages.vacancies') }}">Вакансии из выборки</a>
-<a href="{{ url_for('pages.contacts') }}">Контакты</a>
-{% if viewer and viewer.is_admin %}<a href="{{ url_for('admin.index') }}">Админка</a>{% endif %}
-</div></details>
-{% if viewer %}
-
-<form class="nav-account" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" title="Выйти из аккаунта {{ viewer.username }}">Выйти</button></form>
-
-{% else %}<a class="nav-account" href="{{ url_for('auth.login', next=login_next|default(request.full_path.rstrip('?'), true)) }}">Войти</a>{% endif %}</div></div></nav></header>
+</div></div></nav></header>
 
 <main class="container py-4">{% for message in get_flashed_messages() %}<div class="alert alert-info">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
 

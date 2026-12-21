@@ -1,38 +1,62 @@
-{% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/seeker-results.css') }}">{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/hiring.css') }}?v=audit9">{% endif %}{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/preferences.css') }}?v=preferences4">{% endif %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
+{% extends 'base.html' %}{% block title %}{{ "Анализ рынка труда" if analysis else "Подбор города" }} · WorkMetr{% endblock %}
+
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static',filename='css/seeker-results.css') }}">{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/hiring.css') }}?v=defense">{% endif %}{% if not analysis %}<link rel="stylesheet" href="{{ url_for('static',filename='css/preferences.css') }}?v=preferences4">{% endif %}<link rel="stylesheet" href="{{ url_for('static',filename='css/charts.css') }}"><link rel="stylesheet" href="{{ url_for('static',filename='css/showcase.css') }}">{% endblock %}
 {% block content %}
-{% if analysis %}<a class="back-market" href="/analysis">← Исследование рынка</a><p class="archive-note">Архив профилей · Очищенная выборка hh.ru с указанной оплатой. В старых отчётах суммы до и после налогов не разделены.</p>{% endif %}<h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
-<div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
-<button type="button" data-mode="seeker">Для соискателя<small>Где искать работу</small></button>
+{% if analysis %}<a class="back-market" href="/analysis">← Исследование рынка</a><p class="archive-note">Архив профилей · Очищенная выборка hh.ru с указанной оплатой. В старых отчётах суммы до и после налогов не разделены.</p>{% endif %}<h1 class="sc-display sc-display-lg">{{ "Анализ рынка труда" if analysis else "Какой город подходит именно вам?" }}</h1>
+
+<div class="nv-modes" id="modes" {% if analysis %}hidden{% endif %}>
+
+<button type="button" data-mode="seeker">Для соискателя<small>Где искать работу</small></button>
+
 <button type="button" data-mode="business">Для бизнеса<small>Где собрать команду</small></button>
-</div>
-
+</div>
+
+
+
 {% if not analysis %}{% include 'hiring.html' %}{% endif %}
-{% if not analysis %}<div id="classic-navigator" {% if business and not category %}hidden{% endif %}>{% endif %}
+{% if not analysis %}<div id="classic-navigator" {% if business %}hidden{% endif %}>{% endif %}
 <div {% if not analysis %}hidden{% endif %}><div class="nv-views" id="views"><button type="button" data-view="city">По городу</button><button type="button" data-view="profession">По профессии</button></div></div>
 <section class="nv-panel"{% if not analysis %} id="navigator-search" data-mode="{{ 'business' if business else 'seeker' }}"{% endif %}><h2 id="inputs-title"></h2>
-<div class="nv-fields">
+<div class="nv-fields">
+
 {% if not analysis %}{% include 'navigator_field.html' %}{% endif %}
 <div class="nv-field" id="category-field" {% if not analysis and not business %}hidden{% endif %}><label for="category">Профессия или сфера</label><select id="category"><option value="">{{ "Выберите сферу" if analysis else "Все профессии" }}</option>{% for c in refs.categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
-<div class="nv-field" data-rank-only><label for="salary" id="salary-label"></label><input id="salary" type="number" min="0" step="5000" inputmode="numeric"><small id="salary-hint"></small></div>
+<div class="nv-field" data-rank-only><label for="salary" id="salary-label"></label><input id="salary" type="number" min="0" step="5000" inputmode="numeric"><small id="salary-hint"></small></div>
+
 <div class="nv-field" data-rank-only><label for="range" id="range-label"></label><select id="range"><option value="0">Без снижения</option>{% for r in [5000, 10000, 20000, 30000, 50000] %}<option value="{{ r }}">± {{ '{:,}'.format(r).replace(',', ' ') }} ₽</option>{% endfor %}</select></div>
-<div class="nv-field" data-rank-only><label for="experience" id="experience-label"></label><select id="experience"><option value="">Любой</option>{% for e in experience_options %}<option {% if experience==e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
-</div></section>
-
-<section id="overview-box" hidden>
-
-<section id="prof-box" hidden>
-<header class="profession-heading"><span>Рынок труда по профессии и сфере</span><h2 id="prof-title"></h2><p id="prof-note"></p></header>
-<ul class="nv-insights" id="prof-insights"></ul>
-<div class="wm-charts" id="profession-charts" hidden></div><section class="profession-results"><div class="table-responsive" role="region" aria-label="Рынок труда по городам" tabindex="0"><table class="table nv-table" id="prof-table"></table></div><p class="profession-method" id="prof-method" hidden><strong>Как считается обычная зарплата.</strong> Берём медиану указанных месячных зарплат: половина значений ниже неё, половина — выше. Для диапазона берём середину, для одной границы — указанную сумму. Вакансии без зарплаты не учитываются. Это предложения работодателей из выборки hh.ru.</p><p class="profession-source" id="prof-source"></p></section></section>
-<section id="city-box">
-<div class="nv-panel"><h2>Выберите город</h2><p>Посмотрите, что здесь ищут чаще и где лучше платят. Выберите второй город, чтобы сравнить.</p>
-<div class="nv-pick"><div class="nv-field"><label for="city-a">Город</label><select id="city-a"></select></div><div class="nv-field"><label for="city-b">Сравнить с</label><select id="city-b"></select></div></div></div>
-<div class="wm-charts" id="overview-charts" hidden></div><div class="nv-cards" id="overview-cards"></div></section></section>
-
+<div class="nv-field" data-rank-only><label for="experience" id="experience-label"></label><select id="experience"><option value="">Любой</option>{% for e in experience_options %}<option {% if experience==e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+
+</div></section>
+
+
+
+<section id="overview-box" hidden>
+
+
+
+<section id="prof-box" hidden>
+
+<header class="profession-heading"><span>Рынок труда по профессии и сфере</span><h2 id="prof-title"></h2><p id="prof-note"></p></header>
+
+<ul class="nv-insights" id="prof-insights"></ul>
+
+<div class="wm-charts" id="profession-charts" hidden></div><section class="profession-results"><div class="table-responsive" role="region" aria-label="Рынок труда по городам" tabindex="0"><table class="table nv-table" id="prof-table"></table></div><p class="profession-method" id="prof-method" hidden><strong>Как считается обычная зарплата.</strong> Берём медиану указанных месячных зарплат: половина значений ниже неё, половина — выше. Для диапазона берём середину, для одной границы — указанную сумму. Вакансии без зарплаты не учитываются. Это предложения работодателей из выборки hh.ru.</p><p class="profession-source" id="prof-source"></p></section></section>
+
+<section id="city-box">
+
+<div class="nv-panel"><h2>Выберите город</h2><p>Посмотрите, что здесь ищут чаще и где лучше платят. Выберите второй город, чтобы сравнить.</p>
+
+<div class="nv-pick"><div class="nv-field"><label for="city-a">Город</label><select id="city-a"></select></div><div class="nv-field"><label for="city-b">Сравнить с</label><select id="city-b"></select></div></div></div>
+
+<div class="wm-charts" id="overview-charts" hidden></div><div class="nv-cards" id="overview-cards"></div></section></section>
+
+
+
 <section id="rank-box" hidden>
-{% if not analysis %}{% include 'preferences.html' %}{% endif %}
-<div class="nv-panel" {% if not analysis and not business %}hidden{% endif %}><h2>Насколько это важно</h2><div class="nv-weights" id="weights-grid"></div></div>
+{% if not analysis %}{% include 'preferences.html' %}{% endif %}
+
+<div class="nv-panel" {% if not analysis and not business %}hidden{% endif %}><h2>Насколько это важно</h2><div class="nv-weights" id="weights-grid"></div></div>
+
 {% if not analysis %}<div id="seeker-action" {% if business %}hidden{% endif %}>
 <button type="submit" form="direction-form" class="btn btn-primary">Подобрать город</button>
 </div>
@@ -59,15 +83,20 @@
 {% if not analysis %}{% with seeker_report=true %}{% include 'report_button.html' %}{% endwith %}{% endif %}
 <div id="verdict"></div>
 {% if not analysis %}<div id="job-summary" class="city-summary" hidden></div>{% endif %}
-<div class="nv-rank-head"><h2 id="rank-title"></h2><button type="button" class="sc-btn-small" id="compare-btn" disabled></button></div>
+<div class="nv-rank-head"><h2 id="rank-title"></h2><button type="button" class="sc-btn-small" id="compare-btn" disabled></button></div>
+
 <p class="nv-hint">Отметьте два-три города галочками и нажмите «Сравнить».</p>
-<div id="ranking"></div>
+<div id="ranking"></div>
+
 <details class="nv-how"><summary>Как считается оценка</summary><div id="how-text"></div></details>
 <div id="compare-box" hidden><h2>Сравнение</h2><div id="compare-verdict"></div><div class="wm-charts" id="compare-charts" hidden></div><div class="nv-cards" id="compare-cards"></div></div></div></section>
-
+
+
 {% if not analysis %}<div id="navigator-live-results"></div>{% endif %}
 {% if not analysis %}</div>{% endif %}
 <script id="rating-data" data-section="{{ 'analysis' if analysis else 'selection' }}" type="application/json">{{ data|tojson }}</script>
-<script id="profiles-data" type="application/json">{{ profiles|tojson }}</script>
-{% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='js/seeker-results.js') }}"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/seeker-score.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/city-summary.js') }}?v=city-results5"></script><script src="{{ url_for('static',filename='js/preferences.js') }}?v=preferences4"></script><script src="{{ url_for('static',filename='js/navigator-field.js') }}?v=preferences7"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}?v=reports7"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/hiring.js') }}?v=audit9"></script><script src="{{ url_for('static',filename='js/selection-report.js') }}?v=reports7"></script>{% endif %}{% endblock %}
+<script id="profiles-data" type="application/json">{{ profiles|tojson }}</script>
+
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static',filename='js/seeker-results.js') }}"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/seeker-score.js') }}?v=defense"></script><script src="{{ url_for('static',filename='js/city-summary.js') }}?v=city-results5"></script><script src="{{ url_for('static',filename='js/preferences.js') }}?v=preferences4"></script><script src="{{ url_for('static',filename='js/navigator-field.js') }}?v=preferences7"></script>{% endif %}<script src="{{ url_for('static',filename='js/navigator.js') }}?v=reports7"></script>{% if not analysis %}<script src="{{ url_for('static',filename='js/hiring.js') }}?v=defense"></script><script src="{{ url_for('static',filename='js/selection-report.js') }}?v=reports7"></script>{% endif %}{% endblock %}

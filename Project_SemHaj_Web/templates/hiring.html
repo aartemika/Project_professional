@@ -1,15 +1,10 @@
 <section id="hiring" {% if not business %}hidden{% endif %}>
-  <div class="hire-switch">
-    <strong>Подбор по вакансиям hh.ru и SuperJob</strong>
-    <button type="button" id="hire-switch" aria-controls="hire-live classic-navigator">Открыть архив по сферам</button>
-  </div>
   <div id="hire-live">
     <form id="hire-form" action="{{ url_for('showcase.hiring_market') }}" method="post"
           data-parse="{{ url_for('showcase.parse_direction') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <div class="hire-plan">
         <section class="hire-panel">
-          <h2>Кого нанимаем</h2>
           <p>Укажите должности и сколько сотрудников нужно нанять.</p>
           <small>Оклад нужен для сравнения с рынком. Навыки сужают выборку до объявлений, где упомянуты все указанные навыки.</small>
           <div id="hire-roles"></div>
@@ -41,6 +36,10 @@
         </aside>
       </div>
     </form>
+    <section id="hire-loading" class="nv-panel seeker-loading" role="status" hidden>
+      <div class="seeker-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div><h2>Сравниваем города</h2><p id="hire-progress"></p><div class="seeker-progress" aria-hidden="true"></div></div>
+    </section>
     <div id="hire-status" role="status" aria-live="polite"></div>
     <div id="hire-results" hidden>
       <div class="hire-heading"><h2>Сравнение городов</h2>
@@ -72,9 +71,9 @@
       <label>Человек<input class="hire-qty" type="number" inputmode="numeric" min="1" max="1000" required value="1"></label>
       <label>Оклад на руки, ₽<input class="hire-offer" type="text" inputmode="numeric" maxlength="14" placeholder="Необязательно"></label>
       <button type="button" class="hire-remove" aria-label="Убрать должность">×</button>
-      <label class="hire-skills">Обязательные навыки через запятую
-        <input type="text" maxlength="320" placeholder="Например, Kotlin, SQL">
-        <span class="hire-skill-suggestions"></span>
+      <label class="hire-skills">Обязательные навыки
+        <input type="text" maxlength="60" list="skill-list" autocomplete="off" placeholder="Выберите или введите навык">
+        <span class="hire-skill-tags" aria-live="polite"></span>
       </label>
       <div class="hire-recognition" role="status"></div>
     </div>

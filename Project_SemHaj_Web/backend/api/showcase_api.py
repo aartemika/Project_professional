@@ -4,7 +4,6 @@ from dataclasses import replace
 from secrets import token_urlsafe
 from .. import market
 from flask import Blueprint, current_app, render_template, request, jsonify, abort, redirect, url_for, session
-from .auth_api import browsing_allowed
 from .. import preferences as prefs
 from ..directions import Filters, MAX_DIRECTION_LENGTH, jobs, sectors
 from ..recognition import recognize
@@ -26,7 +25,6 @@ def chosen_experience() -> str:
 
 @bp.get("/")
 @bp.get("/panorama")
-@browsing_allowed
 def panorama() -> str:
     """Показать главную страницу: карту с карточками городов и яркие факты."""
     category = None
@@ -64,7 +62,6 @@ def panorama() -> str:
     return render_template("showcase.html", category=category, refs=refs, points=points, map_insights=insights, **showcase_data(category))
 
 @bp.get("/navigator")
-@browsing_allowed
 def navigator_page() -> str:
     """Показать подбор города: режимы соискателя и бизнеса, анализ рынка и сравнение."""
     if request.args.get("mode") == "overview":
@@ -82,7 +79,6 @@ def navigator_page() -> str:
 
 
 @bp.get("/navigator/recognize")
-@browsing_allowed
 def parse_direction():
     try:
         query = request.args.get("q", "")
@@ -101,7 +97,6 @@ def parse_direction():
 
 
 @bp.post("/navigator/hiring")
-@browsing_allowed
 def hiring_market():
     city = request.form.get("city", "")
     if city not in references()["cities"]:
@@ -114,7 +109,6 @@ def hiring_market():
 
 
 @bp.post("/navigator/search")
-@browsing_allowed
 def search_direction():
     try:
         filters = Filters(preferences=prefs.Preferences.parse(request.form), job=request.form.get("job", ""), sector=request.form.get("sector", ""),
@@ -168,7 +162,6 @@ def search_direction():
 
 
 @bp.post("/navigator/recommendations")
-@browsing_allowed
 def recommend_search():
     snapshot = recommendations.lookup(session.get("navigator_owner"), request.form.get("snapshot", ""))
     if snapshot is None:
@@ -187,14 +180,12 @@ def recommend_search():
 
 
 @bp.get("/navigator/data")
-@browsing_allowed
 def navigator_data() -> Any:
     """Вернуть показатели городов при смене профессии или опыта."""
     category, _ = selection()
     return jsonify(rating_data(category, chosen_experience()))
 
 @bp.get("/analysis")
-@browsing_allowed
 def analysis_page() -> str:
     """Самостоятельный раздел анализа рынка по городу или сфере."""
     if request.args.get("view") not in {"city", "profession"}:
@@ -226,7 +217,6 @@ def analysis_page() -> str:
 
 
 @bp.get("/analysis/data")
-@browsing_allowed
 def archive_stats():
     data = market.read(current_app.config["DATASET_DIR"])
     cities = list(dict.fromkeys(request.args.getlist("city"))) or sorted(
@@ -242,7 +232,6 @@ def archive_stats():
 
 
 @bp.post("/analysis/current")
-@browsing_allowed
 def current_stats():
     snapshot = recommendations.lookup(
         session.get("navigator_owner"), request.form.get("snapshot", "")

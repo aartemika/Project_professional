@@ -4,6 +4,10 @@
     if (!container) return;
     const points = JSON.parse(document.getElementById("map-data").textContent);
     const panel = document.getElementById("city-panel");
+    if (!points.length) {
+        panel.textContent = "Для карты пока нет данных о вакансиях.";
+        return;
+    }
     const specialization = container.dataset.mode === "specialization";
     const SCALE = 1000;
     const COLORS = ["#54bafa","#2386dc","#105ba8","#0b345f"];

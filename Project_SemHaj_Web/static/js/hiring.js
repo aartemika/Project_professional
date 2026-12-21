@@ -12,8 +12,8 @@
     const heading = document.querySelector("main h1");
     const seekerTitle = heading.textContent;
     const archive = byId("classic-navigator");
-    const toggle = byId("hire-switch");
-    let historical = new URLSearchParams(location.search).has("category");
+    const loader = byId("hire-loading");
+    const progressText = byId("hire-progress");
     const fields = new Map();
     const samples = new Map();
     let controller;
@@ -31,17 +31,9 @@
         const business = document.querySelector('#modes [data-mode="business"]').classList.contains("active");
         byId("hiring").hidden = !business;
         heading.textContent = business ? "Где собрать команду?" : seekerTitle;
-        archive.hidden = business && !historical;
-        byId("hire-live").hidden = historical;
-        toggle.textContent = historical ? "К подбору команды" : "Открыть архив по сферам";
-        toggle.previousElementSibling.textContent = historical
-            ? "Архивная выборка по сферам" : "Подбор по вакансиям hh.ru и SuperJob";
+        archive.hidden = business;
     }
     byId("modes").addEventListener("click", displayMode);
-    toggle.onclick = () => {
-        historical = !historical;
-        displayMode();
-    };
     displayMode();
 
     function stop() {
@@ -51,6 +43,7 @@
         run.disabled = false;
         run.textContent = "Сравнить города";
         status.textContent = "";
+        loader.hidden = true;
         results.hidden = true;
         samples.clear();
     }
@@ -133,7 +126,7 @@
         const input = row.querySelector(".hire-query");
         const field = {input, qty: row.querySelector(".hire-qty"),
             offer: row.querySelector(".hire-offer"), skills: row.querySelector(".hire-skills input"),
-            experience: row.querySelector(".hire-exp")};
+            experience: row.querySelector(".hire-exp"), skillNames: new Set()};
         fields.set(row, field);
         roles.append(row);
         input.oninput = () => {
@@ -161,33 +154,35 @@
                 ? "" : "Введите оклад от 1 до 100 000 000 ₽");
             updatePlan();
         };
-        const hint = row.querySelector(".hire-skill-suggestions");
-        const skills = [...document.querySelectorAll("#skill-list option")].map(option => option.value);
-        const suggest = () => {
-            const parts = field.skills.value.split(",");
-            const prefix = parts.at(-1).trim().toLowerCase();
-            const used = new Set(parts.slice(0,-1).map(value => value.trim().toLowerCase()));
-            hint.replaceChildren();
-            for (const value of skills.filter(skill => skill.toLowerCase().startsWith(prefix) && !used.has(skill.toLowerCase()) && skill.toLowerCase() !== prefix).slice(0,3)) {
-                const button = element("button", value);
-                button.type = "button";
-                button.onclick = () => {
-                    parts[parts.length - 1] = value;
-                    field.skills.value = parts.map(part => part.trim()).join(", ") + ", ";
-                    field.skills.focus();
-                    field.skills.dispatchEvent(new Event("input", {bubbles:true}));
-                    updatePlan();
-                };
-                hint.append(button);
+        const tags = row.querySelector(".hire-skill-tags");
+        const addSkill = () => {
+            const value = field.skills.value.trim().replace(/\s+/g, " ");
+            if (!value) return;
+            field.skills.value = "";
+            if ([...field.skillNames].some(skill => skill.toLowerCase() === value.toLowerCase())) return;
+            if (field.skillNames.size >= 8) {
+                status.textContent = "Можно указать до восьми навыков на должность.";
+                return;
             }
-        };
-        field.skills.addEventListener("focus", suggest);
-        field.skills.addEventListener("input", suggest);
-        field.skills.oninput = () => {
+            field.skillNames.add(value);
+            const tag = element("button", value + " ×");
+            tag.type = "button";
+            tag.setAttribute("aria-label", "Удалить " + value);
+            tag.onclick = () => {
+                field.skillNames.delete(value);
+                tag.remove();
+                stop();
+                field.skills.focus();
+            };
+            tags.append(tag);
             stop();
-            const terms = field.skills.value.split(",").map(x => x.trim()).filter(Boolean);
-            field.skills.setCustomValidity(terms.length > 8 || terms.some(x => x.length > 60)
-                ? "До восьми навыков, каждый до 60 символов." : "");
+        };
+        field.skills.onchange = addSkill;
+        field.skills.onkeydown = event => {
+            if ((event.key === "Enter" || event.key === ",") && !event.isComposing) {
+                event.preventDefault();
+                addSkill();
+            }
         };
         row.querySelector(".hire-remove").onclick = () => {
             clearTimeout(field.timer);
@@ -206,7 +201,7 @@
             ...field.choice,
             title: field.choice ? label(field.choice) : field.input.value.trim(),
             experience: field.experience.value,
-            offer: Number(field.offer.value.replaceAll(" ", "")), skills: field.skills.value.split(",").map(skill => skill.trim()).filter(Boolean).join(", "),
+            offer: Number(field.offer.value.replaceAll(" ", "")), skills: [...field.skillNames].join(", "),
             qty: Number(field.qty.value)
         }));
     }
@@ -283,6 +278,8 @@
         }
         stop();
         submitting = true;
+        loader.hidden = false;
+        progressText.textContent = "Уточняем должности и условия найма.";
         run.disabled = true;
         controller = new AbortController();
         const {signal} = controller;
@@ -299,7 +296,7 @@
         }
         run.textContent = "Сравниваем…";
         const total = queue.length;
-        const progress = () => status.textContent = "Проверяем hh.ru и SuperJob · готово городов " + samples.size + " из " + total;
+        const progress = () => progressText.textContent = "Проверяем hh.ru и SuperJob · готово городов " + samples.size + " из " + total;
         progress();
         async function worker() {
             while (queue.length && !signal.aborted) {
@@ -320,6 +317,7 @@
         submitting = false;
         run.disabled = false;
         run.textContent = "Сравнить заново";
+        loader.hidden = true;
         const failed = [...samples.values()].flat().some(d => d.hh === null || d.sj === null);
         status.textContent = failed ? "Часть источников недоступна. Можно повторить поиск." : "";
         updatePlan();

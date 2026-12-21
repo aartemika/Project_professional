@@ -184,17 +184,15 @@ def city_notes() -> dict[str, dict]:
 def showcase_data(category: str = "") -> dict:
     """Собрать данные главной страницы."""
     rows = rating_data(category)
-    profiles = city_profiles()
-    cities = sorted(rating_data(""), key=lambda r: r["count"], reverse=True)
-    # Единая шкала для всех пар полос на главной, без изменения кеша профилей.
-    shown = [r["city"] for r in cities if r["city"] in profiles]
-    peak = max((item["city_pct"] for city in shown for item in profiles[city]["famous"]), default=1)
-    specialties = [
-        {"city": city, "items": [
-            dict(item, city_width=round(100 * item["city_pct"] / peak, 2),
-                 average_width=round(100 * item["sample_pct"] / peak, 2))
-            for item in profiles[city]["famous"]
-        ]} for city in shown
-    ]
+    specialties = []
+    for city, group in frame().groupby("city"):
+        counts = group["category"].value_counts()
+        top = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:3]
+        specialties.append({"city": city, "count": len(group), "items": [
+            {"category": category, "share": percent(100 * count / len(group)),
+             "width": round(100 * count / len(group), 2)}
+            for category, count in top
+        ]})
+    specialties.sort(key=lambda item: (-item["count"], item["city"]))
     return {"leaders": leaders(rows),
             "specialties": specialties}

@@ -5,7 +5,7 @@
 <div><h1>Где лучше работать <br>по вашей профессии?</h1>
 <p>Сравните зарплаты и условия работы в городах России. Для бизнеса рассчитаем бюджет найма команды.</p>
 <div class="actions"><a href="/navigator" class="primary">Подобрать город <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3m5 0h18m-8-8 8 8-8 8"/></svg></a><a href="/analysis">Анализ рынка труда</a></div></div>
-<aside><h2>Планируете нанимать?</h2><p>Укажите должности и размер команды, чтобы сравнить предложения других работодателей.</p>
+<aside><h2>Подбор города для бизнеса</h2><p>Сравните зарплаты по нужным должностям и оцените бюджет на команду.</p>
 <a href="/navigator?mode=business">Составить план найма →</a></aside></section>
 <section class="sc-section" id="map">
 <div class="sc-head"><div><h2 class="sc-display">Рынок труда по городам</h2>
@@ -19,18 +19,18 @@
 </section>
 
 <section class="sc-section city-specialties">
-<h2 class="sc-display">Специализация городов</h2>
-<p class="sc-sub">Сравниваем долю вакансий каждой сферы в городе и по всей выборке hh.ru. Например, ×2 означает, что в городе эта доля вдвое выше. Все полосы показаны в одном масштабе.</p>
+<h2 class="sc-display">Популярные сферы по городам</h2>
+<p class="sc-sub">Доля каждой сферы среди вакансий города.</p>
 <div class="sc-cities">{% for c in specialties %}<article class="sc-city"><h3>{{ c.city }}</h3>
-<ul>{% for i in c['items'] %}<li><span class="specialty-name">{{ i.category }}<b title="Во сколько раз доля выше общей доли в выборке">×{{ i.coefficient|string|replace(".", ",") }}</b></span><div class="sc-share here"><span>В городе</span><div class="share-track"><i style="width:{{ i.city_width }}%"></i></div><b>{{ i.share }}</b></div><div class="sc-share"><span>По выборке</span><div class="share-track"><i style="width:{{ i.average_width }}%"></i></div><b>{{ i.average }}</b></div></li>{% else %}<li>В выборке нет выраженной специализации.</li>{% endfor %}</ul>
+<ul>{% for i in c['items'] %}<li><div class="city-sector"><span>{{ i.category }}</span><b>{{ i.share }}</b></div><div class="share-track" aria-hidden="true"><i style="width:{{ i.width }}%"></i></div></li>{% endfor %}</ul>
 <a class="city-jobs" href="{{ url_for('showcase.analysis_page', view='city', a=c.city) }}">Анализ города →</a></article>{% endfor %}</div>
 </section>
 
 <section class="sc-section">
 <div class="sc-cta">
 <a href="{{ url_for('showcase.navigator_page', category=category) }}" class="sc-cta-main"><b>Подобрать город под себя</b><span>Укажите зарплату и опыт, выберите условия работы, и сравните города.</span></a>
-<a href="{{ url_for('pages.index', category=category) }}"><b>Подробная аналитика</b><span>Таблицы, графики и PDF-отчёт.</span></a>
+<a href="{{ url_for('showcase.analysis_page') }}"><b>Подробная аналитика</b><span>Таблицы, графики и PDF-отчёт.</span></a>
 </div>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static',filename='vendor/leaflet/leaflet.js') }}"></script><script src="{{ url_for('static',filename='js/home_map.js') }}?v=4"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='vendor/leaflet/leaflet.js') }}"></script><script src="{{ url_for('static',filename='js/home_map.js') }}?v=defense"></script>{% endblock %}
