@@ -44,15 +44,18 @@
     <div id="hire-results" hidden>
       <div class="hire-heading"><h2>Сравнение городов</h2>
         <label>Сортировка <select id="hire-sort">
-          <option value="coverage">Больше позиций с оценкой зарплаты</option>
+          <option value="cost">Сначала дешевле</option>
+          <option value="coverage">По числу оценённых должностей</option>
           <option value="activity">Больше объявлений по должностям</option>
-          <option value="cost">Ниже зарплаты по рынку</option>
         </select></label>
       </div>
       {% include 'report_button.html' %}
-      <p id="hire-summary"></p>
-      <div id="team-summary" class="city-summary" hidden></div>
+      <div id="hire-summary"></div>
+      <h3 id="hire-ranking">Расходы на зарплаты по городам</h3>
       <div id="hire-list"></div>
+      <details class="hire-method" id="hire-plots"><summary>Сравнить бюджеты и число объявлений на графиках</summary>
+      <div id="team-summary" class="city-summary" hidden></div>
+      </details>
       <details class="hire-method">
         <summary>Как сравниваем города и считаем бюджет</summary>
         <p>Для каждой должности берём медиану минимум пяти месячных сумм на руки в рублях на hh.ru. Для вилки берём середину, для одной границы — указанную сумму. Вахты пересчитываем только при известном цикле. В SuperJob период и налоги не подтверждены, поэтому его объявления учитываем при сравнении активности найма.</p>

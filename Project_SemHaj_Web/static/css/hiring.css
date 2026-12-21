@@ -121,7 +121,7 @@
 #hiring .hire-heading { margin-top: 30px; }
 #hiring .hire-heading label { width: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 #hiring #hire-sort { margin: 0; width: auto; max-width: 100%; }
-#hiring #hire-summary { padding: 16px 20px; background: #e2f2ff; color: #123d64; border-radius: 9px; }
+
 #hiring .hire-card { margin: 10px 0; padding: 0; }
 #hiring .hire-card > summary {
     display: grid;
@@ -202,6 +202,50 @@ main .city-summary section p, #hiring .city-summary section p { color: #44617b; 
     .city-summary span + span { grid-column: 1 / -1; grid-row: 2; }
 }
 
-#hiring #hire-summary > span { display:block; line-height:1.55; overflow-wrap:anywhere; }
-#hiring #hire-summary > span + span { margin-top:7px; }
-#hiring #hire-summary b { color:#104c80; }
+#hiring #hire-summary {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+    gap:14px;
+    background:transparent;
+    padding:0;
+    margin:20px 0 30px;
+}
+#hire-summary > strong {grid-column:1/-1}
+#hiring .hire-extreme {
+    display:grid;
+    grid-template-columns:1fr;
+    align-content:start;
+    padding:20px var(--pad);
+    border-radius:16px;
+    color:#123e65;
+    background:#e2f1ff;
+    font-weight:600;
+}
+#hiring .hire-extreme:has(+ .hire-extreme) {background:#dff5ef;color:#075c50}
+#hiring .hire-extreme strong {font:700 clamp(25px,2.1vw,36px)/1.2 Onest,sans-serif; margin-top:10px;overflow-wrap:anywhere}
+#hiring #hire-summary .hire-extreme b {color:inherit; font-size:18px;margin-top:12px}
+#hiring .hire-extreme small {color:inherit;font-weight:450}
+#hiring #hire-ranking {font-size:clamp(20px,1.5vw,25px); margin-bottom:16px}
+#hiring .hire-card.hire-best {border-color:#76bdb0}
+#hiring .hire-best .hire-name > span {background:#096958;color:white}
+#hiring .hire-card .hire-price strong {font-size:20px; color:#104c80;overflow-wrap:anywhere}
+#hiring .hire-best .hire-price :is(strong,small:last-child) {color:#096453}
+#hiring .hire-card small {color:#425e76;line-height:1.45}
+#hiring .hire-card .hire-insight {background:#f0f7fd;padding:15px var(--pad)}
+#hiring .hire-detail .hire-insight {padding:10px 14px}
+#hiring .hire-metrics {background:#f5f8fc; border-radius:10px;padding:14px}
+#hiring #hire-plots {max-width:none}
+#hiring .hire-heading label {max-width:100%}
+@media (max-width:960px) {
+    #hiring .hire-card > summary > .hire-price {grid-column:1/-1}
+    #hiring .hire-metrics {grid-template-columns: repeat(2,minmax(0,1fr))}
+    #hiring .hire-card > summary > div {overflow-wrap:anywhere}
+}
+
+#hiring #hire-results :is(.hire-card strong, .hire-name, .hire-name > span, .hire-extreme b, .hire-extreme strong, .hire-detail h3) {
+    font-family: Onest, Arial, sans-serif;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+}
+#hiring #hire-results .hire-name { font-size: 19px; }
+#hiring #hire-results .hire-extreme strong { font-weight: 610; }

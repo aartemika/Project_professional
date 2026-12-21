@@ -101,10 +101,11 @@
         card.querySelector("p").textContent = link.dataset.previewDescription;
         card.hidden = false;
         const bounds = link.getBoundingClientRect();
-        const left = Math.max(12, Math.min(bounds.left + bounds.width / 2 - card.offsetWidth / 2,
-            document.documentElement.clientWidth - card.offsetWidth - 12));
+        const scale = document.body.currentCSSZoom || parseFloat(getComputedStyle(document.body).zoom) || 1;
+        const left = Math.max(12, Math.min((bounds.left + bounds.width / 2) / scale - card.offsetWidth / 2,
+            document.documentElement.clientWidth / scale - card.offsetWidth - 12));
         card.style.left = left + "px";
-        card.style.top = Math.min(bounds.bottom + 12, window.innerHeight - card.offsetHeight - 12) + "px";
+        card.style.top = Math.min(bounds.bottom / scale + 12, window.innerHeight / scale - card.offsetHeight - 12) + "px";
     }
 
     function scheduleClose() {

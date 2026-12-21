@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 from flask import Blueprint, jsonify, render_template, request
 
-from .. import hh_client
+from .. import hh_client, windows_key
 from ..showcase import plural
 from .auth_api import browsing_allowed
 
@@ -47,7 +47,18 @@ def secret_key() -> str:
     try:
         return KEY_FILE.read_text(encoding="utf-8-sig").strip()
     except FileNotFoundError:
-        return ""
+        return windows_key.read_backup()
+
+
+def backup_local_key():
+    """Only back up a local file on desktop startup, never an environment secret."""
+    if os.name != "nt" or os.getenv("SUPERJOB_API_KEY", "").strip():
+        return
+    try:
+        if KEY_FILE.is_file():
+            windows_key.save_backup(KEY_FILE.read_text(encoding="utf-8-sig").strip())
+    except (OSError, UnicodeError):
+        print("Не удалось обновить резервную копию ключа SuperJob.")
 
 
 def source_link(item: dict) -> str | None:

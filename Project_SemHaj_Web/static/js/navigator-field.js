@@ -410,7 +410,19 @@
         if (reuse) body.set("snapshot", reuse);
         if (more) body.set("more", "1");
         try {
-            const response = await fetch(form.action, { method: "POST", body, signal: controller.signal });
+            const send = () => fetch(form.action, { method: "POST", body, signal: controller.signal });
+            let response = await send();
+            // Only retry a request explicitly rejected before the search started.
+            if (response.status === 400 && (await response.clone().text()).includes("Форма устарела")) {
+                const fresh = await fetch(location.pathname, {cache: "no-store", signal: controller.signal});
+                const doc = new DOMParser().parseFromString(await fresh.text(), "text/html");
+                const token = doc.querySelector("#direction-form [name=csrf_token]")?.value;
+                if (fresh.ok && token && !controller.signal.aborted) {
+                    document.querySelectorAll("input[name=csrf_token]").forEach(input => input.value = token);
+                    body.set("csrf_token", token);
+                    response = await send();
+                }
+            }
             if (controller.signal.aborted) return;
             if (response.status === 409 && more) {
                 lastCanContinue = false;
@@ -420,7 +432,12 @@
                 if (!controller.signal.aborted) showStatus(failure.message);
                 return;
             }
-            if (!response.ok) throw new Error();
+            if (!response.ok) {
+                const message = response.status === 400 ? "Проверьте параметры или обновите страницу."
+                    : response.status === 429 ? "Слишком много запросов. Повторите поиск позже."
+                    : "Сервер не завершил поиск (" + response.status + "). Повторите подбор.";
+                throw Object.assign(new Error(), {searchMessage: message});
+            }
             const result = await response.json();
             if (controller.signal.aborted) return;
             loader.hidden = true;
@@ -464,9 +481,9 @@
             if (snapshot) suggest(snapshot, lastLimited);
             completed = result.rows.length && !result.limited ? key : "";
             completedAt = Date.now();
-        } catch {
+        } catch (error) {
             if (!controller.signal.aborted) {
-                showStatus(more ? "Не удалось догрузить вакансии. Предыдущий рейтинг доступен." : "Не удалось получить вакансии. Повторите подбор.");
+                showStatus(more ? "Не удалось догрузить вакансии. Предыдущий рейтинг доступен." : error.searchMessage || "Не удалось загрузить результаты. Проверьте соединение и повторите подбор.");
                 if (!more) retry.textContent = "Повторить поиск";
                 retry.hidden = false;
             }

@@ -358,44 +358,24 @@
         box.append(element("h3", role.title + " × " + role.qty + (role.experience ? " · " + role.experience : "")));
         const known = row.hh !== null || row.sj !== null;
         const metrics = element("div", undefined, "hire-metrics");
-        metrics.append(metric("Медиана", row.typical === null ? "—" : money(row.typical)),
-            metric("Объявления", known ? (row.hh || 0) + (row.sj || 0) : "—"),
-            metric("Работодатели", row.employers || "—"));
+        metrics.append(metric("Медиана на человека", row.typical == null ? "-" : money(row.typical)),
+            metric("На " + role.qty + " чел. в месяц", row.typical == null ? "-" : money(row.typical * role.qty)),
+            metric("Объявления", known ? (row.hh || 0) + (row.sj || 0) : "-"),
+            metric("Работодатели", row.employers || "-"));
         box.append(metrics);
-        if (row.typical !== null) {
-            metrics.append(metric("На должность в месяц", money(row.typical * role.qty)));
+        if (row.typical != null) {
             const [low, , high] = row.band;
-            box.append(element("p", "Центральные 50% предложений на человека · " + money(low) + " – " + money(high)));
+            box.append(element("p", "Диапазон центральных 50% зарплат на руки · " + money(low) + " - " + money(high) + " на человека"));
             if (role.offer) {
                 const covered = row.pay.filter(amount => amount <= role.offer).length;
-                const mark = role.offer < low ? "ниже диапазона" : role.offer > high ? "выше диапазона" : "в пределах диапазона";
+                const delta = role.offer - row.typical;
+                const mark = delta ? "на " + money(Math.abs(delta)) + (delta < 0 ? " ниже" : " выше") + " медианы" : "на уровне медианы";
                 box.append(element("p", "Ваш оклад " + money(role.offer) + " " + mark +
-                    ". В " + covered + " из " + row.pay.length + " объявлений сумма на руки не выше вашей." +
-                    (role.offer < row.typical ? " До медианы на человека ещё " + money(row.typical - role.offer) + "." : ""), "hire-insight"));
+                    ". В " + covered + " из " + row.pay.length + " объявлений предлагают столько же или меньше.", "hire-insight"));
             }
         } else if (row.pay.length) {
-            box.append(element("p", "На руки в месяц · " + row.pay.map(money).join(", ") +
-                ". Для медианы нужно пять сумм."));
-        } else if (row.hh !== null) {
-            box.append(element("p", row.hh ? "В выборке нет сопоставимых месячных сумм на руки." : "На hh.ru нет подтверждённых совпадений."));
+            box.append(element("p", "Отдельные предложения на руки · " + row.pay.map(money).join(", ")));
         }
-        if (row.gross?.length) {
-            const n = row.gross.length;
-            const median = (row.gross[Math.floor((n - 1) / 2)] + row.gross[Math.floor(n / 2)]) / 2;
-            box.append(element("p", "До вычета налогов · " + (n < 5 ? row.gross.map(money).join(", ")
-                : "медиана " + money(median) + " по " + n + " объявлениям")));
-        }
-        if (role.skills && known && row.before_skills) {
-            box.append(element("p", "Все навыки («" + role.skills + "») упомянуты в " +
-                (row.hh + row.sj) + " из " + row.before_skills + " объявлений. Использованы доступные фрагменты и часть полных карточек hh.ru."));
-        }
-        const notes = ["hh.ru · " + (row.hh ?? "нет ответа"), "SuperJob · " + (row.sj ?? "нет ответа")];
-        if (row.hh !== null) notes.push("Сопоставимых зарплат · " + row.pay.length);
-        if (row.estimated) notes.push("Из них пересчитано с вахты · " + row.estimated);
-        if (row.duplicates) notes.push("Вероятные повторы между площадками · " + row.duplicates);
-        if (row.excluded) notes.push("Исключено по условиям или из-за нехватки сведений · " + row.excluded);
-        box.append(element("small", notes.join("   /   ")));
-        if (row.notes.length) box.append(element("small", row.notes.join(" "), "hire-note"));
         if (row.leaders.length) box.append(element("p", "Кто нанимает · " + row.leaders.join(", ")));
         if (row.examples.length) {
             const examples = element("details", undefined, "hire-examples");
@@ -421,14 +401,22 @@
         const lines = hiringConclusions(order, team, money);
         box.replaceChildren();
         if (submitting) box.append(element("strong", "Промежуточный результат"));
-        for (const [label, line] of lines) {
-            const item = element("span");
-            item.append(element("b", label + " · "), line);
-            box.append(item);
+        const budgets = hiringBudgets(order);
+        if (budgets.length) {
+            for (const item of budgets) {
+                const tile = element("div", undefined, "hire-extreme");
+                tile.append(element("span", item.label), element("strong", money(item.cost)),
+                    element("small", "на руки в месяц"), element("b", item.names));
+                box.append(tile);
+            }
+        } else {
+            box.append(element("span", lines[0].join(" · ")));
         }
+        const prices = [...new Set(order.map(c => c.cost).filter(Number.isFinite))].sort((a,b) => a-b);
+        const planCost = team.every(r => r.offer) ? team.reduce((sum,r) => sum + r.offer * r.qty, 0) : null;
         box.overview = {
             lines: lines.map(pair => pair.join(" · ")),
-            cities: order.map(c => [c.city + (c.partial ? " *" : ""),
+            cities: order.map(c => [c.city,
                 c.coverage + " из " + team.length, c.known ? String(c.activity) : "—",
                 c.cost == null ? "—" : money(c.cost)])
         };
@@ -443,35 +431,39 @@
             const summary = element("summary");
             const name = element("div", undefined, "hire-name");
             const title = element("div", result.city);
-            if (result.partial) title.append(element("small", "Часть данных недоступна"));
+            const ranked = result.cost != null && prices.length > 1;
+            const cheapest = ranked && result.cost === prices[0];
+            if (ranked && sort.value === "cost") name.append(element("span", String(prices.indexOf(result.cost) + 1)));
+            if (cheapest) card.classList.add("hire-best");
             name.append(title);
             summary.append(name);
-            summary.append(metric("Объявления по должностям", result.known ? result.activity : "—"),
-                metric("Оценено позиций", result.coverage + " из " + team.length),
-                metric("Бюджет по медианам", result.cost === null ? "—" : money(result.cost)));
+            const price = metric("На руки в месяц", result.cost == null ? "-" : money(result.cost));
+            price.className = "hire-price";
+            if (ranked) price.append(element("small", cheapest ? "Самый низкий бюджет" : "+" + money(result.cost - prices[0]) + " к минимуму"));
+            const delta = result.cost != null && planCost != null ? result.cost - planCost : null;
+            const comparison = delta == null ? metric("Оценено должностей", result.coverage + " из " + team.length)
+                : metric(delta > 0 ? "Сверх плана" : delta < 0 ? "Остаток бюджета" : "В пределах плана",
+                    delta ? money(Math.abs(delta)) : "Точно по плану");
+            summary.append(price, comparison, metric("Объявления", result.known ? result.activity : "-"));
             card.append(summary);
             const insight = element("div", undefined, "hire-insight");
             if (result.cost !== null) {
-                insight.append(element("strong", "Сценарии бюджета на руки · " + money(result.low) + " – " + money(result.high) + " в месяц"));
+                insight.append(element("strong", "Ориентиры для команды · " + money(result.low) + " - " + money(result.high) + " в месяц"));
             } else {
-                const missing = result.rows.filter(row => row.typical === null).map(row => row.role.title);
-                insight.append(element("strong", "Для полного бюджета не хватает зарплат по позициям — " + missing.join(", ")));
+                insight.append(element("strong", "Расчёт по отдельным должностям · " + result.coverage + " из " + team.length));
             }
             if (result.gap) {
-                insight.append(element("p", "До медианы по указанным окладам нужно добавить " + money(result.gap) +
-                    " в месяц. Проверьте позиции — " + result.gaps.map(row => row.role.title).join(", ")));
+                insight.append(element("p", "Чтобы поднять оклады до медианы без снижения других ставок, добавьте " + money(result.gap) +
+                    " в месяц. Ниже медианы · " + result.gaps.map(row => row.role.title).join(", ")));
             } else if (result.rows.some(row => row.role.offer && row.typical !== null)) {
-                insight.append(element("p", "По всем сопоставимым позициям ваш оклад на уровне медианы или выше."));
+                insight.append(element("p", "По оценённым должностям указанные оклады на уровне медианы или выше."));
             }
-            const scarce = result.rows.filter(row => row.hh !== null && row.sj !== null && !row.hh && !row.sj);
-            if (scarce.length) insight.append(element("p", "Нет совпадений по заданным условиям — " + scarce.map(r => r.role.title).join(", ")));
             card.append(insight);
             result.rows.forEach((row, i) => {
                 const box = roleDetail(row);
-                const examples = box.querySelector("details");
-                if (examples) {
-                    examples.dataset.key = result.city + i;
-                    examples.open = open.has(examples.dataset.key);
+                for (const detail of box.querySelectorAll("details")) {
+                    detail.dataset.key = result.city + i + detail.className;
+                    detail.open = open.has(detail.dataset.key);
                 }
                 card.append(box);
             });
@@ -485,30 +477,22 @@
 function hiringConclusions(order, team, money) {
     const cities = order.filter(c => c.known).sort((a,b) => a.city.localeCompare(b.city, "ru"));
     if (!cities.length) return [["Поиск", "Источники не вернули данные. Повторите поиск."]];
-    const lines = [];
-    const full = cities.filter(c => c.cost != null);
-    const names = items => items.map(c => c.city).join(", ");
-    const budget = (group, price, label) => {
-        const min = Math.min(...group.map(price)), max = Math.max(...group.map(price));
-        const best = group.filter(c => price(c) === min);
-        lines.push([label, names(best) + " — " + money(min) + " на руки в месяц." +
-            (group.length === 1 ? " Сравнить пока не с чем." : min === max ? " Суммы одинаковы." :
-            " До максимума (" + names(group.filter(c => price(c) === max)) + ") — " + money(max-min) + ".")]);
-    };
-    if (full.length) budget(full, c => c.cost, full.length > 1 ? "Минимальный бюджет команды" : "Бюджет команды");
-    lines.push(["Все должности оценены", full.length ? names(full) + "." : "Ни в одном городе. Для каждой должности нужно пять зарплат на руки."]);
-    if (full.length < cities.length && cities.length > 1) {
-        const shared = team.map((_,i) => i).filter(i => cities.every(c => c.rows[i].typical != null));
-        if (shared.length) {
-            const roles = shared.map(i => team[i].title + " × " + team[i].qty);
-            budget(cities, c => shared.reduce((sum,i) => sum + c.rows[i].typical * team[i].qty, 0),
-                "Общая часть команды (" + roles.join(", ") + ")");
-        } else lines.push(["Сравнение", "Нет должности с достаточным числом зарплат во всех городах с ответом."]);
-    }
-    const peak = Math.max(...cities.map(c => c.activity));
-    lines.push(["Объявления работодателей", peak ? names(cities.filter(c => c.activity === peak)) +
-        " — " + peak + " в сумме по должностям. По объявлениям нельзя определить срок найма." :
-        "В полученных данных совпадений нет. Проверьте опыт и навыки."]);
-    if (order.some(c => c.partial)) lines.push(["Ограничение", "Часть данных недоступна (*). Сравнение предварительное."]);
-    return lines;
+    const budgets = hiringBudgets(cities);
+    if (budgets.length) return budgets.map(b => [b.label, b.names + " — " + money(b.cost) + " на руки в месяц."]);
+    const shared = team.map((_,i) => i).filter(i => cities.every(c => c.rows[i].typical != null));
+    if (!shared.length) return [["По должностям", "Откройте город, чтобы посмотреть отдельные предложения."]];
+    const roles = shared.map(i => team[i].title + " × " + team[i].qty).join(", ");
+    const costs = cities.map(c => ({city:c.city, cost:shared.reduce((sum,i) => sum + c.rows[i].typical * team[i].qty, 0)}));
+    return [["Только часть команды (" + roles + ")", hiringBudgets(costs).map(b => b.names + " — " + money(b.cost)).join(" / ") + " в месяц"]];
+}
+
+function hiringBudgets(order) {
+    const full = order.filter(c => Number.isFinite(c.cost));
+    if (!full.length) return [];
+    const amounts = full.map(c => c.cost);
+    const min = Math.min(...amounts), max = Math.max(...amounts);
+    const entry = (label, cost) => ({label, cost, names: full.filter(c => c.cost === cost)
+        .map(c => c.city).sort((a,b) => a.localeCompare(b,"ru")).join(", ")});
+    if (min === max) return [entry(full.length > 1 ? "Одинаковый бюджет команды" : "Бюджет команды", min)];
+    return [entry("Минимальный бюджет команды", min), entry("Максимальный бюджет команды", max)];
 }

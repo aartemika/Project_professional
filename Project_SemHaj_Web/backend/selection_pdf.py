@@ -280,8 +280,8 @@ def make_pdf(snapshot):
             story.append(city_table(snapshot["cities"]))
             if any("*" in row[0] for row in snapshot["cities"]):
                 story.append(paragraph("* Часть данных по городу недоступна.", 9))
-            story.extend(chart_blocks(snapshot.get("charts", []), budget_only=True))
-            if len(snapshot["cities"]) >= 5:
+
+            if len(snapshot["cities"]) >= 8:
                 story.append(PageBreak())
         elif mode != "seeker" and not overview and not snapshot.get("summary") and position == min(2, len(sections) - 1):
             story.extend(chart_blocks(snapshot.get("charts", [])))
@@ -305,6 +305,19 @@ def make_pdf(snapshot):
         heading.keepWithNext = True
         heading.spaceAfter = 7
         story.append(heading)
+        if overview and position == 0 and len(lines) >= 2 and lines[0].startswith("Минимальный бюджет") and lines[1].startswith("Максимальный бюджет"):
+            cells = []
+            for line, color in zip(lines[:2], ("#075C50", "#104C80")):
+                label, _, value = line.partition(" · ")
+                city, _, amount = value.partition(" — ")
+                cells.append([paragraph(label, 9, color), paragraph(amount.removesuffix(" на руки в месяц."), 15, color, True),
+                              paragraph("на руки в месяц", 9, color), paragraph(city, 10, color, True)])
+            pair = Table([cells], colWidths=[(doc.width - 12) / 2] * 2)
+            pair.setStyle(TableStyle([("BACKGROUND",(0,0),(0,0),colors.HexColor("#DFF5EF")),
+                                      ("BACKGROUND",(1,0),(1,0),colors.HexColor("#E2F1FF")),
+                                      ("VALIGN",(0,0),(-1,-1),"TOP"), ("LEFTPADDING",(0,0),(-1,-1),10)]))
+            story.extend([pair, Spacer(1,8)])
+            lines = lines[2:]
         compact = title.startswith("Как читать") or title == "Данные об откликах"
         for index, line in enumerate(lines):
             if not line.strip():

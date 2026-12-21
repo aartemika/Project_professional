@@ -28,10 +28,10 @@ const cities = [{city:"А", known:true,activity:25, cost:300,rows:[{typical:100}
     {city:"Б", known:true,partial:true,activity:5,cost:null,rows:[{typical:80},{typical:null}]}];
 const summary = order => JSON.stringify(conclusions(order, team, String));
 assert.equal(summary(cities),summary(cities.slice().reverse()));
-assert.match(summary(cities), /Б — 160/);
+assert.doesNotMatch(summary(cities), /Б — 160/); // Partial team cannot win a full comparison
 assert.match(summary(cities), /А — 300/);
 assert.match(summary([{known:false}]), /не вернули/);
-assert.match(summary([cities[0],{...cities[0],city:"В"}]), /Суммы одинаковы/);
+assert.match(summary([cities[0],{...cities[0],city:"В"}]), /Одинаковый бюджет/);
 assert.match(summary([cities[0],{...cities[0],city:"В",cost:280}]), /В — 280/);
 const node = () => ({style:{}, children:[], classList:{add(){}}, setAttribute(){},
     append(...items){this.children.push(...items)}, replaceChildren(){this.children=[]}});
@@ -46,3 +46,9 @@ assert.equal(target.children[0].children[2].children[1].children[0].style.width,
 assert.equal(target.children[0].children[3].children[2].textContent,"—");
 assert.equal(target.charts[1].note,"");
 console.log(checked,"rating scenarios + hiring and chart checks passed");
+const mixed = [...cities, {...cities[0],city:"В",cost:720}, {...cities[0],city:"Г"}];
+assert.equal(conclusions(mixed, team, String).length,2);
+assert.match(summary(mixed), /А, Г — 300/);
+assert.match(summary(mixed), /Максимальный бюджет команды.*В — 720/);
+assert.doesNotMatch(summary(mixed), /420|срок найма/);
+assert.match(summary([cities[1],{...cities[1], city:"Д",rows:[{typical:120},{typical:null}]}]), /Только часть команды.*Б — 160.*Д — 240/);

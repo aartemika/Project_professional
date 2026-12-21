@@ -78,6 +78,8 @@ def main() -> None:
     if port_is_busy(local, port):
         print(f"Сервер уже запущен на http://{local}:{port}. Закройте старое чёрное окно и запустите run.bat снова.")
         return
+    from backend.api.superjob_api import backup_local_key
+    backup_local_key()
     threading.Timer(1.0, webbrowser.open, [f"http://{local}:{port}"]).start()
     app.run(host=host, port=port, debug=False)
 

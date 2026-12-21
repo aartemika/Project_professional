@@ -228,3 +228,13 @@ body > header .navbar .sky-menu:not([hidden]) {
   }
   body > header .navbar #site-links { gap: clamp(8px, 1.5vw, 22px); }
 }
+
+/* Keep narrow viewports at their native size. */
+@media screen and (min-width: 1440px) {
+  body:not([data-nav-fragment]) { zoom: 1.1; }
+  .front::before { inset-inline: calc(50% - 45.46vw); }
+}
+@media screen and (min-width: 1650px) {
+  body:not([data-nav-fragment]) { zoom: 1.25; }
+  .front::before { inset-inline: calc(50% - 40vw); }
+}

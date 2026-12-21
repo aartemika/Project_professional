@@ -11,7 +11,7 @@
             const value = selector => row.querySelector(selector).value;
             const offer = value(".hire-offer");
             return join([value(".hire-query") + " × " + value(".hire-qty"),
-                "Опыт — " + selected(row.querySelector(".hire-exp")), value(".hire-skills input") && "Навыки: " + value(".hire-skills input"),
+                "Опыт — " + selected(row.querySelector(".hire-exp")), all(row, ".hire-skill-tags button").map(btn => text(btn).replace(/ ×$/, "")).join(", "),
                 offer && "Оклад " + Number(offer.replace(/\s/g, "")).toLocaleString("ru") + " ₽"]);
         });
         const sections = [["План найма", ...roles,
@@ -21,12 +21,16 @@
             const summary = card.querySelector("summary");
             const metrics = all(summary, ":scope > div:not(.hire-name)").map(metric =>
                 text(metric.querySelector("small")) + " — " + text(metric.querySelector("strong")));
-            const title = card.querySelector(".hire-name > div").firstChild.textContent;
-            const lines = [title, text(summary.querySelector(".hire-name small")), join(metrics), ...all(card, ":scope > .hire-insight > *").map(text)];
+            const rank = text(summary.querySelector(".hire-name > span"));
+            const title = (rank ? rank + ". " : "") + text(summary.querySelector(".hire-name > div"));
+            const lines = [title, join(metrics), text(summary.querySelector(".hire-price small:last-child")), ...all(card, ":scope > .hire-insight > *").map(text)];
             for (const role of all(card, ".hire-detail")) {
                 lines.push(join([text(role.querySelector("h3")), ...all(role, ".hire-metrics > div").map(metric =>
                     text(metric.querySelector("small")) + " — " + text(metric.querySelector("strong")))]));
                 lines.push(...all(role, ":scope > p, :scope > small").map(text));
+                for (const link of all(role, ".hire-examples a").slice(0, 3)) {
+                    lines.push(join([text(link).replace(/ ↗$/, ""), text(link.nextElementSibling)]));
+                }
             }
             sections.push(lines.filter(Boolean));
         }
